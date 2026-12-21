@@ -38,6 +38,7 @@
 		"knip": "knip",
 		"lint": "eslint .",
 		"release": "bun scripts/release.mjs",
+		"test": "bun run --filter insite-subscriptions-server test",
 		"typecheck": "bun run --filter '*' --parallel typecheck"
 	},
 	"devDependencies": {

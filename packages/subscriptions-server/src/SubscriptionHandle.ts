@@ -34,7 +34,17 @@ export class SubscriptionHandle<SA extends SubscriptionArgs> {
 	args!: SA;
 	handler!: SubscriptionHandler;
 	
+	/** Fetches and calls `handler`. Never rejects: a failure goes to the publication's `onError` */
 	async changed(reason?: unknown) {
+		try {
+			await this.deliver(reason);
+		} catch (error) {
+			this.publication.handleError(error, this, reason);
+		}
+		
+	}
+	
+	protected async deliver(reason?: unknown) {
 		this.handler(await this.publication.fetchSubscription(this, reason), reason);
 		
 	}
@@ -45,13 +55,22 @@ export class SubscriptionHandle<SA extends SubscriptionArgs> {
 		
 	}
 	
-	renew() {
+	/** Never rejects, as `changed`. A subscription that failed to resubscribe stays out until the next `renew` */
+	async renew() {
+		if (!this.publication)
+			return;
 		
-		this.publication?.unsubscribe(this);
+		try {
+			this.publication.unsubscribe(this);
+			this.publication.subscribe(this);
+		} catch (error) {
+			this.publication.handleError(error, this, null);
+			
+			return;
+		}
 		
-		this.publication?.subscribe(this);
+		await this.changed(null);
 		
-		return this.changed(null);
 	}
 	
 }

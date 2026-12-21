@@ -70,6 +70,7 @@ class Publication<SA extends SubscriptionArgs = SubscriptionArgs>
 | `onSubscribe` | `(subscription) => void` | Optional callback on subscribe |
 | `onUnsubscribe` | `(subscription) => void` | Optional callback on unsubscribe |
 | `fetch` | `(...args: SA) => unknown` | Optional; called to fetch data |
+| `onError` | `(error, subscription, reason?) => void` | Optional; takes the errors of updates. Without it they go to `console.error` |
 
 | Method | Description |
 |--------|-------------|
@@ -78,6 +79,9 @@ class Publication<SA extends SubscriptionArgs = SubscriptionArgs>
 | `unsubscribe(subscription)` | Removes subscriber, calls `onUnsubscribe` |
 | `changed(reason?)` | Notifies all subscribers |
 | `fetchSubscription(subscription, reason?)` | Fetches for one subscriber; defaults to `fetch(...subscription.args)` |
+| `handleError(error, subscription, reason?)` | Passes an error to `onError` or `console.error`; never throws |
+
+**Errors.** An error in `fetch`, a query, `transform`, `handler`, or a resubscription goes to `onError` and never becomes an unhandled rejection. The subscriber gets nothing for that update, and the other subscribers get theirs. The client is not told: when it has to know, catch the error in `fetch` and return a value that says so.
 
 ---
 
@@ -96,9 +100,9 @@ class SubscriptionHandle<SA extends SubscriptionArgs>
 | Method | Description |
 |--------|-------------|
 | `constructor(publicationName, args, handler, immediately?, prevent?)` | Subscribes if publication exists; `immediately` triggers initial fetch; `prevent` skips auto-subscribe |
-| `changed(reason?)` | Fetches and calls `handler` |
+| `changed(reason?)` | Fetches and calls `handler`; never rejects |
 | `cancel()` | Unsubscribes |
-| `renew()` | Unsubscribes, resubscribes, fetches |
+| `renew()` | Unsubscribes, resubscribes, fetches; never rejects |
 
 ---
 
@@ -175,7 +179,7 @@ class CollectionMapSubscriptionHandle<D extends Document, SA extends Subscriptio
 
 | Type | Description |
 |------|-------------|
-| `PublicationProps<SA>` | `{ type?, fetch?, fetchSubscription?, onSubscribe?, onUnsubscribe? }` |
+| `PublicationProps<SA>` | `{ type?, fetch?, fetchSubscription?, onSubscribe?, onUnsubscribe?, onError? }` |
 | `Projection` | `{ [key: string]: Projection \| boolean \| number }` — MongoDB-style projection |
 | `PartialWithId<D>` | `Partial<D> & { _id: string }` |
 | `TransformableDoc<D>` | `PartialWithId<D> & { [key: string]: any }` |

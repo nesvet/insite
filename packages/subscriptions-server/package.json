@@ -39,8 +39,8 @@
     "build": "bun .conveyer.js",
     "postbuild": "tsc -p .",
     "clean": "rm -rf dist",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "typecheck": "tsc --noEmit"
+    "test": "bun test",
+    "typecheck": "tsc --noEmit && tsc -p test"
   },
   "dependencies": {
     "insite-common": "^2.6.0",
@@ -48,6 +48,9 @@
     "insite-users-server": "^2.6.0",
     "insite-ws": "^2.6.0",
     "sift": "^17.1.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
   },
   "engines": {
     "bun": ">=1.4.4",

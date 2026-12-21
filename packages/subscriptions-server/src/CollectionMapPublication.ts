@@ -205,10 +205,17 @@ export class CollectionMapPublication<
 	
 	flushInitial() {
 		return Promise.all([ ...this.subscriptions ].map(async subscription => {
-			const fetched = await this.fetchSubscription(subscription, null);
-			subscription.handler([ fetched ]);
-			subscription.updates = [];
-			subscription.releaseQueuedChanges();
+			subscription.expectInitial();
+			
+			try {
+				const fetched = await this.fetchSubscription(subscription, null);
+				subscription.handler([ fetched ]);
+				subscription.updates = [];
+				subscription.releaseQueuedChanges();
+			} catch (error) {
+				subscription.abandonInitial();
+				this.handleError(error, subscription, null);
+			}
 			
 		}));
 	}

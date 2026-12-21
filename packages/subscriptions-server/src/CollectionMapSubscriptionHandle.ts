@@ -40,18 +40,36 @@ export class CollectionMapSubscriptionHandle<
 	
 	match?: (doc: D) => boolean;
 	
-	async changed(next: ChangeStreamDocument<D> | null) {
-		this.handler([ await this.publication.fetchSubscription(this, next) ]);
+	changed(next: ChangeStreamDocument<D> | null) {
+		return super.changed(next);
+	}
+	
+	protected async deliver(next: ChangeStreamDocument<D> | null) {
+		if (next !== null) {
+			this.handler([ await this.publication.fetchSubscription(this, next) ]);
+			
+			return;
+		}
 		
-		if (next === null)
-			this.releaseQueuedChanges();
+		this.expectInitial();
+		
+		try {
+			this.handler([ await this.publication.fetchSubscription(this, null) ]);
+		} catch (error) {
+			this.abandonInitial();
+			
+			throw error;
+		}
+		
+		this.releaseQueuedChanges();
 		
 	}
 	
 	updates: unknown[] = [];
 	#flushTimeout?: ReturnType<typeof setTimeout>;
 	#awaitingInitial = true;
-	#queuedChanges: ChangeStreamDocument<D>[] = [];
+	/** Changes that wait for the initial set. `null` after it failed: the next one will have them, so none are kept */
+	#queuedChanges: ChangeStreamDocument<D>[] | null = [];
 	#isCancelled = false;
 	
 	beginInitial() {
@@ -61,13 +79,24 @@ export class CollectionMapSubscriptionHandle<
 		
 	}
 	
+	expectInitial() {
+		this.#queuedChanges ??= [];
+		
+	}
+	
+	abandonInitial() {
+		if (this.#awaitingInitial)
+			this.#queuedChanges = null;
+		
+	}
+	
 	releaseQueuedChanges() {
 		if (this.#isCancelled)
 			return;
 		
 		this.#awaitingInitial = false;
 		
-		const queuedChanges = this.#queuedChanges;
+		const queuedChanges = this.#queuedChanges ?? [];
 		this.#queuedChanges = [];
 		
 		for (const next of queuedChanges) {
@@ -82,15 +111,30 @@ export class CollectionMapSubscriptionHandle<
 	flushUpdates = () => {
 		
 		if (this.updates.length) {
-			this.handler(this.updates);
+			const { updates } = this;
 			this.updates = [];
+			
+			try {
+				this.handler(updates);
+			} catch (error) {
+				this.publication.handleError(error, this);
+			}
 		}
 		
 	};
 	
 	collectionChangeListener = async (next: ChangeStreamDocument<D>) => {
+		try {
+			await this.#handleCollectionChange(next);
+		} catch (error) {
+			this.publication.handleError(error, this, next);
+		}
+		
+	};
+	
+	async #handleCollectionChange(next: ChangeStreamDocument<D>) {
 		if (this.#awaitingInitial) {
-			this.#queuedChanges.push(next);
+			this.#queuedChanges?.push(next);
 			
 			return;
 		}
@@ -149,11 +193,13 @@ export class CollectionMapSubscriptionHandle<
 		
 		clearTimeout(this.#flushTimeout);
 		
-		this.updates.push(await this.publication.fetchSubscription(this, next));
+		try {
+			this.updates.push(await this.publication.fetchSubscription(this, next));
+		} finally {
+			this.#flushTimeout = setTimeout(this.flushUpdates, 1);
+		}
 		
-		this.#flushTimeout = setTimeout(this.flushUpdates, 1);
-		
-	};
+	}
 	
 	cancel() {
 		this.#isCancelled = true;

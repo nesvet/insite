@@ -15,6 +15,7 @@ export type PublicationProps<SA extends SubscriptionArgs> = {
 	fetchSubscription?: (subscription: SubscriptionHandle<SA>, reason?: any) => unknown;
 	onSubscribe?: (subscription: SubscriptionHandle<SA>) => void;
 	onUnsubscribe?: (subscription: SubscriptionHandle<SA>) => void;
+	onError?: (error: unknown, subscription: SubscriptionHandle<SA>, reason?: unknown) => Promise<void> | void;
 };
 
 export type SubscriptionArgs = unknown[];

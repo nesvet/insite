@@ -24,6 +24,7 @@ export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
 	readonly name;
 	onSubscribe?: PublicationProps<SA>["onSubscribe"];
 	onUnsubscribe?: PublicationProps<SA>["onUnsubscribe"];
+	onError?: PublicationProps<SA>["onError"];
 	
 	type = "object";
 	
@@ -37,7 +38,14 @@ export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
 	
 	subscribe(subscription: SubscriptionHandle<SA>) {
 		this.subscriptions.add(subscription);
-		this.onSubscribe?.(subscription);
+		
+		try {
+			this.onSubscribe?.(subscription);
+		} catch (error) {
+			this.subscriptions.delete(subscription);
+			
+			throw error;
+		}
 		
 	}
 	
@@ -50,6 +58,32 @@ export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
 	unsubscribe(subscription: SubscriptionHandle<SA>) {
 		this.onUnsubscribe?.(subscription);
 		this.subscriptions.delete(subscription);
+		
+	}
+	
+	/**
+	 * Takes every failure of an update: nobody awaits one, so a rejection would end the process.
+	 * Never throws. Goes to `onError`, or to the console without it.
+	 */
+	handleError(error: unknown, subscription: SubscriptionHandle<SA>, reason?: unknown) {
+		const { onError } = this;
+		
+		if (!onError) {
+			this.#printError(error);
+			
+			return;
+		}
+		
+		void (async () => await onError.call(this, error, subscription, reason))().catch((onErrorError: unknown) => {
+			this.#printError(error);
+			this.#printError(onErrorError);
+			
+		});
+		
+	}
+	
+	#printError(error: unknown) {
+		console.error(`📡❗️ Publication "${this.name}":`, error);
 		
 	}
 	
