@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-22
+
+### Added
+
+- `Publication` takes `onError(error, subscription, reason)`. Without it, errors of updates go to `console.error`.
+
+### Changed
+
+- Packages are 2.7.0 and depend on each other through `^2.7.0`. `insite-client-react` stays at 1.1.2.
+- `SubscriptionHandle.changed()`, `renew()`, and `CollectionMapPublication.flushInitial()` never reject. Code that caught their rejections reads the errors in `onError`.
+
+### Fixed
+
+- An error in a publication's `fetch`, query, `transform`, or handler no longer ends the server process as an unhandled rejection. One failing subscriber does not keep the others from the update.
+- A subscription whose `onSubscribe` or query function throws does not stay in the publication.
+- A map subscription whose initial query fails stops queueing changes until the next one, and a change that fails does not hold back the pending updates.
+
 ## [2.6.0] - 2026-10-24
 
 ### Changed
@@ -41,7 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.6.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.7.0...HEAD
+[2.7.0]: https://github.com/nesvet/insite/compare/2.6.0...2.7.0
 [2.6.0]: https://github.com/nesvet/insite/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/nesvet/insite/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/nesvet/insite/releases/tag/2.4.0

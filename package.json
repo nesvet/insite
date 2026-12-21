@@ -1,6 +1,6 @@
 {
 	"name": "insite",
-	"version": "2.6.0",
+	"version": "2.7.0",
 	"private": true,
 	"description": "Real-time full-stack framework: WebSocket server/client, MongoDB + Change Streams, pub/sub publications, users/orgs/roles with RBAC, cookie auth over WS, file transfers. TypeScript/Bun monorepo with server orchestrator, client SDK, and React UI components",
 	"keywords": [
