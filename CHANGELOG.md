@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-22
+
+Only `insite-http` is released. The other packages stay at 2.8.0 and take it through `^2.8.0`.
+
 ### Fixed
 
 - `insite-http`: `text()`, `json()`, `urlEncoded()`, `stream()`, and `give()` of a response keep the status set before by `status()` or `statusCode`. They used to answer 200 unless the status was their argument, so `response.status(403).json(…)` left as a success.
@@ -85,7 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.8.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.8.1...HEAD
+[2.8.1]: https://github.com/nesvet/insite/compare/2.8.0...2.8.1
 [2.8.0]: https://github.com/nesvet/insite/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/nesvet/insite/compare/2.6.0...2.7.0
 [2.6.0]: https://github.com/nesvet/insite/compare/2.5.0...2.6.0

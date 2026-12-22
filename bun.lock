@@ -90,7 +90,7 @@
     },
     "packages/http": {
       "name": "insite-http",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "dependencies": {
         "@nesvet/n": "^1.2.1",
         "insite-common": "^2.8.0",
