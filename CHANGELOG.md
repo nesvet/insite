@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-22
+
 ### Changed
 
+- Packages are 2.8.0 and depend on each other through `^2.8.0`. `insite-client-react` stays at 1.1.2.
 - `insite-ws`: when the connection closes, `sendRequest` fails for every request that was sent and not answered, on the client and on the server. The error has the tag `connectionclosed`: the other side may have handled the request or not. A request made without a connection still waits for one, and fails with the tag `destroyed` if the client is destroyed first. Such requests used to wait forever. Code that ignores the promise of `sendRequest` now gets an unhandled rejection, which ends a Bun or Node process.
 - `insite-ws`: the callback of `sendRequest` gets an `Error`, as its type says, not a plain object.
 - `insite-ws`: an error in a request listener goes to `console.error` in production too, and on the client, unless `quiet` is set.
@@ -76,7 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.7.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.8.0...HEAD
+[2.8.0]: https://github.com/nesvet/insite/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/nesvet/insite/compare/2.6.0...2.7.0
 [2.6.0]: https://github.com/nesvet/insite/compare/2.5.0...2.6.0
 [2.5.0]: https://github.com/nesvet/insite/compare/2.4.0...2.5.0
