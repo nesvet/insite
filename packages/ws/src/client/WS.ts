@@ -6,10 +6,15 @@ import {
 	HEARTBEAT_INTERVAL,
 	NON_RECONNECTABLE_CODES,
 	OFFLINE_TIMEOUT,
-	REQUEST_COUNTER_LIMIT,
 	REQUEST_HEADERS,
 	RESPONSIVENESS_TIMEOUT
 } from "../common";
+import {
+	handleRequest,
+	makeClosedError,
+	makeDestroyedError,
+	PendingRequests
+} from "../requests";
 import type { ConnectionQuality, Options, RequestListener } from "./types";
 
 
@@ -219,6 +224,7 @@ export class WS extends EventEmitter {
 						
 						default:
 							this.emit("message", kind, ...rest);
+							this.#requests.settle(kind, ...rest as [ error: { message: string } | null, result: unknown ]);
 							this.emit(`message:${kind}`, ...rest);
 					}
 				} catch (error) {
@@ -332,6 +338,8 @@ export class WS extends EventEmitter {
 		if ("navigator" in globalThis && "addEventListener" in globalThis)
 			globalThis.removeEventListener("offline", this.#handleOffline);
 		
+		this.#requests.fail(true, makeClosedError(), this.#handleWebSocketError);
+		
 	};
 	
 	#handleAbortSignalAbort = () =>
@@ -429,10 +437,15 @@ export class WS extends EventEmitter {
 	
 	#releaseQueue = () => {
 		
-		for (const message of this.#queue)
-			this.webSocket!.send(message);
-		
-		this.#queue.length = 0;
+		// Another listener of "open" may have closed the connection
+		if (this.isOpen) {
+			for (const message of this.#queue)
+				this.webSocket!.send(message);
+			
+			this.#queue.length = 0;
+			this.#requests.markSent();
+		} else
+			this.once("open", this.#releaseQueue);
 		
 	};
 	
@@ -453,43 +466,44 @@ export class WS extends EventEmitter {
 		return this.send(JSON.stringify(args));
 	}
 	
-	#requestCounter = 0;
+	#requests = new PendingRequests();
 	
+	/**
+	 * Sends a request and waits for the response. Fails with the error of the other side, or with a `tag`:
+	 * `connectionclosed` when the connection closed before the response, and the request may have been handled or not;
+	 * `destroyed` when the client was destroyed before the request went out.
+	 * A request made while there is no connection waits for it
+	 */
 	sendRequest<T>(...args: [...unknown[], callback: (error: Error | null, result: T) => void]): this;
 	sendRequest<T>(...args: unknown[]): Promise<T>;
 	sendRequest<T>(...args: unknown[]) {
 		
-		const id = this.#requestCounter++;
-		
-		if (this.#requestCounter >= REQUEST_COUNTER_LIMIT)
-			this.#requestCounter = 0;
-		
-		const eventName = `message:${REQUEST_HEADERS.RESPONSE}-${id}`;
-		
 		const lastArg = args.at(-1);
 		
 		if (typeof lastArg == "function") {
-			this.once(eventName, lastArg as (error: Error, result: T) => void);
-			
-			this.sendMessage(REQUEST_HEADERS.REQUEST, id, ...args.slice(0, -1));
+			this.#sendRequest(args.slice(0, -1), lastArg as (error: Error | null, result?: T) => void);
 			
 			return this;
 		}
 		
 		return new Promise<T>((resolve, reject) => {
-			
-			this.once(eventName, (error, result: T) => {
-				if (error) {
-					const { message, ...restProps } = error;
-					reject(Object.assign(new Error(message), restProps) as Error);
-				} else
-					resolve(result);
-				
-			});
-			
-			this.sendMessage(REQUEST_HEADERS.REQUEST, id, ...args);
+			this.#sendRequest(args, (error, result) => error ? reject(error) : resolve(result as T));
 			
 		});
+	}
+	
+	#sendRequest(args: unknown[], callback: (error: Error | null, result?: any) => void) {
+		if (this.isDestroyed)
+			callback(makeDestroyedError());
+		else
+			this.#requests.add(args, callback, message => {
+				const { isOpen } = this;
+				
+				this.send(message);
+				
+				return isOpen;
+			});
+		
 	}
 	
 	#requestListeners = new Map<string, RequestListener>();
@@ -517,24 +531,18 @@ export class WS extends EventEmitter {
 	offRequest = this.removeRequestListener;
 	
 	#handleRequest = async (id: number, kind: string, ...rest: unknown[]) => {
+		const webSocket = this.webSocket!;
 		const listener = this.#requestListeners.get(kind);
 		
-		let result;
-		let requestError = null;
+		const message = await handleRequest(id, kind, listener && (() => listener.apply(this, rest)), error => {
+			if (!this.#isQuiet)
+				console.error(`🔌❗️ WS ${this.name} request "${kind}" (${id}):`, error);
+			
+		});
 		
-		if (listener)
-			try {
-				result = await listener.apply(this, rest);
-			} catch (error) {
-				if (error instanceof Error) {
-					const { message, ...restProps } = error;
-					requestError = { message, ...restProps };
-				}
-			}
-		else
-			requestError = { message: `Unknown request kind "${kind}"` };
-		
-		this.sendMessage(`${REQUEST_HEADERS.RESPONSE}-${id}`, requestError, result);
+		// The one who asked is behind this connection: after a reconnect the same id belongs to another request
+		if (webSocket.readyState === WebSocket.OPEN)
+			webSocket.send(message);
 		
 	};
 	
@@ -576,6 +584,8 @@ export class WS extends EventEmitter {
 		this.#queue.length = 0;
 		
 		this.close(CODES.NORMAL, "destroy");
+		
+		this.#requests.fail(false, makeDestroyedError(), this.#handleWebSocketError);
 		
 		this.emit("destroy");
 		

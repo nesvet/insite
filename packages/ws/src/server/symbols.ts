@@ -4,4 +4,4 @@ export const heartbeatIntervalSymbol = Symbol("heartbeatInterval");
 export const heartbeatTimeoutSymbol = Symbol("heartbeatTimeout");
 export const defibSymbol = Symbol("defib");
 export const heartbeatTsSymbol = Symbol("heartbeatTs");
-export const requestCounterSymbol = Symbol("requestCounter");
+export const requestsSymbol = Symbol("requests");

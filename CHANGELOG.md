@@ -9,12 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `insite-ws`: when the connection closes, `sendRequest` fails for every request that was sent and not answered, on the client and on the server. The error has the tag `connectionclosed`: the other side may have handled the request or not. A request made without a connection still waits for one, and fails with the tag `destroyed` if the client is destroyed first. Such requests used to wait forever. Code that ignores the promise of `sendRequest` now gets an unhandled rejection, which ends a Bun or Node process.
+- `insite-ws`: the callback of `sendRequest` gets an `Error`, as its type says, not a plain object.
+- `insite-ws`: an error in a request listener goes to `console.error` in production too, and on the client, unless `quiet` is set.
 - `insite-http`: a request that no handler answers gets 404. This is also so when every matching handler calls `next()`. It used to hang.
 
 ### Fixed
 
 - `insite-http`: a handler that throws or rejects no longer ends the process as an unhandled rejection. The client gets 500 without the headers the handler had set, or a closed connection if the headers were already sent, and the error goes to `console.error`.
 - `insite-http`: `response.stream()` closes the connection when its stream fails, and destroys the stream when the client leaves. An error of the stream used to end the process.
+- `insite-ws`: anything a request listener throws is a failure for the other side. A thrown value that is not an `Error` used to arrive as a success with `null`.
+- `insite-ws`: a result that is not serializable, such as a `BigInt` or a circular object, fails the request. It used to end the process and leave the request waiting.
+- `insite-ws`: `cause` of an error does not leave the process that threw it.
+- `insite-ws`: a client's late response goes only to the connection that asked. After a reconnect it could answer another request with the same id.
+- `insite-ws`: messages queued on the client are not lost when a listener of `open` closes the connection.
 - `insite-cookie`: `CookieMiddleware` answers 404 to a token that is missing, unknown, or expired. It used to leave the request without an answer.
 
 ## [2.7.0] - 2026-12-22

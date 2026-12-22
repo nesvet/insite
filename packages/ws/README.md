@@ -133,7 +133,7 @@ Extends `WebSocket` from `ws`. Each connected client is an instance.
 | Method | Description |
 |--------|--------------|
 | `sendMessage(...args)` | Sends `JSON.stringify(args)` |
-| `sendRequest(...args)` | RPC. Last arg can be callback `(error, result) => void`; otherwise returns `Promise<unknown>` |
+| `sendRequest(...args)` | RPC. Last arg can be callback `(error, result) => void`; otherwise returns `Promise<T>`. See [Failed requests](#failed-requests) |
 
 **Static:** `CLOSE_CODES` — same as `WSServer.CLOSE_CODES`
 
@@ -203,7 +203,7 @@ ws.on("open", () => ws.sendMessage("hello", { data: 1 }));
 | `disconnect` | Alias for `close` |
 | `send(data)` | Send raw data (string, Blob, ArrayBuffer, etc.) |
 | `sendMessage(...args)` | Sends `JSON.stringify(args)` |
-| `sendRequest(...args)` | RPC. Last arg can be callback `(error, result) => void`; otherwise returns `Promise<T>`. |
+| `sendRequest(...args)` | RPC. Last arg can be callback `(error, result) => void`; otherwise returns `Promise<T>`. See [Failed requests](#failed-requests) |
 | `addRequestListener(kind, listener)` | Register handler for request kind. `listener(...args)` returns result or throws. |
 | `removeRequestListener(kind)` | Unregister handler |
 | `onRequest` | Alias for `addRequestListener` |
@@ -240,6 +240,22 @@ Re-exports everything from `insite-ws/client`. Importing this module polyfills `
 import { WS } from "insite-ws/client/node";
 // globalThis.WebSocket is now set
 ```
+
+## Failed requests
+
+`sendRequest` fails with an `Error` in these cases:
+
+| `error.tag` | When | Was the request handled? |
+|-------------|------|--------------------------|
+| the listener's own, if any | The listener threw or rejected, its result is not serializable, or there is no listener for the kind | It reached the other side |
+| `connectionclosed` | The connection closed before the response | Unknown: retry only what is safe to repeat |
+| `destroyed` | Client only: `destroy()` was called before the request went out | No |
+
+A request the client makes without a connection waits in the queue and goes out on the next `open`. There is no timeout: a listener may work as long as it needs while the connection is alive.
+
+Handle the rejection even when you do not need the result: one that nobody handles ends a Bun or Node process.
+
+The other side gets the message and the own enumerable fields of the listener's error, except `cause`. The error itself goes to `console.error` where it happened, unless `quiet` is set.
 
 ## Close Codes
 

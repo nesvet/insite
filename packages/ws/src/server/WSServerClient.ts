@@ -5,17 +5,17 @@ import {
 	CODES,
 	HEARTBEAT_GAP,
 	HEARTBEAT_INTERVAL,
-	REQUEST_COUNTER_LIMIT,
 	REQUEST_HEADERS
 } from "../common";
+import { handleRequest, makeClosedError, PendingRequests } from "../requests";
 import {
 	defibSymbol,
 	heartbeatIntervalSymbol,
 	heartbeatTimeoutSymbol,
 	heartbeatTsSymbol,
 	isQuietSymbol,
-	requestCounterSymbol,
-	requestListenersSymbol
+	requestListenersSymbol,
+	requestsSymbol
 } from "./symbols";
 import { WSServer } from "./WSServer";
 
@@ -84,41 +84,42 @@ export class WSServerClient extends WebSocket {
 		return this.send(JSON.stringify(args));
 	}
 	
-	[requestCounterSymbol]: number = 0;
+	[requestsSymbol] = new PendingRequests();
 	
+	/**
+	 * Sends a request to the client and waits for the response. Fails with the error of the client,
+	 * or with the tag `connectionclosed` when the connection closed before the response
+	 */
+	sendRequest(...args: [...unknown[], callback: (error: Error | null, result: any) => void]): this;
+	sendRequest<T = unknown>(...args: unknown[]): Promise<T>;
 	sendRequest(...args: unknown[]) {
 		
-		const id = this[requestCounterSymbol]++;
+		const lastArg = args.at(-1);
 		
-		if (this[requestCounterSymbol] >= REQUEST_COUNTER_LIMIT)
-			this[requestCounterSymbol] = 0;
-		
-		const eventName = `message:${REQUEST_HEADERS.RESPONSE}-${id}`;
-		
-		if (typeof args.at(-1) == "function") {
-			this.once(eventName, args.splice(-1, 1)[0] as () => void);
-			
-			this.sendMessage(REQUEST_HEADERS.REQUEST, id, ...args);
+		if (typeof lastArg == "function") {
+			WSServerClient.sendRequest.call(this, args.slice(0, -1), lastArg as (error: Error | null, result?: any) => void);
 			
 			return this;
 		}
 		
 		return new Promise((resolve, reject) => {
-			
-			this.once(eventName, (error, result) => {
-				if (error) {
-					const { message, ...restProps } = error;
-					reject(Object.assign(new Error(message), restProps) as Error);
-				} else
-					resolve(result);
-				
-			});
-			
-			this.sendMessage(REQUEST_HEADERS.REQUEST, id, ...args);
+			WSServerClient.sendRequest.call(this, args, (error, result) => error ? reject(error) : resolve(result));
 			
 		});
 	}
 	
+	
+	static sendRequest(this: WSServerClient, args: unknown[], callback: (error: Error | null, result?: any) => void) {
+		if (this.isOpen)
+			this[requestsSymbol].add(args, callback, message => {
+				this.send(message);
+				
+				return true;
+			});
+		else
+			callback(makeClosedError());
+		
+	}
 	
 	static makeHeartbeatInterval(this: WSServerClient) {
 		return setInterval(() => {
@@ -158,6 +159,7 @@ export class WSServerClient extends WebSocket {
 							break;
 						
 						default:
+							this[requestsSymbol].settle(kind, ...rest as [ error: { message: string } | null, result: unknown ]);
 							this.emit(`message:${kind}`, ...rest);
 							this.wss.emit("client-message", this, kind, ...rest);
 							this.wss.emit(`client-message:${kind}`, this, ...rest);
@@ -175,28 +177,17 @@ export class WSServerClient extends WebSocket {
 	static async handleRequest(this: WSServerClient, id: number, kind: string, ...rest: unknown[]) {
 		const listener = this.wss[requestListenersSymbol].get(kind);
 		
-		let result;
-		let requestError = null;
+		const message = await handleRequest(id, kind, listener && (() => listener.call(this.wss, this, ...rest)), error => {
+			if (process.env.NODE_ENV === "development")
+				handleMongoError(error);
+			
+			if (!this.wss[isQuietSymbol])
+				console.error(`${this.wss.icon}❗️ WS Server request "${kind}" (${id}):`, error);
+			
+		});
 		
-		if (listener)
-			try {
-				result = await listener.call(this.wss, this, ...rest);
-			} catch (error) {
-				if (process.env.NODE_ENV === "development")
-					handleMongoError(error);
-				
-				if (error instanceof Error) {
-					const { message, ...restProps } = error;
-					requestError = { message, ...restProps };
-				}
-				
-				if (process.env.NODE_ENV === "development" && !this.wss[isQuietSymbol])
-					console.error(`${this.wss.icon}❗️ WS Server request "${kind}" (${id}):`, error);
-			}
-		else
-			requestError = { message: `Unknown request kind "${kind}"` };
-		
-		this.sendMessage(`${REQUEST_HEADERS.RESPONSE}-${id}`, requestError, result);
+		if (this.isOpen)
+			this.send(message);
 		
 	}
 	
@@ -228,6 +219,8 @@ export class WSServerClient extends WebSocket {
 		
 		clearTimeout(this[heartbeatTimeoutSymbol]);
 		clearInterval(this[heartbeatIntervalSymbol]);
+		
+		this[requestsSymbol].fail(true, makeClosedError(), error => WSServerClient.handleError.call(this, error));
 		
 		this.wss.emit("client-close", this);
 		
