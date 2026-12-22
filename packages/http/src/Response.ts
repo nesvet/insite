@@ -18,7 +18,7 @@ export class Response extends ServerResponse<Request> {
 	[serverSymbol]!: HTTPServer;
 	[requestSymbol]!: Request;
 	
-	/** Set status code */
+	/** Set status code. The methods that end the response use it unless they get their own */
 	status(code: number) {
 		this.statusCode = code;
 		
@@ -42,7 +42,7 @@ export class Response extends ServerResponse<Request> {
 	header = this.set;
 	
 	/** End response with a plain text */
-	text(body: string, statusCode = 200) {
+	text(body: string, statusCode = this.statusCode) {
 		return this.writeHead(statusCode, {
 			"Content-Type": "text/plain; charset=utf-8",
 			"Content-Length": Buffer.byteLength(body)
@@ -50,7 +50,7 @@ export class Response extends ServerResponse<Request> {
 	}
 	
 	/** End response with a JSON string */
-	json(value: JSONResponseBody, statusCode = 200) {
+	json(value: JSONResponseBody, statusCode = this.statusCode) {
 		const body = JSON.stringify(value) ?? "{}";
 		
 		return this.writeHead(statusCode, {
@@ -60,7 +60,7 @@ export class Response extends ServerResponse<Request> {
 	}
 	
 	/** End response with an URL-encoded string */
-	urlEncoded(params: UrlEncodedResponseBody, statusCode = 200) {
+	urlEncoded(params: UrlEncodedResponseBody, statusCode = this.statusCode) {
 		const body = new URLSearchParams(params).toString();
 		
 		return this.writeHead(statusCode, {
@@ -72,7 +72,7 @@ export class Response extends ServerResponse<Request> {
 	/** End response with a stream. If the stream fails, the connection closes: the headers are already sent */
 	stream(stream: Readable, statusCode?: number): this;
 	stream(stream: Readable, headers?: ResponseHeaders, statusCode?: number): this;
-	stream(stream: Readable, headers?: ResponseHeaders | number, statusCode = 200) {
+	stream(stream: Readable, headers?: ResponseHeaders | number, statusCode = this.statusCode) {
 		if (typeof headers == "number") {
 			statusCode = headers;
 			headers = undefined;
@@ -90,7 +90,7 @@ export class Response extends ServerResponse<Request> {
 	/** End response depend on the type of the passed body */
 	give(body: ResponseBody, statusCode?: number): this;
 	give(body: ResponseBody, headers?: ResponseHeaders, statusCode?: number): this;
-	give(body: ResponseBody, headers?: ResponseHeaders | number, statusCode = 200) {
+	give(body: ResponseBody, headers?: ResponseHeaders | number, statusCode = this.statusCode) {
 		if (typeof headers == "number") {
 			statusCode = headers;
 			headers = undefined;

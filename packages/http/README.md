@@ -77,7 +77,7 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 - **A handler throws or rejects.** The error goes to `console.error` and the client gets 500. The headers the handler had set are dropped. If the headers were already sent, the connection closes, so the client does not take a part of the body for the whole.
 - **A stream given to `response.stream()` fails.** The error goes to `console.error` and the connection closes. If the client leaves first, the stream is destroyed.
 
-`errors` replaces the body or the handler of 404, 500, and other error responses.
+`errors` replaces the body or the handler of 404, 500, and other error responses. Such a handler answers with the status of the error unless it gives another.
 
 ### ClassMiddleware
 
@@ -105,7 +105,7 @@ class ClassMiddleware {
 
 **Headers:** status(code), set(header, value), header
 
-**Body:** text, json, urlEncoded, stream, give
+**Body:** text, json, urlEncoded, stream, give. Each ends the response with the status given as its last argument, else with the one set before by `status(code)` or `statusCode`, else with 200.
 
 **Errors:** error, badRequest, unauthorized, forbidden, notFound, requestTimeout, gone, internalServerError, serviceUnavailable
 

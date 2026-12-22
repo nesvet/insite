@@ -180,7 +180,7 @@ export class HTTPServer {
 		
 	}
 	
-	#errors: Record<"default" | number, ErrorParams> = {
+	#errors: Partial<Record<number, ErrorParams>> & { default: ErrorParams } = {
 		401: {
 			statusCode: 401,
 			body: "Unauthorized"
@@ -225,9 +225,13 @@ export class HTTPServer {
 			...handlerParams
 		} = {
 			...this.#errors.default,
+			statusCode,
 			...this.#errors[statusCode],
 			...restParams
 		};
+		
+		/* A handler of the app may end the response without naming the status */
+		response.statusCode = handlerParams.statusCode;
 		
 		return handler!(response[requestSymbol], response, handlerParams);
 	}

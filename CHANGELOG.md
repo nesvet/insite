@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `insite-http`: `text()`, `json()`, `urlEncoded()`, `stream()`, and `give()` of a response keep the status set before by `status()` or `statusCode`. They used to answer 200 unless the status was their argument, so `response.status(403).json(…)` left as a success.
+- `insite-http`: `response.error()` answers with the status it gets. A status without an entry in `errors`, such as 418, used to leave as 400.
+- `insite-http`: a handler in `errors` answers with the status of the error unless it gives another. It used to answer 200.
+
 ## [2.8.0] - 2026-12-22
 
 ### Changed
