@@ -69,6 +69,16 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 
 **Static:** makeProps
 
+### Handlers
+
+`handler(request, response, next)` answers the request, or passes it to the next matching handler with `return next()` or `await next()`.
+
+- **Nobody answers.** If no handler matches, or every matching one calls `next()`, the client gets 404. A handler that does not call `next()` has to answer, and may do so after it returns.
+- **A handler throws or rejects.** The error goes to `console.error` and the client gets 500. The headers the handler had set are dropped. If the headers were already sent, the connection closes, so the client does not take a part of the body for the whole.
+- **A stream given to `response.stream()` fails.** The error goes to `console.error` and the connection closes. If the client leaves first, the stream is destroyed.
+
+`errors` replaces the body or the handler of 404, 500, and other error responses.
+
 ### ClassMiddleware
 
 ```ts

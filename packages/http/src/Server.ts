@@ -105,7 +105,17 @@ export class HTTPServer {
 		DELETE: []
 	};
 	
-	#requestListener: Handler = async (request, response) => {
+	#requestListener = async (request: Request, response: Response) => {
+		
+		try {
+			await this.#handleRequest(request, response);
+		} catch (error) {
+			await this.#handleFailure(request, response, error);
+		}
+		
+	};
+	
+	async #handleRequest(request: Request, response: Response) {
 		
 		([
 			request.path,
@@ -114,6 +124,8 @@ export class HTTPServer {
 		
 		response[serverSymbol] = this;
 		response[requestSymbol] = request;
+		
+		let isUnhandled = true;
 		
 		if (!("status" in request) && isRequestMethodAccepted(request.method, this.#listeners)) {
 			const stack = this.#listeners[request.method];
@@ -128,14 +140,45 @@ export class HTTPServer {
 						return await listener[1](request, response, next);
 				}
 				
+				isUnhandled = true;
+				
 			};
 			
-			return await next();
+			isUnhandled = false;
+			
+			await next();
 		}
 		
-		response.notFound();
+		if (isUnhandled && !response.headersSent)
+			await response.notFound();
 		
-	};
+	}
+	
+	/** Answers for a handler that failed. The client learns only that it did, the error itself goes to the log */
+	async #handleFailure(request: Request, response: Response, error: unknown) {
+		
+		this._logFailure(request, error);
+		
+		if (!response.headersSent)
+			try {
+				for (const name of response.getHeaderNames())
+					response.removeHeader(name);
+				
+				await response.internalServerError();
+			} catch (errorHandlerError) {
+				this._logFailure(request, errorHandlerError);
+				
+				response.destroy();
+			}
+		else if (!response.writableEnded)
+			response.destroy();
+		
+	}
+	
+	_logFailure({ method, path }: Request, error: unknown) {
+		console.error(`${this.icon}❗️ ${this.name} Server ${method} ${path}:`, error);
+		
+	}
 	
 	#errors: Record<"default" | number, ErrorParams> = {
 		401: {

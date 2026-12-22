@@ -50,7 +50,7 @@ export class CookieMiddleware extends ClassMiddleware {
 			}).end();
 		}
 		
-		return false;
+		return response.notFound();
 	};
 	
 	

@@ -1,5 +1,5 @@
 import { ServerResponse } from "node:http";
-import { Readable } from "node:stream";
+import { pipeline, Readable } from "node:stream";
 import { cleanup } from "@nesvet/n";
 import { requestSymbol, serverSymbol } from "./symbols";
 import type { Request } from "./Request";
@@ -69,7 +69,7 @@ export class Response extends ServerResponse<Request> {
 		}).end(body);
 	}
 	
-	/** End response with a stream */
+	/** End response with a stream. If the stream fails, the connection closes: the headers are already sent */
 	stream(stream: Readable, statusCode?: number): this;
 	stream(stream: Readable, headers?: ResponseHeaders, statusCode?: number): this;
 	stream(stream: Readable, headers?: ResponseHeaders | number, statusCode = 200) {
@@ -80,7 +80,11 @@ export class Response extends ServerResponse<Request> {
 		
 		this.writeHead(statusCode, headers);
 		
-		return stream.pipe(this);
+		return pipeline(stream, this, error => {
+			if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE")
+				this[serverSymbol]._logFailure(this[requestSymbol], error);
+			
+		});
 	}
 	
 	/** End response depend on the type of the passed body */

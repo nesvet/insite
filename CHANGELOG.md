@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `insite-http`: a request that no handler answers gets 404. This is also so when every matching handler calls `next()`. It used to hang.
+
+### Fixed
+
+- `insite-http`: a handler that throws or rejects no longer ends the process as an unhandled rejection. The client gets 500 without the headers the handler had set, or a closed connection if the headers were already sent, and the error goes to `console.error`.
+- `insite-http`: `response.stream()` closes the connection when its stream fails, and destroys the stream when the client leaves. An error of the stream used to end the process.
+- `insite-cookie`: `CookieMiddleware` answers 404 to a token that is missing, unknown, or expired. It used to leave the request without an answer.
+
 ## [2.7.0] - 2026-12-22
 
 ### Added
