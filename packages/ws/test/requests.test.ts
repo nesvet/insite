@@ -7,6 +7,7 @@ import {
 	spyOn,
 	test
 } from "bun:test";
+import { Err } from "@nesvet/n";
 import { WS } from "../src/client";
 import { WSServer, type WSServerClient } from "../src/server";
 
@@ -18,6 +19,9 @@ import { WSServer, type WSServerClient } from "../src/server";
 
 
 const failure = new Error("connect ECONNREFUSED 10.0.0.7");
+
+/** What the other side learns about a failure that was not meant for it */
+const internal = { message: "Internal error", tag: "internal" };
 
 const cleanups: (() => void)[] = [];
 
@@ -140,22 +144,29 @@ for (const [ name, listener, expected, inLog ] of [
 		{ message: "No such user", tag: "nouser", userId: 7 },
 		expect.objectContaining({ tag: "nouser" })
 	],
-	[ "rejects", () => Promise.reject(failure), { message: failure.message }, failure ],
+	[ "rejects", () => Promise.reject(failure), internal, failure ],
+	[
+		"throws an error of a database, with fields",
+		() => { throw Object.assign(new Error("E11000 duplicate key: { email: \"ann@example.com\" }"), { code: 11000, keyValue: { email: "ann@example.com" } }); },
+		internal,
+		expect.objectContaining({ code: 11000 })
+	],
+	[ "throws an `Err` without a tag", () => { throw new Err("Too long"); }, { message: "Too long", name: "Err-or", tag: null }, expect.objectContaining({ message: "Too long" }) ],
 	[
 		"throws an error with an enumerable cause",
 		() => { throw Object.assign(new Error("Failed"), { cause: failure, tag: "failed" }); },
 		{ message: "Failed", tag: "failed" },
 		expect.objectContaining({ cause: failure })
 	],
-	[ "throws a string", () => { throw "refused"; }, { message: "refused" }, "refused" ],
-	[ "throws nothing", () => { throw undefined; }, { message: "undefined" }, undefined ],
-	[ "throws an object", () => { throw { code: 7 }; }, { message: "Unknown error", code: 7 }, { code: 7 } ],
-	[ "returns a BigInt", () => 1n, { message: "Result of the request \"fail\" is not serializable" }, expect.objectContaining({ cause: expect.any(TypeError) }) ],
-	[ "returns a circular object", () => circular, { message: "Result of the request \"fail\" is not serializable" }, expect.objectContaining({ cause: expect.any(TypeError) }) ],
+	[ "throws a string", () => { throw "refused"; }, internal, "refused" ],
+	[ "throws nothing", () => { throw undefined; }, internal, undefined ],
+	[ "throws an object", () => { throw { code: 7 }; }, internal, { code: 7 } ],
+	[ "returns a BigInt", () => 1n, { message: "Result of the request \"fail\" is not serializable", name: "Err-or", tag: "notserializable" }, expect.objectContaining({ cause: expect.any(TypeError) }) ],
+	[ "returns a circular object", () => circular, { message: "Result of the request \"fail\" is not serializable", name: "Err-or", tag: "notserializable" }, expect.objectContaining({ cause: expect.any(TypeError) }) ],
 	[
 		"throws an error whose fields are not serializable",
-		() => { throw Object.assign(new Error("Failed"), { circular }); },
-		{ message: "Failed" },
+		() => { throw Object.assign(new Error("Failed"), { circular, tag: "failed" }); },
+		{ message: "Failed", tag: "failed" },
 		expect.objectContaining({ message: "Failed" })
 	]
 ] as [ string, () => unknown, { message: string }, unknown ][])

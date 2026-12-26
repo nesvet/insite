@@ -3,6 +3,7 @@ import EventEmitter from "eventemitter3";
 import {
 	_ids,
 	deleteProps,
+	Err,
 	removeAll,
 	StatefulPromise,
 	without
@@ -255,7 +256,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 	
 	async create({ email, password, roles, name, org, job, ...restProps }: NewUser) {
 		if (this.byEmail.has(email))
-			throw new Error("User exists");
+			throw new Err("User exists", "userexists");
 		
 		const _id = newObjectIdString();
 		
@@ -299,7 +300,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 		
 		if (updates.password !== undefined) {
 			if (typeof updates.password != "string" || updates.password === "")
-				throw new Error("emptypasswordisnotallowed");
+				throw new Err("emptypasswordisnotallowed", "emptypasswordisnotallowed");
 			
 			nextPassword = regexps.argon2.test(updates.password) ? updates.password : await hash(updates.password);
 			updates = { ...updates, password: nextPassword };
@@ -319,10 +320,10 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 	
 	async changePassword(_id: string, newPassword: string) {
 		if (!this.has(_id))
-			throw new Error("usernotfound");
+			throw new Err("usernotfound", "usernotfound");
 		
 		if (!newPassword)
-			throw new Error("emptypasswordisnotallowed");
+			throw new Err("emptypasswordisnotallowed", "emptypasswordisnotallowed");
 		
 		await Promise.all([
 			this.collection.updateOne({ _id }, { $set: { password: await hash(newPassword) } }),
@@ -341,14 +342,14 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 				// verify may reject; the response is still usernotfound
 			}
 			
-			throw new Error("usernotfound");
+			throw new Err("usernotfound", "usernotfound");
 		}
 		
 		if (!await verify(user.password, password))
-			throw new Error("incorrectpassword");
+			throw new Err("incorrectpassword", "incorrectpassword");
 		
 		if (!user.abilities.login)
-			throw new Error("userisnotabletologin");
+			throw new Err("userisnotabletologin", "userisnotabletologin");
 		
 		return this.sessions.create(user, sessionProps);
 	}

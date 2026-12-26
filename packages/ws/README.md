@@ -247,7 +247,10 @@ import { WS } from "insite-ws/client/node";
 
 | `error.tag` | When | Was the request handled? |
 |-------------|------|--------------------------|
-| the listener's own, if any | The listener threw or rejected, its result is not serializable, or there is no listener for the kind | It reached the other side |
+| the listener's own | The listener threw an error with a `tag` | It reached the other side |
+| `internal` | The listener failed in any other way. The message is `Internal error` | It reached the other side |
+| `notserializable` | The result of the listener is not serializable | Yes |
+| none | There is no listener for the kind | No |
 | `connectionclosed` | The connection closed before the response | Unknown: retry only what is safe to repeat |
 | `destroyed` | Client only: `destroy()` was called before the request went out | No |
 
@@ -255,7 +258,18 @@ A request the client makes without a connection waits in the queue and goes out 
 
 Handle the rejection even when you do not need the result: one that nobody handles ends a Bun or Node process.
 
-The other side gets the message and the own enumerable fields of the listener's error, except `cause`. The error itself goes to `console.error` where it happened, unless `quiet` is set.
+To tell the other side what went wrong, throw an error with an own `tag`, such as `Err` of `@nesvet/n`: its message and own enumerable fields go over, except `cause`. Any other error, such as one of a database, may hold what the other side must not know, so it leaves as `Internal error`. The error itself goes to `console.error` where it happened, unless `quiet` is set.
+
+```ts
+import { Err } from "@nesvet/n";
+
+wss.onRequest("rename", async (wssc, title: string) => {
+	if (!title)
+		throw new Err("Title can't be empty", "title.empty"); // goes to the client as it is
+	
+	await collection.updateOne({ _id: wssc.id }, { $set: { title } }); // a failure goes as "Internal error"
+});
+```
 
 ## Close Codes
 

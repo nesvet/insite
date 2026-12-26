@@ -247,7 +247,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 		return _id;
 	}
 	
-	async updateRole(roleId: string, updates: Omit<RoleDoc, "abilities" | "createdAt">) {
+	async updateRole(roleId: string, updates: Omit<RoleDoc, "_id" | "abilities" | "createdAt">) {
 		const role = this.get(roleId);
 		
 		if (!role)

@@ -1,3 +1,4 @@
+import { Err } from "@nesvet/n";
 import { Binary, type WatchedCollection } from "insite-db";
 import type { Users } from "../Users";
 import { schema } from "./schema";
@@ -50,10 +51,10 @@ export class Avatars {
 		const binaryData = Binary.createFromBase64(data.slice(data.indexOf(",")));
 		
 		if (!this.TYPES_ACCEPTED.includes(type))
-			throw new Error("avatar.unacceptable-format");
+			throw new Err("avatar.unacceptable-format", "avatar.unacceptable-format");
 		
 		if (binaryData.length() > this.MAX_SIZE)
-			throw new Error("avatar.size-exceeds-limit");
+			throw new Err("avatar.size-exceeds-limit", "avatar.size-exceeds-limit");
 		
 		const ts = Date.now().toString(36);
 		

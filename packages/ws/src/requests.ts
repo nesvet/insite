@@ -90,15 +90,22 @@ export class PendingRequests {
 }
 
 
-/** What the other side learns about a failure: the message and the own fields. `cause` stays here, it is for the log */
-function serializeError(error: unknown): { message: string } {
+/**
+ * What the other side learns about a failure. An error with an own `tag`, as every `Err` has, was thrown for it: the message and the own fields go,
+ * and `cause` stays here, it is for the log. Any other failure, such as one of a database, may tell what the other side must not know
+ */
+function serializeError(error: unknown): { message: string; tag: string | null } {
 	
-	if (typeof error != "object" || !error)
-		return { message: String(error) };
+	if (typeof error != "object" || !error || !Object.hasOwn(error, "tag"))
+		return { message: "Internal error", tag: "internal" };
 	
-	const { message, cause: _, ...restProps } = error as { message?: unknown; cause?: unknown };
+	const { message, tag, cause: _, ...restProps } = error as { message?: unknown; tag?: unknown; cause?: unknown };
 	
-	return { ...restProps, message: typeof message == "string" ? message : "Unknown error" };
+	return {
+		...restProps,
+		message: typeof message == "string" ? message : "Unknown error",
+		tag: typeof tag == "string" ? tag : null
+	};
 }
 
 /** Runs the listener of a request and returns the response message. Never rejects: any failure becomes an error in the response and goes to `onError` */
@@ -114,7 +121,7 @@ export async function handleRequest(id: number, kind: string, listener: (() => u
 		try {
 			return JSON.stringify([ responseKind, null, result ]);
 		} catch (error) {
-			throw new Error(`Result of the request "${kind}" is not serializable`, { cause: error });
+			throw new Err(`Result of the request "${kind}" is not serializable`, "notserializable", { cause: error });
 		}
 	} catch (error) {
 		onError(error);
@@ -125,7 +132,7 @@ export async function handleRequest(id: number, kind: string, listener: (() => u
 			return JSON.stringify([ responseKind, requestError ]);
 		} catch {
 			// The fields of the error are not serializable, and the message is a string
-			return JSON.stringify([ responseKind, { message: requestError.message } ]);
+			return JSON.stringify([ responseKind, { message: requestError.message, tag: requestError.tag } ]);
 		}
 	}
 	
