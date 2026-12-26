@@ -30,6 +30,8 @@ bun add insite-ws-transfers
 
 **Protocol flow:** Sender sends a transfer request → Receiver confirms (or rejects via `begin` returning `false`) → Chunks stream over the wire → Progress updates every 250 ms → Completion, abort, or error.
 
+Chunks that come before the confirmation, or after a rejection, reach no listener. A listener that throws or rejects ends the transfer: the error goes to `console.error` and to the `error` listener, and the sender gets its message if it has an own `tag`, as `Err` of `@nesvet/n` has, or `Internal error` otherwise.
+
 **Transfer types:** `object` (JSON), `string`, `datauri`, `file`, `stream` (Node only).
 
 ## Usage

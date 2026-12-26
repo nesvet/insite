@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- `insite-ws-transfers`: stricter checks of the state of a transfer and of the messages about it.
 - `insite-ws`: the other side of a request gets the message and the fields only of an error with an own `tag`, as every `Err` of `@nesvet/n` has. Any other failure arrives as `Internal error` with the tag `internal`.
 
 ### Changed
@@ -16,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `insite-ws`: a listener that throws a plain `Error` or a string for the other side to read must throw an `Err`, or an error with a `tag`, instead.
 - `insite-db`: changes of collections are not printed unless `quiet` is `false`.
 - `insite-users-server`: errors of `login`, `create`, `updateUser`, `changePassword`, and of avatars are `Err` with a tag. The messages are the same.
+
+### Fixed
+
+- `insite-ws-transfers`: a listener that throws or rejects ends the transfer with an error for both sides.
+- `insite-ws-transfers`: `end` is called once, however many times the sender reports the end.
 
 ## [2.8.1] - 2026-12-22
 

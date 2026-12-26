@@ -98,9 +98,10 @@ export class IncomingTransport<
 		ws: WSORWSSC,
 		kind: string,
 		id: string,
-		{ type, size, metadata, ...restProps }: IncomingTransferProps<Types>
+		props: IncomingTransferProps<Types>
 	) {
 		
+		const { type, size, metadata, ...restProps } = props ?? {};
 		const { Transfer } = this.constructor as typeof IncomingTransport;// eslint-disable-line @typescript-eslint/naming-convention
 		
 		if (!this.#listeners.has(kind))
@@ -108,7 +109,7 @@ export class IncomingTransport<
 		else if (this.#transfers.has(id)) {
 			if (this.#transfers.get(id)?.ws === ws)
 				ws.sendMessage(headers.error, id, "Transfer already exists");
-		} else if (!(type in Transfer.types))
+		} else if (typeof type != "string" || !Object.hasOwn(Transfer.types, type))
 			ws.sendMessage(headers.error, id, "Unknown type of transfer");
 		else if (typeof size == "number" && Number.isFinite(size) && size > this.sizeLimit)
 			ws.sendMessage(headers.error, id, `Transfer size (${size} bytes) exeeds limit of ${this.sizeLimit} bytes`);
@@ -133,13 +134,16 @@ export class IncomingTransport<
 		
 	}
 	
-	private async handleChunk(ws: WSORWSSC, id: string, chunk: IncomingChunk, length = chunk.length) {
+	private async handleChunk(ws: WSORWSSC, id: string, chunk: IncomingChunk, length?: number) {
 		const transfer = this.#transfers.get(id);
 		
 		if (!transfer || transfer.ws !== ws)
 			return;
 		
-		await transfer.handleChunk(chunk, length);
+		if (typeof chunk == "string")
+			await transfer.handleChunk(chunk, length);
+		else
+			transfer.throw("Chunk is not a string");
 		
 	}
 	

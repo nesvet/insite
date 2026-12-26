@@ -46,6 +46,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 		this.#listeners = listeners;
 		
 		this.#setupPromise = this.#setup();
+		this.#setupPromise.catch(this.#fail);
 		
 	}
 	
@@ -102,6 +103,11 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 		
 	}
 	
+	/** The receiver has agreed to the transfer, and it goes on. What comes at any other time is not of this protocol */
+	get #isReceiving() {
+		return this.beginAt !== null && !this.isTransfered && !this.error;
+	}
+	
 	whenSetUp() {
 		return this.#setupPromise;
 	}
@@ -111,6 +117,10 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 		for (const { begin } of this.#listeners)
 			if (await (begin as any)?.call(...this.#callArgs, this) === false)
 				return this.throw("Transfer was rejected by receiver");
+		
+		// The sender may have aborted it while the listeners were deciding
+		if (this.error)
+			return;
 		
 		this.beginAt =
 			this.#prevChunkAt =
@@ -130,7 +140,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 	}
 	
 	async handleChunk(chunk: IncomingChunk, length = chunk.length) {
-		if (this.isAborted)
+		if (!this.#isReceiving)
 			return;
 		
 		const chunkLength = chunk.length;
@@ -155,40 +165,48 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 		
 		if (!this.#isProcessing) {
 			this.#isProcessing = true;
-			await this.#process();
+			
+			try {
+				await this.#process();
+			} catch (error) {
+				this.#fail(error);
+			}
 		}
 		
 	}
 	
 	async #process() {
 		
-		let [ chunk, length ] = this.#chunksQueue.shift()!;
-		
-		if (this.#methods!.transformChunk)
-			chunk = await this.#methods!.transformChunk.call(this, chunk);
-		
-		if (this.collect)
-			await this.#methods!.collect.call(this, chunk);
-		
-		for (const { chunk: chunkListener, progress: progressListener } of this.#listeners)
-			await ((chunkListener ?? progressListener) as any)?.call(...this.#callArgs, this, chunk);
-		
-		this.processedSize += length;
-		if (this.size)
-			this.progress = this.processedSize / this.size;
-		
-		if (this.#chunksQueue.length)
-			void this.#process();
-		else {
-			this.#isProcessing = false;
+		while (this.#chunksQueue.length) {
+			let [ chunk, length ] = this.#chunksQueue.shift()!;
 			
-			if (this.isTransfered)
-				void this.#complete();
+			if (this.#methods!.transformChunk)
+				chunk = await this.#methods!.transformChunk.call(this, chunk);
+			
+			if (this.collect)
+				await this.#methods!.collect.call(this, chunk);
+			
+			for (const { chunk: chunkListener, progress: progressListener } of this.#listeners)
+				await ((chunkListener ?? progressListener) as any)?.call(...this.#callArgs, this, chunk);
+			
+			if (this.error)
+				return;
+			
+			this.processedSize += length;
+			if (this.size)
+				this.progress = this.processedSize / this.size;
 		}
+		
+		this.#isProcessing = false;
+		
+		if (this.isTransfered)
+			await this.#complete();
 		
 	}
 	
 	async handleSent() {
+		if (!this.#isReceiving)
+			return;
 		
 		this.isTransfered = true;
 		
@@ -200,7 +218,11 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 		this.bytesPerMs = this.size / this.duration;
 		
 		if (!this.#isProcessing)
-			await this.#complete();
+			try {
+				await this.#complete();
+			} catch (error) {
+				this.#fail(error);
+			}
 		
 	}
 	
@@ -239,21 +261,44 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 	
 	throw(errorMessage: string, sendToSender = true) {
 		
+		this.#end(new Error(errorMessage), sendToSender ? errorMessage : undefined);
+		
+	}
+	
+	/** A listener or the type of the transfer has thrown. The sender gets the message of an error with an own `tag`, as every `Err` has: any other may tell what it must not know */
+	#fail = (error: unknown) => {
+		console.error(`Transfer "${this.kind}" (${this.id}):`, error);
+		
+		if (!this.error) {
+			const isForSender = error instanceof Error && Object.hasOwn(error, "tag");
+			
+			this.#end(error instanceof Error ? error : new Error(String(error)), isForSender ? error.message : "Internal error");
+		}
+		
+	};
+	
+	#end(error: Error, messageForSender?: string) {
+		
 		this.#handles.delete(this.id);
 		
 		clearInterval(this.#progressInterval);
 		
-		this.error = new Error(errorMessage);
+		this.error = error;
+		
+		if (messageForSender !== undefined)
+			this.ws.sendMessage(headers.error, this.id, messageForSender);
 		
 		for (const listener of this.#listeners) {
 			if (listener.once)
 				this.#handles.removeListener(this.kind, listener);
 			
-			(listener.error as any)?.call(...this.#callArgs, this, this.error);
+			this.#callErrorListener(listener, error).catch(this.#fail);
 		}
 		
-		if (sendToSender)
-			this.ws.sendMessage(headers.error, this.id, errorMessage);
+	}
+	
+	async #callErrorListener(listener: IncomingTransferListener<WSORWSSC, any>, error: Error) {
+		await (listener.error as any)?.call(...this.#callArgs, this, error);
 		
 	}
 	
