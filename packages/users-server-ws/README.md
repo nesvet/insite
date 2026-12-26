@@ -204,6 +204,8 @@ Publication option types are defined in [insite-subscriptions-server](../subscri
 | `users.roles.set-ability-param` | `(roleId, abilityLongId, paramId, value)` | Sets ability param |
 | `users.roles.delete` | `(roleId)` | Deletes role |
 
+Requests that create or update take the names of fields only. A field with a dot, one that starts with `$`, `_id` (except the one of a new role), and `createdAt` are refused with the tag `fields.unacceptable`. `roles`, `owners`, and `involves` must be lists of ids that the user may give, or the request fails with `fields.not-ids`, `lacksroles`, or `subordination`.
+
 ## Transfer Handler
 
 When `wss.onTransfer` is available, the package registers:

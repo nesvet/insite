@@ -14,6 +14,7 @@ import {
 	type RoleDoc,
 	type UserDoc
 } from "insite-users-server";
+import { assertFields, assertIds } from "./fields";
 import { regexps } from "./regexps";
 import type { UsersServer } from "./UsersServer";
 
@@ -43,9 +44,15 @@ export function setupHandlers<AS extends AbilitiesSchema>({ wss, users }: UsersS
 		
 	});
 	
-	wss.onRequest("users.people.create", async ({ user }, { roles: roleIds, org: orgId, ...rest }: Omit<UserDoc, "_id" | "createdAt">) => {
+	wss.onRequest("users.people.create", async ({ user }, newUser: Omit<UserDoc, "_id" | "createdAt">) => {
 		if (!user?.abilities.inSite?.users)
 			throw new AbilityError();
+		
+		assertFields(newUser);
+		
+		const { roles: roleIds, org: orgId, ...rest } = newUser;
+		
+		assertIds("roles", roleIds);
 		
 		if (!roleIds.length || !includesAll(user.slaveRoleIds, roleIds))
 			throw new RolesError(roleIds);
@@ -81,8 +88,14 @@ export function setupHandlers<AS extends AbilitiesSchema>({ wss, users }: UsersS
 		if (!user.permissiveIds.includes(userId))
 			throw new SubordinationError("permissiveIds", userId);
 		
-		if (updates.roles && (!updates.roles.length || !includesAll(user.slaveRoleIds, updates.roles)))
-			throw new RolesError(updates.roles);
+		assertFields(updates);
+		
+		if (updates.roles !== undefined) {
+			assertIds("roles", updates.roles);
+			
+			if (!updates.roles.length || !includesAll(user.slaveRoleIds, updates.roles))
+				throw new RolesError(updates.roles);
+		}
 		
 		if (updates.org && !user.slaveIds.includes(updates.org))
 			throw new SubordinationError("slaveIds", updates.org);
@@ -164,6 +177,8 @@ export function setupHandlers<AS extends AbilitiesSchema>({ wss, users }: UsersS
 		if (!user?.abilities.inSite?.users)
 			throw new AbilityError();
 		
+		assertFields(org);
+		
 		if (!org.title)
 			throw new Err("Title can't be empty", "title.empty");
 		
@@ -178,11 +193,17 @@ export function setupHandlers<AS extends AbilitiesSchema>({ wss, users }: UsersS
 		if (!user.slaveIds.includes(orgId))
 			throw new SubordinationError("slaveIds", orgId);
 		
+		assertFields(updates);
+		
 		if (updates.title === "")
 			throw new Err("Title can't be empty", "title.empty");
 		
-		if (updates.owners && !includesAll(user.slaveIds, updates.owners))
-			throw new SubordinationError("slaveIds", updates.owners);
+		if (updates.owners !== undefined) {
+			assertIds("owners", updates.owners);
+			
+			if (!includesAll(user.slaveIds, updates.owners))
+				throw new SubordinationError("slaveIds", updates.owners);
+		}
 		
 		if (isEmpty(updates))
 			throw new Err("Empty updates", "updates.empty");
@@ -205,15 +226,20 @@ export function setupHandlers<AS extends AbilitiesSchema>({ wss, users }: UsersS
 	
 	/* Roles */
 	
-	wss.onRequest("users.roles.check-id", ({ user }, roleId: string) => {
-		if (!user?.abilities.inSite?.users)
-			throw new AbilityError();
-		
-		if (!regexps.role.test(roleId))
+	function assertNewRoleId(roleId: unknown) {
+		if (typeof roleId != "string" || !regexps.role.test(roleId))
 			throw new Err("Role ID is incorrect", "role.not-id");
 		
 		if (roles.has(roleId))
 			throw new Err("Role ID already exists", "role.exists");
+		
+	}
+	
+	wss.onRequest("users.roles.check-id", ({ user }, roleId: string) => {
+		if (!user?.abilities.inSite?.users)
+			throw new AbilityError();
+		
+		assertNewRoleId(roleId);
 		
 	});
 	
@@ -221,19 +247,39 @@ export function setupHandlers<AS extends AbilitiesSchema>({ wss, users }: UsersS
 		if (!user?.abilities.inSite?.users)
 			throw new AbilityError();
 		
-		await roles.create(role);
+		const { _id, ...rest } = role ?? {};
+		
+		assertNewRoleId(_id);
+		assertFields(rest);
+		
+		if (rest.involves !== undefined) {
+			assertIds("involves", rest.involves);
+			
+			if (!includesAll(user.slaveRoleIds, rest.involves))
+				throw new RolesError(rest.involves);
+		}
+		
+		await roles.create({ _id, ...rest });
 		
 	});
 	
-	wss.onRequest("users.roles.update", async ({ user }, roleId: string, { abilities: _abilities, ...updates }: Omit<RoleDoc, "createdAt">) => {
+	wss.onRequest("users.roles.update", async ({ user }, roleId: string, fields: Omit<RoleDoc, "_id" | "createdAt">) => {
 		if (!user?.abilities.inSite?.users)
 			throw new AbilityError();
 		
 		if (!user.slaveRoleIds.includes(roleId))
 			throw new RolesError(roleId);
 		
-		if (updates.involves && !includesAll(user.slaveRoleIds, updates.involves))
-			throw new RolesError(updates.involves);
+		assertFields(fields);
+		
+		const { abilities: _, ...updates } = fields;
+		
+		if (updates.involves !== undefined) {
+			assertIds("involves", updates.involves);
+			
+			if (!includesAll(user.slaveRoleIds, updates.involves))
+				throw new RolesError(updates.involves);
+		}
 		
 		await roles.updateRole(roleId, updates);
 		
