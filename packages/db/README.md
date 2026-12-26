@@ -81,7 +81,9 @@ Note: `localhost` in URL is replaced with `127.0.0.1`. A failed `client.connect(
 
 Gets or creates collection. With `watch: false`, returns plain `Collection`.
 
-**CollectionOptions:** schema, indexes, blockCompressor, watch (default true), fullDocument (default true), quiet
+**CollectionOptions:** schema, indexes, blockCompressor, watch (default true), fullDocument (default true), quiet (default true)
+
+`quiet: false` prints every change of the collection with its document to the console. It is for debugging: the documents may hold personal data and secrets, and masking goes by the names of fields.
 
 ### Collection extensions (WatchedCollection)
 
@@ -95,7 +97,7 @@ Gets or creates collection. With `watch: false`, returns plain `Collection`.
 
 ## Environment
 
-`NODE_ENV=development` — change stream events logged unless `quiet: true`. `LOGS_MASK_SENSITIVE`, `LOGS_MASK_PII`, `LOGS_MASK_SKIP` — field patterns for masking.
+`LOGS_MASK_SENSITIVE`, `LOGS_MASK_PII`, `LOGS_MASK_SKIP` — field patterns for masking the changes printed with `quiet: false`.
 
 ## Related
 

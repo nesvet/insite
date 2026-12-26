@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `insite-db`: changes of collections are not printed unless `quiet` is `false`.
+
 ## [2.8.1] - 2026-12-22
 
 Only `insite-http` is released. The other packages stay at 2.8.0 and take it through `^2.8.0`.

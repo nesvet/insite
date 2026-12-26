@@ -27,6 +27,8 @@ export type CollectionOptions = {
 	indexes?: CollectionIndexes;
 	blockCompressor?: "none" | "snappy" | "zlib" | "zstd";
 	watch?: boolean;
+	
+	/** `false` prints every change with its document to the console, for debugging. Default is `true` */
 	quiet?: boolean;
 };
 

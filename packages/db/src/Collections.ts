@@ -49,7 +49,7 @@ export class Collections extends Map<string, Collection> {
 				if (options.watch !== false) {
 					const changeStream = collection.watch(undefined, { fullDocument: options.fullDocument === false ? undefined : "updateLookup" });
 					
-					if (process.env.NODE_ENV === "development" ? options.quiet !== true : !options.quiet)
+					if (options.quiet === false)
 						changeStream.on("change", printChangeStreamChangeDetails);
 					
 					changeStream.on("error", printChangeStreamError);

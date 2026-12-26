@@ -85,6 +85,7 @@
         "mongodb": "^7.1",
       },
       "devDependencies": {
+        "@types/bun": "^1.5.0",
         "@types/json-schema": "^7.0.15",
       },
     },
