@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-27
+
 ### Security
 
 - `insite-users-server-ws`: stricter checks of the fields in requests that create or update users, orgs, and roles.
@@ -15,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Packages are 2.9.0 and depend on each other through `^2.9.0`. `insite-client-react` stays at 1.1.2.
 - `insite-ws`: a listener that throws a plain `Error` or a string for the other side to read must throw an `Err`, or an error with a `tag`, instead.
 - `insite-db`: changes of collections are not printed unless `quiet` is `false`.
 - `insite-users-server`: errors of `login`, `create`, `updateUser`, `changePassword`, and of avatars are `Err` with a tag. The messages are the same.
@@ -107,7 +110,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.8.1...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.9.0...HEAD
+[2.9.0]: https://github.com/nesvet/insite/compare/2.8.1...2.9.0
 [2.8.1]: https://github.com/nesvet/insite/compare/2.8.0...2.8.1
 [2.8.0]: https://github.com/nesvet/insite/compare/2.7.0...2.8.0
 [2.7.0]: https://github.com/nesvet/insite/compare/2.6.0...2.7.0
