@@ -81,6 +81,13 @@ export class InSite<
 					configSchema,
 				)) as ServerConfig<O>;
 
+			/* All reading of the database comes before the port opens, and nothing below waits for it. A client let in earlier would stay anonymous, and an HTTP request would get no answer */
+			if (usersWithServerOptions && this.collections) {
+				const { server: _, ...usersOptions } = usersWithServerOptions;
+
+				this.users = await Users.init(this.collections, usersOptions);
+			}
+
 			const server =
 				port && (wssWithOtherOptions || httpWithMiddlewareOptions)
 					? await createServer(
@@ -134,23 +141,14 @@ export class InSite<
 					this.outgoingTransport = new OutgoingTransport(this.wss);
 			}
 
-			if (usersWithServerOptions && this.collections) {
-				const { server: usersServerOptions, ...usersOptions } =
-					usersWithServerOptions;
-
-				if (this.wss && this.subscriptionHandler) {
-					this.usersServer = (await UsersServer.init({
-						public: isPublic,
-						...usersServerOptions,
-						users: usersOptions,
-						wss: this.wss,
-						collections: this.collections,
-						incomingTransport: this.incomingTransport,
-					})) as NonNullable<UsersServerWithActualProps<Schema, O>>;
-
-					this.users = this.usersServer.users;
-				} else this.users = await Users.init(this.collections, usersOptions);
-			}
+			if (this.users && this.wss && this.subscriptionHandler)
+				this.usersServer = (await UsersServer.init({
+					public: isPublic,
+					...usersWithServerOptions?.server,
+					users: this.users,
+					wss: this.wss,
+					incomingTransport: this.incomingTransport,
+				})) as NonNullable<UsersServerWithActualProps<Schema, O>>;
 
 			if (httpWithMiddlewareOptions) {
 				const {

@@ -35,6 +35,8 @@ const inSite = await InSite.init({
 
 `InSite.init(options)` returns `Promise<InSite>`. The constructor `new InSite(options?)` triggers `init` asynchronously when options are passed. Use `whenReady()` to await initialization completion.
 
+The port opens after users and sessions are read from the database, so the first client is already known by its cookie.
+
 ## API Reference
 
 ### Exports

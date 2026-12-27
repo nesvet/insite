@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `insite-server`: the port opens after users and sessions are read from the database. A client that came back during a restart could be taken for an anonymous one and got no data until the page was reloaded, and an HTTP request could stay without an answer.
 - Types work with `moduleResolution` set to `node16` or `nodenext`. Paths between `.d.ts` files had no extensions there, so `WSServer` was reported as not exported, and `Users` was `any`.
 - `insite-subscriptions-react` loads in Node. Its files imported each other without extensions, which only a bundler accepts.
 - `insite-common`: the types of the main entry have `createServer` and the other backend utilities, as its code does.

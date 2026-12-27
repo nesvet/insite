@@ -11,6 +11,7 @@
 		{ "path": "./packages/subscriptions-server" },
 		{ "path": "./packages/subscriptions-server/test" },
 		{ "path": "./packages/server" },
+		{ "path": "./packages/server/test" },
 		{ "path": "./packages/ws-transfers" },
 		{ "path": "./packages/ws-transfers/test" },
 		{ "path": "./packages/users-client" },
