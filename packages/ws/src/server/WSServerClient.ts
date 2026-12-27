@@ -1,6 +1,6 @@
 import { ClientRequest, IncomingMessage } from "node:http";
-import { RawData, WebSocket } from "ws";
 import { handleMongoError } from "@nesvet/n";
+import { RawData, WebSocket } from "ws";
 import {
 	CODES,
 	HEARTBEAT_GAP,

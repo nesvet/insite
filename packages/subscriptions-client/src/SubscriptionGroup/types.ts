@@ -1,17 +1,17 @@
 import type {
-	SubscriptionArrayWithSubscription,
 	Updated as SubscriptionArrayUpdated,
 	Updates as SubscriptionArrayUpdates,
+	SubscriptionArrayWithSubscription,
 } from "../SubscriptionArray";
 import type {
-	SubscriptionMapWithSubscription,
 	Updated as SubscriptionMapUpdated,
 	Updates as SubscriptionMapUpdates,
+	SubscriptionMapWithSubscription,
 } from "../SubscriptionMap";
 import type {
-	SubscriptionObjectWithSubscription,
 	Updated as SubscriptionObjectUpdated,
 	Updates as SubscriptionObjectUpdates,
+	SubscriptionObjectWithSubscription,
 } from "../SubscriptionObject";
 import type { SubscriptionGroup } from "./SubscriptionGroup";
 

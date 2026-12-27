@@ -1,7 +1,7 @@
-import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
-import { Collections } from "../src/Collections";
+import { EventEmitter } from "node:events";
 import type { DB } from "../src";
+import { Collections } from "../src/Collections";
 
 /* A change is printed with its document: it may hold a name, a key, or a session. It is for debugging, when asked for */
 

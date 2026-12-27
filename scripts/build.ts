@@ -1,7 +1,8 @@
 /* Builds packages/<name>/dist: JavaScript and `.d.ts` files. What to build is what the `package.json` of the package offers: `./dist/ws/index.js` comes from `src/ws/index.ts` */
-import { Glob } from "bun";
+
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { Glob } from "bun";
 
 type Manifest = {
 	name: string;

@@ -1,4 +1,3 @@
-import { Component, ReactNode } from "react";
 import { noop } from "@nesvet/n";
 import {
 	Subscription,
@@ -6,6 +5,7 @@ import {
 	type SubscriptionGroupOptions,
 	type SubscriptionGroupUnparsedDefinition,
 } from "insite-subscriptions-client";
+import { Component, ReactNode } from "react";
 
 type SubscriptionGroupValues = any[] & Record<string, any>;
 

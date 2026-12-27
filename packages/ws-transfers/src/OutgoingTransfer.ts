@@ -1,9 +1,9 @@
 import { uid } from "@nesvet/n";
 import type { WS } from "insite-ws/client";
 import type { WSServerClient } from "insite-ws/server";
+import type { FileStreamer } from "./browser/FileStreamer";
 import { chunkSize as defaultChunkSize, headers } from "./common";
 import { StringStreamer } from "./StringStreamer";
-import type { FileStreamer } from "./browser/FileStreamer";
 import type {
 	OutgoingChunk,
 	OutgoingTransferHandles,

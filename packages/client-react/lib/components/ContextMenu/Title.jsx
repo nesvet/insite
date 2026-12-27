@@ -1,5 +1,5 @@
-import { clsx } from "clsx";
 import Typography from "@material-ui/core/esm/Typography";
+import { clsx } from "clsx";
 import { classes } from "./classes";
 
 export function ContextMenuTitle({ className, children, ...restProps }) {

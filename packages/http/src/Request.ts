@@ -2,12 +2,12 @@ import { IncomingMessage } from "node:http";
 import querystring from "node:querystring";
 import { getRemoteAddress } from "insite-common/backend";
 import { matchSymbol } from "./symbols";
+import type { RequestParams, RequestQueryParams } from "./types";
 import {
 	extractBearerToken,
 	extractQueryParams,
 	extractUrlParams,
 } from "./utils";
-import type { RequestParams, RequestQueryParams } from "./types";
 
 export function matches(request: Request, regExp: RegExp) {
 	const match = regExp.exec(request.path);

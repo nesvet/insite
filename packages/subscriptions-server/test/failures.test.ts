@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import type { WatchedCollection } from "insite-db";
 import {
 	CollectionMapPublication,

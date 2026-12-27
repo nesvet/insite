@@ -1,8 +1,3 @@
-import AvatarEditor from "react-avatar-editor";
-import { clsx } from "clsx";
-import { Dialog } from "@nesvet/missing-mui4-components/Dialog";
-import { Dropzone } from "@nesvet/missing-mui4-components/Dropzone";
-import { LoadingButton } from "@nesvet/missing-mui4-components/LoadingButton";
 import Button from "@material-ui/core/esm/Button";
 import Grid from "@material-ui/core/esm/Grid";
 import IconButton from "@material-ui/core/esm/IconButton";
@@ -11,6 +6,11 @@ import RotateLeftIcon from "@material-ui/icons/esm/RotateLeft";
 import RotateRightIcon from "@material-ui/icons/esm/RotateRight";
 import ZoomInIcon from "@material-ui/icons/esm/ZoomIn";
 import ZoomOutIcon from "@material-ui/icons/esm/ZoomOut";
+import { Dialog } from "@nesvet/missing-mui4-components/Dialog";
+import { Dropzone } from "@nesvet/missing-mui4-components/Dropzone";
+import { LoadingButton } from "@nesvet/missing-mui4-components/LoadingButton";
+import { clsx } from "clsx";
+import AvatarEditor from "react-avatar-editor";
 import { createStyles, theme } from "$styles";
 import { Avatar } from "./Avatar";
 

@@ -36,7 +36,7 @@
 		"build": "bun scripts/build.ts",
 		"clean": "rm -rf packages/*/dist",
 		"knip": "knip",
-		"lint": "biome ci --linter-enabled=false --assist-enabled=false .",
+		"lint": "biome ci --linter-enabled=false .",
 		"release": "bun scripts/release.mjs",
 		"test": "bun test --parallel",
 		"typecheck": "bun check"

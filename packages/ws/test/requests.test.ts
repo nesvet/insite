@@ -1,6 +1,6 @@
-import { setTimeout as sleep } from "node:timers/promises";
-import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import type { AddressInfo } from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
 import { Err } from "@nesvet/n";
 import { WS } from "../src/client";
 import { WSServer, type WSServerClient } from "../src/server";

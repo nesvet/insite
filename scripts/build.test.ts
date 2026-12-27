@@ -1,6 +1,6 @@
-import { Glob } from "bun";
-import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
+import { Glob } from "bun";
 import { packages } from "./build";
 
 /* Checks what is published, so it needs a fresh `bun run build`, as the tests of the packages do */

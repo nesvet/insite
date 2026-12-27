@@ -1,9 +1,9 @@
 import type { WS } from "insite-ws/client";
 import type { WSServerClient } from "insite-ws/server";
 import {
+	sizeLimit as defaultSizeLimit,
 	headers,
 	progressInterval,
-	sizeLimit as defaultSizeLimit,
 } from "./common";
 import type {
 	IncomingChunk,

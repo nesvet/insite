@@ -1,5 +1,5 @@
-import { EventEmitter } from "eventemitter3";
 import { noop, StatefulPromise } from "@nesvet/n";
+import { EventEmitter } from "eventemitter3";
 import {
 	CODES,
 	HEARTBEAT_GAP,

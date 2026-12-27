@@ -1,8 +1,8 @@
-import { Component } from "react";
-import { clsx } from "clsx";
-import { Dropzone } from "@nesvet/missing-mui4-components/Dropzone";
 import IconButton from "@material-ui/core/esm/IconButton";
 import EditIcon from "@material-ui/icons/esm/Edit";
+import { Dropzone } from "@nesvet/missing-mui4-components/Dropzone";
+import { clsx } from "clsx";
+import { Component } from "react";
 import { createStyles } from "$styles";
 import { ContextMenu, ContextMenuItem } from "../ContextMenu";
 import { Avatar } from "./Avatar";

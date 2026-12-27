@@ -1,5 +1,5 @@
-import { Component } from "react";
 import { clsx } from "clsx";
+import { Component } from "react";
 import { createStyles } from "$styles";
 import { sizes } from "./styles";
 import { subscribe, unsubscribe } from "./subscriptions";

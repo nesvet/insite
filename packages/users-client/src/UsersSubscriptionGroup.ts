@@ -9,9 +9,9 @@ import {
 	handleOrgsBeforeSubscribe,
 } from "./orgs";
 import { handleRoles } from "./roles";
+import type { UsersSubscriptionGroupOptions } from "./types";
 import { handleUser } from "./user";
 import { handleExtendedUsers, handleUsers } from "./users";
-import type { UsersSubscriptionGroupOptions } from "./types";
 
 export class UsersSubscriptionGroup extends SubscriptionGroup<
 	| [

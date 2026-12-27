@@ -1,5 +1,5 @@
-import zlib, { type InputType } from "node:zlib";
 import type { OutgoingHttpHeaders } from "node:http";
+import zlib, { type InputType } from "node:zlib";
 import type { Request } from "./Request";
 import type { Response } from "./Response";
 

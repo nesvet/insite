@@ -1,7 +1,7 @@
+import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AddressInfo } from "node:net";
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { HTTPServer, type Options, type RequestHandler } from "../src";
 
 /* Every request gets an answer or a closed connection, and a handler that fails does not end the process */

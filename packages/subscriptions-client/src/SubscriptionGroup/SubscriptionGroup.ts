@@ -1,5 +1,5 @@
-import { EventEmitter } from "eventemitter3";
 import { debounce, StatefulPromise } from "@nesvet/n";
+import { EventEmitter } from "eventemitter3";
 import { privates } from "./common";
 import { SubscriptionGroupItem } from "./SubscriptionGroupItem";
 import {

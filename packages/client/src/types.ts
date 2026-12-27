@@ -1,9 +1,9 @@
 import type { AnyProp, ExtendsOrOmit } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import type { Options as CookieOptions } from "insite-cookie/client";
+import type { WS, Options as WSOptions } from "insite-ws/client";
 import type { IncomingTransportOptions } from "insite-ws-transfers";
 import type { WithOnTransfer, WithTransfer } from "insite-ws-transfers/browser";
-import type { Options as WSOptions, WS } from "insite-ws/client";
 
 type WSSubscriptions = true;
 type WSIncomingTransport = IncomingTransportOptions | true;

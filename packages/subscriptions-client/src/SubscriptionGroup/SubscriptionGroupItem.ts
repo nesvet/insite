@@ -1,22 +1,22 @@
-import { EventEmitter } from "eventemitter3";
 import { debounce, removeOne, StatefulPromise } from "@nesvet/n";
+import { EventEmitter } from "eventemitter3";
 import {
-	SubscriptionArrayWithSubscription,
 	type Updated as SubscriptionArrayUpdated,
 	type UpdateHandler as SubscriptionArrayUpdateHandler,
 	type Updates as SubscriptionArrayUpdates,
+	SubscriptionArrayWithSubscription,
 } from "../SubscriptionArray";
 import {
-	SubscriptionMapWithSubscription,
 	type Updated as SubscriptionMapUpdated,
 	type UpdateHandler as SubscriptionMapUpdateHandler,
 	type Updates as SubscriptionMapUpdates,
+	SubscriptionMapWithSubscription,
 } from "../SubscriptionMap";
 import {
-	SubscriptionObjectWithSubscription,
 	type Updated as SubscriptionObjectUpdated,
 	type UpdateHandler as SubscriptionObjectUpdateHandler,
 	type Updates as SubscriptionObjectUpdates,
+	SubscriptionObjectWithSubscription,
 } from "../SubscriptionObject";
 import {
 	getAsInitialUpdatedSymbol,

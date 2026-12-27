@@ -1,4 +1,3 @@
-import sift from "sift";
 import type {
 	ChangeStreamDocument,
 	Document,
@@ -6,6 +5,7 @@ import type {
 	Sort,
 	WatchedCollection,
 } from "insite-db";
+import sift from "sift";
 import { CollectionMapSubscriptionHandle } from "./CollectionMapSubscriptionHandle";
 import { Publication } from "./Publication";
 import { SubscriptionHandle } from "./SubscriptionHandle";

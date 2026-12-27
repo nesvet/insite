@@ -1,5 +1,5 @@
-import { matchSymbol } from "./symbols";
 import type { Request } from "./Request";
+import { matchSymbol } from "./symbols";
 import type { RequestParams, RequestQueryParams } from "./types";
 
 const pathRegExp = /\/(?:(\*)|:([^/?]+)(\?(.*))?)/g;

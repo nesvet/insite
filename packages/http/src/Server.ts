@@ -10,14 +10,14 @@ import { matches, Request } from "./Request";
 import { Response } from "./Response";
 import { requestSymbol, serverSymbol } from "./symbols";
 import {
+	type ErrorParams,
+	type GenericMiddleware,
+	type Handler,
 	isMethod,
 	isRequestMethodAccepted,
 	isServerServer,
 	isTupleMiddleware,
 	isTupleMiddlewareOrArray,
-	type ErrorParams,
-	type GenericMiddleware,
-	type Handler,
 	type Listener,
 	type Method,
 	type Middleware,

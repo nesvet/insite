@@ -1,10 +1,10 @@
-import type { Collection, Document } from "mongodb";
 import { captureStackTrace } from "@nesvet/n";
+import type { Collection, Document } from "mongodb";
+import type { CollectionOptions, DB, WatchedCollection } from "./types";
 import {
 	printChangeStreamChangeDetails,
 	printChangeStreamError,
 } from "./utils";
-import type { CollectionOptions, DB, WatchedCollection } from "./types";
 
 export class Collections extends Map<string, Collection> {
 	constructor(db: DB) {

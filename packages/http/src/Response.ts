@@ -1,9 +1,9 @@
 import { ServerResponse } from "node:http";
 import { pipeline, Readable } from "node:stream";
 import { cleanup } from "@nesvet/n";
-import { requestSymbol, serverSymbol } from "./symbols";
 import type { Request } from "./Request";
 import type { HTTPServer } from "./Server";
+import { requestSymbol, serverSymbol } from "./symbols";
 import type {
 	ErrorHandler,
 	JSONResponseBody,

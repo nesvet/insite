@@ -1,5 +1,5 @@
-import { Component } from "react";
 import { clsx } from "clsx";
+import { Component } from "react";
 import { createStyles } from "$styles";
 import { Avatar } from "./Avatar";
 import { Details } from "./Details";

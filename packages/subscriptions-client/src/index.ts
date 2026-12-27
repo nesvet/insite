@@ -7,8 +7,8 @@ export {
 export * from "./SubscriptionGroup";
 export {
 	SubscriptionMap,
-	SubscriptionMapWithSubscription,
 	type SubscriptionMapItem,
+	SubscriptionMapWithSubscription,
 	type Updated as SubscriptionMapUpdated,
 } from "./SubscriptionMap";
 export {

@@ -1,6 +1,6 @@
-import { Readable } from "node:stream";
-import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import type { AddressInfo } from "node:net";
+import { Readable } from "node:stream";
 import { HTTPServer, type Options, type RequestHandler } from "../src";
 
 /* The status a response leaves with */

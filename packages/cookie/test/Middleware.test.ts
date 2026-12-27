@@ -1,5 +1,5 @@
-import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
+import type { AddressInfo } from "node:net";
 import { HTTPServer } from "insite-http";
 import { CookieMiddleware } from "../src/server";
 

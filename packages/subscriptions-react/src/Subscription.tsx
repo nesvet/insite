@@ -1,9 +1,7 @@
-import { Component, type ReactNode } from "react";
 import { noop } from "@nesvet/n";
 import {
 	getSubscriptionSymbol,
 	renewSymbol,
-	subscribeSymbol,
 	Subscription,
 	SubscriptionArray,
 	SubscriptionArrayWithSubscription,
@@ -11,8 +9,10 @@ import {
 	SubscriptionMapWithSubscription,
 	SubscriptionObject,
 	SubscriptionObjectWithSubscription,
+	subscribeSymbol,
 	unsubscribeSymbol,
 } from "insite-subscriptions-client";
+import { Component, type ReactNode } from "react";
 
 type Value =
 	| SubscriptionArrayWithSubscription

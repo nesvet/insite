@@ -1,6 +1,6 @@
-import { clsx } from "clsx";
 import MenuItem from "@material-ui/core/esm/MenuItem";
 import ChevronRightIcon from "@material-ui/icons/esm/ChevronRight";
+import { clsx } from "clsx";
 import { classes } from "./classes";
 import { ContextMenuItem } from "./Item";
 import { ContextMenu } from "./Menu";

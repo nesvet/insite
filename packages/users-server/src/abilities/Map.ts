@@ -14,9 +14,6 @@ import type {
 	AbilityParamSchema,
 } from "insite-common";
 import {
-	isAbilityObject,
-	isAbilityParamItems,
-	isAbilityParamNumber,
 	type Ability,
 	type AbilityObject,
 	type AbilityParam,
@@ -24,6 +21,9 @@ import {
 	type AbilityParamNumber,
 	type AbilitySchema,
 	type GenericAbilities,
+	isAbilityObject,
+	isAbilityParamItems,
+	isAbilityParamNumber,
 } from "./types";
 
 const schemaParentMap = new Map<AbilitySchema, AbilitySchema | null>();

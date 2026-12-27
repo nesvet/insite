@@ -1,9 +1,9 @@
 import React, { forwardRef, useEffect, useRef } from "react";
 import {
 	createSheet,
-	useSheet,
 	type PolymorphicComponent,
 	type PolymorphicRef,
+	useSheet,
 } from "../../shared";
 import styles from "./styles.css?raw";
 

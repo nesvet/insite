@@ -1,5 +1,5 @@
 import type { AbilitiesSchema } from "insite-common";
-import { Users, type Session, type User } from "insite-users-server";
+import { type Session, type User, Users } from "insite-users-server";
 import { setupHandlers } from "./handlers";
 import {
 	AbilitiesPublication,

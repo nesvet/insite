@@ -9,9 +9,9 @@ import { Publication } from "./Publication";
 import { SubscriptionHandle } from "./SubscriptionHandle";
 import { Subscriptions } from "./Subscriptions";
 import {
+	type CollectionMapPublicationArgs,
 	isCollectionMapPublicationArgs,
 	isPublicationCollectionMap,
-	type CollectionMapPublicationArgs,
 	type PublicationArgs,
 	type WSSubscriptionArgs,
 } from "./types";

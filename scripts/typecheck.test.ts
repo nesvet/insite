@@ -1,7 +1,7 @@
-import { $ } from "bun";
+import { expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { expect, test } from "bun:test";
+import { $ } from "bun";
 
 const root = join(import.meta.dir, "..");
 

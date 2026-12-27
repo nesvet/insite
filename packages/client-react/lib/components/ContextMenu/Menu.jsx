@@ -1,8 +1,8 @@
-import { Component } from "react";
-import { clsx } from "clsx";
-import { dispatchEventThrough } from "@nesvet/ui-utils";
 import Fade from "@material-ui/core/esm/Fade";
 import Menu from "@material-ui/core/esm/Menu";
+import { dispatchEventThrough } from "@nesvet/ui-utils";
+import { clsx } from "clsx";
+import { Component } from "react";
 import { theme } from "$styles";
 import { classes } from "./classes";
 import { ContextMenuContext } from "./context";

@@ -1,6 +1,6 @@
-import { Component } from "react";
-import { clsx } from "clsx";
 import MenuItem from "@material-ui/core/esm/MenuItem";
+import { clsx } from "clsx";
+import { Component } from "react";
 import { classes } from "./classes";
 import { ContextMenuContext } from "./context";
 

@@ -7,10 +7,10 @@ import {
 	newObjectIdString,
 	WatchedCollection,
 } from "insite-db";
-import { User } from "../users/User";
 import type { Users } from "../users";
-import { basisSchema } from "./schema";
+import { User } from "../users/User";
 import { Session } from "./Session";
+import { basisSchema } from "./schema";
 import { SessionDoc, SessionsOptions } from "./types";
 
 const expireAfterSeconds = 3600 * 24 * 7;

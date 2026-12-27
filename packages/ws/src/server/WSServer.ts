@@ -1,16 +1,16 @@
 import type http from "node:http";
 import type https from "node:https";
-import { WebSocketServer } from "ws";
 import {
 	createServer,
 	getRemoteAddress,
 	resolveSSL,
 	showServerListeningMessage,
 } from "insite-common/backend";
+import { WebSocketServer } from "ws";
 import { CODES } from "../common";
 import { isQuietSymbol, requestListenersSymbol } from "./symbols";
-import { WSServerClient } from "./WSServerClient";
 import type { Options, RequestListener } from "./types";
+import { WSServerClient } from "./WSServerClient";
 
 export class WSServer<
 	WSSC extends WSServerClient = WSServerClient,

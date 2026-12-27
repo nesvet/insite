@@ -1,9 +1,9 @@
-import type { Readable } from "node:stream";
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { MongoClient, type Document } from "mongodb";
+import type { Readable } from "node:stream";
+import { type Document, MongoClient } from "mongodb";
 import "../src/extensions";
-import { Collections } from "../src/Collections";
 import type { ChangeStreamListener, DB, WatchedCollection } from "../src";
+import { Collections } from "../src/Collections";
 
 /* Every subscription of every client listens to the change stream of its collection. The change stream here is the driver's own: nothing answers on the port, and nothing has to */
 

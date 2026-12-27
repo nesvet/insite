@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { Collection, type ChangeStream, type Document } from "mongodb";
 import { omit } from "@nesvet/n";
+import { type ChangeStream, Collection, type Document } from "mongodb";
 import type {
 	ChangeStreamListener,
 	CollectionIndexes,

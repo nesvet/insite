@@ -1,6 +1,6 @@
 import type { WS } from "insite-ws/client";
 import type { WSServer, WSServerClient } from "insite-ws/server";
-import { headers, sizeLimit as defaultSizeLimit } from "./common";
+import { sizeLimit as defaultSizeLimit, headers } from "./common";
 import { IncomingTransfer } from "./IncomingTransfer";
 import type {
 	IncomingChunk,

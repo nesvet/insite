@@ -1,5 +1,3 @@
-import { hash, verify } from "@node-rs/argon2";
-import { EventEmitter } from "eventemitter3";
 import {
 	_ids,
 	deleteProps,
@@ -8,6 +6,8 @@ import {
 	StatefulPromise,
 	without,
 } from "@nesvet/n";
+import { hash, verify } from "@node-rs/argon2";
+import { EventEmitter } from "eventemitter3";
 import type { AbilitiesSchema } from "insite-common";
 import {
 	ChangeStreamDocument,
@@ -26,8 +26,8 @@ import { Session } from "../sessions/Session";
 import type { SessionDoc } from "../sessions/types";
 import { Avatars } from "./avatars";
 import { basisSchema } from "./schema";
-import { User } from "./User";
 import type { NewUser, Options, UserDoc } from "./types";
+import { User } from "./User";
 
 const indexes: CollectionIndexes = [
 	[{ email: 1 }, { unique: true }],

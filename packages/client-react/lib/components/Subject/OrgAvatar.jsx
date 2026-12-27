@@ -1,6 +1,6 @@
-import { Component } from "react";
-import { clsx } from "clsx";
 import Tooltip from "@material-ui/core/Tooltip";
+import { clsx } from "clsx";
+import { Component } from "react";
 import { classes } from "./Avatar";
 import { subscribe, unsubscribe } from "./subscriptions";
 

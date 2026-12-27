@@ -1,7 +1,7 @@
 import {
-	ObjectId,
 	type ChangeStream,
 	type ChangeStreamDocument,
+	ObjectId,
 } from "mongodb";
 import { maskChangeStreamDocument } from "./masker";
 import type { WatchedCollection } from "./types";

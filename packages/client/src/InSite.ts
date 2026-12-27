@@ -1,22 +1,22 @@
-import { EventEmitter } from "eventemitter3";
 import { StatefulPromise } from "@nesvet/n";
+import { EventEmitter } from "eventemitter3";
 import type { AbilitiesSchema } from "insite-common";
 import { CookieSetter } from "insite-cookie/client";
 import { Subscription } from "insite-subscriptions-client";
 import {
-	UsersSubscriptionGroup,
 	type CurrentUser,
 	type Orgs,
 	type OrgsExtended,
 	type Roles,
 	type Users,
 	type UsersExtended,
+	UsersSubscriptionGroup,
 } from "insite-users-client";
+import { WS } from "insite-ws/client";
 import {
 	IncomingTransport,
 	OutgoingTransport,
 } from "insite-ws-transfers/browser";
-import { WS } from "insite-ws/client";
 import type { OmitRedundant, Options, WSWithActualProps } from "./types";
 
 /** @this InSite */
