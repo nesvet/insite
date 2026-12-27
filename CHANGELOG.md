@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `insite-ws`: `send` of the client accepts a string, a `Blob`, or a `BufferSource`, as `WebSocket` does. Its type also allowed a `SharedArrayBuffer`, which a browser refuses.
 
+### Removed
+
+- `insite-users-server/ws` and the `main` of `insite-cookie`. Neither had a file behind it, so an import of them always failed.
+
 ### Fixed
 
 - `insite-db`: clients that come and go one by one no longer leave a listener in the driver each. They added up until the restart of the process.

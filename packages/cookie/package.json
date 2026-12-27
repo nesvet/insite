@@ -28,8 +28,6 @@
     "./server": "./dist/server/index.js",
     "./client": "./dist/client/index.js"
   },
-  "main": "./dist/server.js",
-  "module": "./dist/server.js",
   "files": [
     "dist",
     "README.md",

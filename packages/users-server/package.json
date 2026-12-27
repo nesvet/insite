@@ -26,8 +26,7 @@
   "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
   "type": "module",
   "exports": {
-    ".": "./dist/index.js",
-    "./ws": "./dist/ws.js"
+    ".": "./dist/index.js"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
