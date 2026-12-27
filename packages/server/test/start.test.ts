@@ -7,9 +7,15 @@ import {
 	MongoClient,
 	type WatchedCollection,
 } from "insite-db";
-import { InSite } from "../src";
+import {
+	type AbilitiesSchema,
+	type HTTPServer,
+	InSite,
+	type Options,
+	type WSServer,
+} from "../src";
 
-/* A client comes back the moment the port opens. Whoever is let in before the sessions are read is anonymous until the page is reloaded */
+/* A client comes back the moment the port opens. Let in before the sessions are read, it is anonymous until the page is reloaded. Let in before the publications of the app are registered, it gets no data */
 
 const documents: Record<string, { _id: string }[]> = {
 	users: [
@@ -87,6 +93,9 @@ async function isOpen(port: number) {
 	}
 }
 
+const close = ({ wss, http }: { wss?: WSServer; http?: HTTPServer }) =>
+	(wss ?? http)?.server.close();
+
 beforeEach(() => {
 	spyOn(MongoClient.prototype, "connect").mockImplementation(async function (
 		this: MongoClient,
@@ -122,8 +131,6 @@ async function comeIn(
 	const { wss } = await inSite.whenReady();
 	const connected = once(wss, "client-connect");
 
-	if (!wss.server.listening) await once(wss.server, "listening");
-
 	const socket = new WebSocket(`ws://127.0.0.1:${port}/`, {
 		headers: { cookie: "sessionId=session" },
 	});
@@ -148,4 +155,88 @@ test("a port of the socket alone opens after the sessions are read", async () =>
 	const client = await comeIn((port) => ({ wss: { port } }));
 
 	expect(client).toBeDefined();
+});
+
+const WAYS_TO_LISTEN: Record<
+	string,
+	(port: number) => Pick<Options<AbilitiesSchema>, "http" | "port" | "wss">
+> = {
+	"a shared port": (port) => ({ port, wss: {}, http: true }),
+	"a port of the socket alone": (port) => ({ wss: { port } }),
+	"a port of HTTP alone": (port) => ({ http: { port } }),
+};
+
+for (const [way, makeOptions] of Object.entries(WAYS_TO_LISTEN)) {
+	test(`${way} is open when the server is ready`, async () => {
+		const port = await findFreePort();
+		const inSite = await new InSite(makeOptions(port)).whenReady();
+
+		try {
+			expect(await isOpen(port)).toBe(true);
+		} finally {
+			close(inSite);
+		}
+	});
+
+	test(`${way} stays closed until the app asks, if it chose so`, async () => {
+		const port = await findFreePort();
+		const inSite = await new InSite({
+			...makeOptions(port),
+			listen: false,
+		}).whenReady();
+
+		expect(await isOpen(port)).toBe(false);
+
+		await inSite.listen();
+
+		try {
+			expect(await isOpen(port)).toBe(true);
+		} finally {
+			close(inSite);
+		}
+	});
+
+	test(`${way} that is taken is an error of the start`, async () => {
+		const port = await findFreePort();
+		const occupant = createServer().listen(port);
+		await once(occupant, "listening");
+		spyOn(console, "error").mockImplementation(() => undefined);
+
+		try {
+			const inSite = await new InSite({
+				...makeOptions(port),
+				listen: false,
+			}).whenReady();
+
+			await expect(inSite.listen()).rejects.toMatchObject({
+				code: "EADDRINUSE",
+			});
+		} finally {
+			occupant.close();
+		}
+	});
+}
+
+test("the first client gets the data of a publication registered before `listen()`", async () => {
+	const port = await findFreePort();
+	const inSite = await InSite.init({ port, wss: {}, listen: false });
+
+	inSite.wss.publish("greeting", { fetch: () => "hello" });
+
+	await inSite.listen();
+
+	const socket = new WebSocket(`ws://127.0.0.1:${port}/`);
+
+	try {
+		await once(socket, "open");
+
+		const answered = once(socket, "message");
+		socket.send(JSON.stringify(["s-s", "object", "greeting", 0, [], true]));
+		const [{ data }] = await answered;
+
+		expect(JSON.parse(data)).toEqual(["s-c", 0, "hello"]);
+	} finally {
+		socket.terminate();
+		inSite.wss.server.close();
+	}
 });

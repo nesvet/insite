@@ -1,5 +1,8 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: the options of any app fit here, whatever its schema of abilities
 
+import { once } from "node:events";
+import type http from "node:http";
+import type https from "node:https";
 import { StatefulPromise } from "@nesvet/n";
 import { type AbilitiesSchema, createServer } from "insite-common/backend";
 import { init as initConfig } from "insite-config";
@@ -13,6 +16,7 @@ import {
 import {
 	type ClassMiddleware,
 	HTTPServer,
+	isServerServer,
 	StaticMiddleware,
 	TemplateMiddleware,
 } from "insite-http";
@@ -52,6 +56,31 @@ export class InSite<
 
 	#isInited = false;
 
+	/** The servers made here, each with the port it waits for */
+	#ports = new Map<http.Server | https.Server, number | string>();
+
+	#makeServer(
+		options: http.ServerOptions | https.ServerOptions,
+		port: number | string | undefined,
+	) {
+		const server = createServer(options);
+
+		this.#ports.set(server, port ?? ("setSecureContext" in server ? 443 : 80));
+
+		return server;
+	}
+
+	async #openPorts() {
+		await Promise.all(
+			Array.from(this.#ports, async ([server, port]) => {
+				/* Rejects on an error too, such as a port that is taken */
+				const listening = once(server, "listening");
+				server.listen(port);
+				await listening;
+			}),
+		);
+	}
+
 	protected async init(options: O) {
 		if (!this.#isInited) {
 			this.#isInited = true;
@@ -66,6 +95,7 @@ export class InSite<
 				cookie: cookieWithMiddlewareOptions,
 				http: httpWithMiddlewareOptions,
 				public: isPublic,
+				listen = true,
 			} = options;
 
 			if (dbOptions)
@@ -81,16 +111,15 @@ export class InSite<
 					configSchema,
 				)) as ServerConfig<O>;
 
-			/* All reading of the database comes before the port opens, and nothing below waits for it. A client let in earlier would stay anonymous, and an HTTP request would get no answer */
 			if (usersWithServerOptions && this.collections) {
 				const { server: _, ...usersOptions } = usersWithServerOptions;
 
 				this.users = await Users.init(this.collections, usersOptions);
 			}
 
-			const server =
+			const sharedServer =
 				port && (wssWithOtherOptions || httpWithMiddlewareOptions)
-					? await createServer(
+					? this.#makeServer(
 							{
 								...(wssWithOtherOptions &&
 									WSServer.makeProps({ ...wssWithOtherOptions, ssl })),
@@ -115,8 +144,11 @@ export class InSite<
 				} = wssWithOtherOptions;
 
 				this.wss = new WSServer<WSSCWithUser<Schema>>({
-					server,
 					...wssOptions,
+					server:
+						wssOptions.server ??
+						sharedServer ??
+						this.#makeServer(WSServer.makeProps(wssOptions), wssOptions.port),
 				}) as WSServerWithActualProps<Schema, O>;
 
 				if (subscriptions !== null)
@@ -162,8 +194,14 @@ export class InSite<
 
 				this.http = new HTTPServer(
 					{
-						server,
 						...httpOptions,
+						server: isServerServer(httpOptions.server)
+							? httpOptions.server
+							: (sharedServer ??
+								this.#makeServer(
+									HTTPServer.makeProps(httpOptions),
+									httpOptions.port,
+								)),
 					},
 					[
 						...(middlewares ?? []),
@@ -193,6 +231,9 @@ export class InSite<
 				});
 			}
 
+			/* The last step: a client let in earlier would stay anonymous or get no data, and an HTTP request would get no answer */
+			if (listen) await this.#openPorts();
+
 			this.#initPromise.resolve(this);
 		}
 	}
@@ -201,6 +242,12 @@ export class InSite<
 
 	whenReady() {
 		return this.#initPromise;
+	}
+
+	/** Opens the port of an instance made with `listen: false`. Rejects if the port cannot be opened */
+	async listen() {
+		await this.whenReady();
+		await this.#openPorts();
 	}
 
 	static init<

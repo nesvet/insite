@@ -4,13 +4,14 @@ export type { Request } from "./Request";
 export type { Response } from "./Response";
 export * from "./Server";
 export * from "./StaticServer";
-export type {
-	GenericMiddleware,
-	Handler as RequestHandler,
-	Middleware,
-	Next,
-	Options,
-	RequestParams,
-	RequestQueryParams,
-	TupleMiddleware,
+export {
+	type GenericMiddleware,
+	type Handler as RequestHandler,
+	isServerServer,
+	type Middleware,
+	type Next,
+	type Options,
+	type RequestParams,
+	type RequestQueryParams,
+	type TupleMiddleware,
 } from "./types";

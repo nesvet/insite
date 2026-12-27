@@ -82,6 +82,13 @@ export type Options<Schema extends AbilitiesSchema> = {
 
 	/** Is server public */
 	public?: boolean;
+
+	/**
+	 * Open the port as the last step of `init`. With `false` it stays closed until `listen()` is called:
+	 * an app calls it after its own publications and request listeners are registered
+	 * @default true
+	 */
+	listen?: boolean;
 };
 
 type OptionsWithDB = AnyProp & { db: Db };

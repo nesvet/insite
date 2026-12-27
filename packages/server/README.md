@@ -35,7 +35,22 @@ const inSite = await InSite.init({
 
 `InSite.init(options)` returns `Promise<InSite>`. The constructor `new InSite(options?)` triggers `init` asynchronously when options are passed. Use `whenReady()` to await initialization completion.
 
-The port opens after users and sessions are read from the database, so the first client is already known by its cookie.
+The port opens as the last step of `init`, after users and sessions are read from the database, so the first client is already known by its cookie.
+
+An app with publications and request listeners of its own registers them after `init`. A client that comes in between gets no data for a publication that is not there yet, so let the app open the port itself:
+
+```ts
+const inSite = await InSite.init({
+	port: 3000,
+	wss: {},
+	http: true,
+	listen: false,
+});
+
+inSite.wss.publish("greeting", { fetch: () => "hello" });
+
+await inSite.listen();
+```
 
 ## API Reference
 
@@ -93,9 +108,10 @@ Creates an instance. If `options` is provided, calls `init` asynchronously.
 
 **Instance methods**
 
-| Method        | Returns         | Description                    |
-| ------------- | --------------- | ------------------------------ |
-| `whenReady()` | `Promise<this>` | Resolves when `init` completes |
+| Method        | Returns         | Description                                                                             |
+| ------------- | --------------- | --------------------------------------------------------------------------------------- |
+| `whenReady()` | `Promise<this>` | Resolves when `init` completes                                                          |
+| `listen()`    | `Promise<void>` | Opens the port of an instance made with `listen: false`. Rejects if it cannot be opened |
 
 **Static methods**
 
@@ -116,6 +132,7 @@ Creates an instance. If `options` is provided, calls `init` asynchronously.
 | `cookie` | `Cookie<AS> \| null`            | Cookie middleware and setter options                 |
 | `http`   | `HTTP`                          | HTTP server (static, template, middlewares)          |
 | `public` | `boolean`                       | Whether the server is public                         |
+| `listen` | `boolean`                       | Open the port at the end of `init`. Default `true`   |
 
 ## Related
 
