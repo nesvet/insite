@@ -117,18 +117,28 @@ export class InSite<
 				this.users = await Users.init(this.collections, usersOptions);
 			}
 
+			const httpOptionsWithMiddlewares =
+				typeof httpWithMiddlewareOptions === "object"
+					? httpWithMiddlewareOptions
+					: {};
+
+			/* One server has one certificate */
+			const sharedSSL =
+				ssl ?? wssWithOtherOptions?.ssl ?? httpOptionsWithMiddlewares.ssl;
+
 			const sharedServer =
 				port && (wssWithOtherOptions || httpWithMiddlewareOptions)
 					? this.#makeServer(
 							{
 								...(wssWithOtherOptions &&
-									WSServer.makeProps({ ...wssWithOtherOptions, ssl })),
+									WSServer.makeProps({
+										...wssWithOtherOptions,
+										ssl: sharedSSL,
+									})),
 								...(httpWithMiddlewareOptions &&
 									HTTPServer.makeProps({
-										...(typeof httpWithMiddlewareOptions === "object"
-											? httpWithMiddlewareOptions
-											: {}),
-										ssl,
+										...httpOptionsWithMiddlewares,
+										ssl: sharedSSL,
 									})),
 							},
 							port,
@@ -148,7 +158,10 @@ export class InSite<
 					server:
 						wssOptions.server ??
 						sharedServer ??
-						this.#makeServer(WSServer.makeProps(wssOptions), wssOptions.port),
+						this.#makeServer(
+							WSServer.makeProps({ ...wssOptions, ssl: wssOptions.ssl ?? ssl }),
+							wssOptions.port,
+						),
 				}) as WSServerWithActualProps<Schema, O>;
 
 				if (subscriptions !== null)
@@ -188,9 +201,7 @@ export class InSite<
 					middlewares = undefined,
 					template: templateMiddlewareOptions = undefined,
 					...httpOptions
-				} = typeof httpWithMiddlewareOptions === "object"
-					? httpWithMiddlewareOptions
-					: {};
+				} = httpOptionsWithMiddlewares;
 
 				this.http = new HTTPServer(
 					{
@@ -199,7 +210,10 @@ export class InSite<
 							? httpOptions.server
 							: (sharedServer ??
 								this.#makeServer(
-									HTTPServer.makeProps(httpOptions),
+									HTTPServer.makeProps({
+										...httpOptions,
+										ssl: httpOptions.ssl ?? ssl,
+									}),
 									httpOptions.port,
 								)),
 					},

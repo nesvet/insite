@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `insite-server`: a certificate in `ssl` reaches the server it is for. The one of the whole instance did not reach a server with a port of its own in `wss` or `http`, and one in `wss` or `http` did not reach the shared port. The server answered without encryption and said nothing. Where such a certificate is set, the port now answers over TLS only.
+
 ### Added
 
 - `insite-server`: the option `listen: false` keeps the port closed until the app calls `listen()`, after its own publications and request listeners are registered. A subscription to a publication that is not registered yet gets no answer.
@@ -15,7 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `insite-server`: a port that cannot be opened is always an error of the start. With a port in `wss` alone it was only printed, and the process went on without it.
-
 - `insite-ws`: `send` of the client accepts a string, a `Blob`, or a `BufferSource`, as `WebSocket` does. Its type also allowed a `SharedArrayBuffer`, which a browser refuses.
 - Packages no longer have `.d.ts.map` files. They pointed at sources that are not published.
 
