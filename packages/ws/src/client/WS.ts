@@ -433,7 +433,7 @@ export class WS extends EventEmitter {
 	 */
 	disconnect = this.close;
 	
-	#queue: (ArrayBufferLike | ArrayBufferView | Blob | string)[] = [];
+	#queue: (Blob | BufferSource | string)[] = [];
 	
 	#releaseQueue = () => {
 		
@@ -449,7 +449,7 @@ export class WS extends EventEmitter {
 		
 	};
 	
-	send(data: ArrayBufferLike | ArrayBufferView | Blob | string) {
+	send(data: Blob | BufferSource | string) {
 		
 		if (this.isOpen)
 			this.webSocket!.send(data);
