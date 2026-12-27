@@ -165,7 +165,12 @@ export class SubscriptionHandler<Schema extends AbilitiesSchema> {
 									Session<Schema>
 								>(...subscriptionHandleArgs),
 					);
-			}
+			} else if (process.env.NODE_ENV === "development")
+				console.error(
+					"Unknown publication",
+					publicationName,
+					`of type "${subscriptionType}"`,
+				);
 		}
 	};
 
