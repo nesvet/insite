@@ -1,10 +1,25 @@
 import { isDeepStrictEqual } from "node:util";
-import { Collection, type ChangeStream } from "mongodb";
+import { Collection, type ChangeStream, type Document } from "mongodb";
 import { omit } from "@nesvet/n";
 import type { ChangeStreamListener, CollectionIndexes, WatchedCollection } from "../types";
 
 
 const ACTUAL_INDEX_VERSION = 2;
+
+function keepReading() {
+	// Its presence is the point: see `getChangeStream`
+}
+
+/**
+ * Every time the first `change` listener comes, the driver adds an `error` listener to the stream of the cursor, and never removes it.
+ * One listener that never leaves makes the first one come once.
+ */
+function getChangeStream<Doc extends Document>({ changeStream }: WatchedCollection<Doc>) {
+	if (!changeStream.listeners("change").includes(keepReading))
+		changeStream.on("change", keepReading);
+	
+	return changeStream;
+}
 
 
 declare module "mongodb" {
@@ -66,25 +81,25 @@ Collection.prototype.ensureIndexes = async function (indexes, dropOther = false)
 };
 
 Collection.prototype.onChange = function (this: WatchedCollection, listener) {
-	this.changeStream.on("change", listener);
+	getChangeStream(this).on("change", listener);
 	
 	return this;
 };
 
 Collection.prototype.prependChange = function (this: WatchedCollection, listener) {
-	this.changeStream.prependListener("change", listener);
+	getChangeStream(this).prependListener("change", listener);
 	
 	return this;
 };
 
 Collection.prototype.onceChange = function (this: WatchedCollection, listener) {
-	this.changeStream.once("change", listener);
+	getChangeStream(this).once("change", listener);
 	
 	return this;
 };
 
 Collection.prototype.prependOnceChange = function (this: WatchedCollection, listener) {
-	this.changeStream.prependOnceListener("change", listener);
+	getChangeStream(this).prependOnceListener("change", listener);
 	
 	return this;
 };

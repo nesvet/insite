@@ -49,6 +49,9 @@ export class Collections extends Map<string, Collection> {
 				if (options.watch !== false) {
 					const changeStream = collection.watch(undefined, { fullDocument: options.fullDocument === false ? undefined : "updateLookup" });
 					
+					/* Every subscription of every client listens here: many listeners are the load, not a leak */
+					changeStream.setMaxListeners(0);
+					
 					if (options.quiet === false)
 						changeStream.on("change", printChangeStreamChangeDetails);
 					

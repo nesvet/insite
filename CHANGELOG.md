@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `insite-db`: clients that come and go one by one no longer leave a listener in the driver each. They added up until the restart of the process.
+- `insite-db`: more than ten subscriptions to one collection are no longer reported as a possible memory leak.
+
 ## [2.9.0] - 2026-12-27
 
 ### Security
