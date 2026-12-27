@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-28
+
 ### Security
 
 - `insite-server`: a certificate in `ssl` reaches the server it is for. The one of the whole instance did not reach a server with a port of its own in `wss` or `http`, and one in `wss` or `http` did not reach the shared port. The server answered without encryption and said nothing. Where such a certificate is set, the port now answers over TLS only.
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Packages are 2.10.0 and depend on each other through `^2.10.0`. `insite-client-react` is 1.1.3: its code is formatted anew and works as before, and `engines` names Node 22, as in the other packages.
 - `insite-server`: a port that cannot be opened is always an error of the start. With a port in `wss` alone it was only printed, and the process went on without it.
 - `insite-ws`: `send` of the client accepts a string, a `Blob`, or a `BufferSource`, as `WebSocket` does. Its type also allowed a `SharedArrayBuffer`, which a browser refuses.
 - Packages no longer have `.d.ts.map` files. They pointed at sources that are not published.
@@ -139,7 +142,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.9.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.10.0...HEAD
+[2.10.0]: https://github.com/nesvet/insite/compare/2.9.0...2.10.0
 [2.9.0]: https://github.com/nesvet/insite/compare/2.8.1...2.9.0
 [2.8.1]: https://github.com/nesvet/insite/compare/2.8.0...2.8.1
 [2.8.0]: https://github.com/nesvet/insite/compare/2.7.0...2.8.0

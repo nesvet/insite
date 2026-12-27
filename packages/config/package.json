@@ -1,6 +1,6 @@
 {
 	"name": "insite-config",
-	"version": "2.9.0",
+	"version": "2.10.0",
 	"description": "Configuration loader for inSite server",
 	"keywords": [
 		"insite",
@@ -32,7 +32,7 @@
 	],
 	"dependencies": {
 		"@nesvet/n": "^1.2.1",
-		"insite-db": "^2.9.0"
+		"insite-db": "^2.10.0"
 	},
 	"engines": {
 		"bun": ">=1.4.4",
