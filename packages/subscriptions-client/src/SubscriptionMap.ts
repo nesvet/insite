@@ -118,7 +118,6 @@ export class SubscriptionMap<I extends Item = Item> extends Map<string, I> {
 		return handleUpdate;
 	}
 
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	#Item!: { new (map: SubscriptionMap<I>, updates: GenericItem): I };
 
 	// biome-ignore lint/style/useNamingConvention: it holds a class
@@ -345,9 +344,7 @@ export class SubscriptionMap<I extends Item = Item> extends Map<string, I> {
 	static getAsUpdatesSymbol = getAsUpdatesSymbol;
 	static getAsInitialUpdatedSymbol = getAsInitialUpdatedSymbol;
 	static clearSymbol = clearSymbol;
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static WithSubscription: typeof SubscriptionMapWithSubscription;
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Item: typeof SubscriptionMapItem;
 }
 

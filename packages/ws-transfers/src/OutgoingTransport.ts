@@ -123,6 +123,5 @@ export class OutgoingTransport<
 		transfer.throw(errorMessage);
 	}
 
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = OutgoingTransfer;
 }

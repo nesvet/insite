@@ -180,7 +180,6 @@ export class SubscriptionArray<I extends Item = Item> extends Array<I> {
 	static getAsUpdatesSymbol = getAsUpdatesSymbol;
 	static getAsInitialUpdatedSymbol = getAsInitialUpdatedSymbol;
 	static clearSymbol = clearSymbol;
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static WithSubscription: typeof SubscriptionArrayWithSubscription;
 }
 

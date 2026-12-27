@@ -118,7 +118,6 @@ class NodeIncomingTransport<
 	NodeIncomingTransfer<Socket>,
 	NodeTransferTypes
 > {
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = NodeIncomingTransfer;
 }
 

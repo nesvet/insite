@@ -6,7 +6,7 @@
       "name": "insite",
       "devDependencies": {
         "@biomejs/biome": "^2.6.12",
-        "@nesvet/biome-config": "^4.3.0",
+        "@nesvet/biome-config": "^4.4.0",
         "@types/bun": "1.5.0",
         "@types/node": "^22.20.5",
         "@types/react": "^18.3.28",
@@ -228,7 +228,7 @@
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@0.2.12", "", { "dependencies": { "@emnapi/core": "^1.4.3", "@emnapi/runtime": "^1.4.3", "@tybys/wasm-util": "^0.10.0" } }, "sha512-ZVWUcfwY4E/yPitQJl481FjFo3K22D6qF0DuFH6Y/nbnE11GY5uguDxZMGXPQ8WQ0128MXQD7TnfHyK4oWoIJQ=="],
 
-    "@nesvet/biome-config": ["@nesvet/biome-config@4.3.0", "", { "peerDependencies": { "@biomejs/biome": "~2.6.10" } }, "sha512-vW6iFHBPD8tjom8HsJDUHDJcjw3ZR8adt5Xp2sxQCxs5wtf8JP0IJAZO8ZEqL8Z6yhiun7p3u8GyZuDPceRDLg=="],
+    "@nesvet/biome-config": ["@nesvet/biome-config@4.4.0", "", { "peerDependencies": { "@biomejs/biome": "~2.6.10" } }, "sha512-XWP/Gntu7GOD7iK67WaYlDi2FGgeiFHIN5Y3pfbkIaeIkfEYpwsktTVFgpWZlvpxI9vpGxfb/a96gYJFAtkigw=="],
 
     "@nesvet/n": ["@nesvet/n@1.2.1", "", {}, "sha512-FY29zwUVxYlnfDuiCtXLztHGflwLCnke1FIUDtnzJW+RPGgnwfFbc5/ZrEeaqJZBPlG919YUKZ5SLfi+NZA02w=="],
 

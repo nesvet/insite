@@ -248,7 +248,6 @@ export class ContextMenu extends Component {
 			} else this.props.onOpen?.();
 	}
 
-	// biome-ignore-start lint/style/useNamingConvention: the parts of the menu are components
 	static Title = ContextMenuTitle;
 
 	static Item = ContextMenuItem;
@@ -256,5 +255,4 @@ export class ContextMenu extends Component {
 	static Divider = ContextMenuDivider;
 
 	static SubMenuItem = ContextMenuSubMenuItem;
-	// biome-ignore-end lint/style/useNamingConvention: the parts of the menu are components
 }

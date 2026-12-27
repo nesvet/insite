@@ -40,7 +40,6 @@ class BrowserIncomingTransport<
 	BrowserIncomingTransfer<Socket>,
 	BrowserTransferTypes
 > {
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = BrowserIncomingTransfer;
 }
 

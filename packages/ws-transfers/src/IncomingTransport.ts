@@ -220,6 +220,5 @@ export class IncomingTransport<
 		transfer.abort(true);
 	}
 
-	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = IncomingTransfer;
 }
