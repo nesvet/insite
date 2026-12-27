@@ -62,20 +62,20 @@ new Subscription(
 )
 ```
 
-| Property | Description |
-|----------|-------------|
-| `i` | Internal subscription id |
-| `type` | `"array"` \| `"map"` \| `"object"` |
-| `publicationName` | Publication name to subscribe to |
-| `args` | Arguments passed to the publication |
-| `handler` | Called when updates arrive |
-| `immediately` | Request initial data on subscribe (default `true`) |
-| `isActive` | `true` when data is loaded, `false` when connection is closed |
+| Property          | Description                                                   |
+| ----------------- | ------------------------------------------------------------- |
+| `i`               | Internal subscription id                                      |
+| `type`            | `"array"` \| `"map"` \| `"object"`                            |
+| `publicationName` | Publication name to subscribe to                              |
+| `args`            | Arguments passed to the publication                           |
+| `handler`         | Called when updates arrive                                    |
+| `immediately`     | Request initial data on subscribe (default `true`)            |
+| `isActive`        | `true` when data is loaded, `false` when connection is closed |
 
-| Method | Description |
-|--------|-------------|
-| `cancel()` | Unsubscribes and removes the subscription |
-| `start` | Sends subscribe message (called on reconnect) |
+| Method     | Description                                   |
+| ---------- | --------------------------------------------- |
+| `cancel()` | Unsubscribes and removes the subscription     |
+| `start`    | Sends subscribe message (called on reconnect) |
 
 ---
 
@@ -153,25 +153,25 @@ new SubscriptionGroup(definitions, options?)
 
 **Options:**
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `target` | object | Object to bind subscription values to (`target[name] = value`) |
-| `debounce` | number | Debounce ms for `update` events (default: `SubscriptionGroup.debounceLimit` = 8) |
-| `immediately` | boolean | Subscribe immediately on attach (default `true`) |
+| Option        | Type    | Description                                                                      |
+| ------------- | ------- | -------------------------------------------------------------------------------- |
+| `target`      | object  | Object to bind subscription values to (`target[name] = value`)                   |
+| `debounce`    | number  | Debounce ms for `update` events (default: `SubscriptionGroup.debounceLimit` = 8) |
+| `immediately` | boolean | Subscribe immediately on attach (default `true`)                                 |
 
 **Methods:**
 
-| Method | Description |
-|--------|-------------|
-| `attach(definitions, shouldReload?, immediately?)` | Attach definitions, returns `Promise` of load |
-| `detach(names, shouldUpdate?)` | Detach subscriptions by name |
-| `redefine(definitions)` | Replace definitions, reattach changed, detach removed |
-| `subscribe()` | Subscribe all items |
-| `unsubscribe()` | Unsubscribe all items |
-| `applyOptions({ target?, debounceLimit? })` | Update target or debounce |
-| `loaded()` | Returns `StatefulPromise` resolving when all items loaded |
-| `inited()` | Returns `StatefulPromise` resolving when all items inited |
-| `unloaded()` | Returns `StatefulPromise` resolving when all items unloaded |
+| Method                                             | Description                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| `attach(definitions, shouldReload?, immediately?)` | Attach definitions, returns `Promise` of load               |
+| `detach(names, shouldUpdate?)`                     | Detach subscriptions by name                                |
+| `redefine(definitions)`                            | Replace definitions, reattach changed, detach removed       |
+| `subscribe()`                                      | Subscribe all items                                         |
+| `unsubscribe()`                                    | Unsubscribe all items                                       |
+| `applyOptions({ target?, debounceLimit? })`        | Update target or debounce                                   |
+| `loaded()`                                         | Returns `StatefulPromise` resolving when all items loaded   |
+| `inited()`                                         | Returns `StatefulPromise` resolving when all items inited   |
+| `unloaded()`                                       | Returns `StatefulPromise` resolving when all items unloaded |
 
 **Events:** `load`, `init`, `unload`, `update`, `update.{name}`
 
@@ -209,22 +209,22 @@ Each definition describes one subscription in the group.
 
 **SubscriptionArray:** `Updates` is an array of:
 
-| Op | Format | Description |
-|----|--------|-------------|
+| Op    | Format                  | Description                                        |
+| ----- | ----------------------- | -------------------------------------------------- |
 | `"i"` | `["i", items[], sort?]` | Initial load. `sort`: -1 (desc), 0 (none), 1 (asc) |
-| `"a"` | `["a", item]` | Add item |
-| `"d"` | `["d", item]` | Delete item |
-| null | — | Clear |
+| `"a"` | `["a", item]`           | Add item                                           |
+| `"d"` | `["d", item]`           | Delete item                                        |
+| null  | —                       | Clear                                              |
 
 **SubscriptionMap:** `Updates` is an array of:
 
-| Op | Format | Description |
-|----|--------|-------------|
-| `"i"` | `["i", items[], sortList?]` | Initial load. `sortList`: `{ field: -1|1 }` |
-| `"c"` | `["c", item]` | Create item |
-| `"u"` | `["u", item, fields]` | Update item. `fields`: array of changed keys or `true` (atomic) |
-| `"d"` | `["d", _id]` | Delete by id |
-| null | — | Clear |
+| Op    | Format                      | Description                                                     |
+| ----- | --------------------------- | --------------------------------------------------------------- |
+| `"i"` | `["i", items[], sortList?]` | Initial load. `sortList`: `{ field: -1                          | 1 }` |
+| `"c"` | `["c", item]`               | Create item                                                     |
+| `"u"` | `["u", item, fields]`       | Update item. `fields`: array of changed keys or `true` (atomic) |
+| `"d"` | `["d", _id]`                | Delete by id                                                    |
+| null  | —                           | Clear                                                           |
 
 ---
 
@@ -232,16 +232,16 @@ Each definition describes one subscription in the group.
 
 Exported for extension and integration with other inSite packages:
 
-| Symbol | Purpose |
-|--------|---------|
-| `updateSymbol` | Method to apply updates |
-| `getHandleUpdateSymbol` / `setHandleUpdateSymbol` | Get/set update handler |
-| `getAsUpdatesSymbol` | Serialize current state as updates |
-| `getAsInitialUpdatedSymbol` | Get current state as "initial updated" shape |
-| `clearSymbol` | Clear container |
-| `subscribeSymbol` / `unsubscribeSymbol` / `renewSymbol` | Subscription lifecycle |
-| `getSubscriptionSymbol` | Get underlying Subscription |
-| `getHandleSubscriptionSymbol` / `setHandleSubscriptionSymbol` | Handler wiring |
+| Symbol                                                        | Purpose                                      |
+| ------------------------------------------------------------- | -------------------------------------------- |
+| `updateSymbol`                                                | Method to apply updates                      |
+| `getHandleUpdateSymbol` / `setHandleUpdateSymbol`             | Get/set update handler                       |
+| `getAsUpdatesSymbol`                                          | Serialize current state as updates           |
+| `getAsInitialUpdatedSymbol`                                   | Get current state as "initial updated" shape |
+| `clearSymbol`                                                 | Clear container                              |
+| `subscribeSymbol` / `unsubscribeSymbol` / `renewSymbol`       | Subscription lifecycle                       |
+| `getSubscriptionSymbol`                                       | Get underlying Subscription                  |
+| `getHandleSubscriptionSymbol` / `setHandleSubscriptionSymbol` | Handler wiring                               |
 
 ---
 

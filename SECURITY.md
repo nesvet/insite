@@ -13,6 +13,7 @@ Only the latest release receives security updates. Please upgrade to the latest 
 **Please do NOT open public issues for security vulnerabilities.**
 
 Instead:
+
 1. Use [GitHub Security Advisories](https://github.com/nesvet/insite/security/advisories/new) for private reporting
 2. Include:
    - Clear description of the vulnerability

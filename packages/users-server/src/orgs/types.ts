@@ -1,6 +1,9 @@
 import type { Prettify } from "@nesvet/n";
-import type { CollectionIndexes, CollectionOptions, CollectionSchema } from "insite-db";
-
+import type {
+	CollectionIndexes,
+	CollectionOptions,
+	CollectionSchema,
+} from "insite-db";
 
 export type OrgDoc = {
 	_id: string;
@@ -20,5 +23,5 @@ export type OrgsOptions = {
 
 export type NewOrg = Prettify<
 	Omit<OrgDoc, "_id" | "createdAt" | "meta" | "note" | "title"> &
-	Partial<Pick<OrgDoc, "meta" | "note" | "title">>
+		Partial<Pick<OrgDoc, "meta" | "note" | "title">>
 >;

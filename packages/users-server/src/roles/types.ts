@@ -1,7 +1,10 @@
 import type { Prettify } from "@nesvet/n";
-import type { CollectionIndexes, CollectionOptions, CollectionSchema } from "insite-db";
+import type {
+	CollectionIndexes,
+	CollectionOptions,
+	CollectionSchema,
+} from "insite-db";
 import type { GenericAbilities } from "../abilities";
-
 
 export type RoleDoc = {
 	_id: Exclude<string, "root">;
@@ -21,6 +24,9 @@ export type RolesOptions = {
 };
 
 export type NewRole = Prettify<
-	Omit<RoleDoc, "abilities" | "createdAt" | "description" | "involves" | "meta" | "title"> &
-	Partial<Pick<RoleDoc, "description" | "involves" | "meta" | "title">>
+	Omit<
+		RoleDoc,
+		"abilities" | "createdAt" | "description" | "involves" | "meta" | "title"
+	> &
+		Partial<Pick<RoleDoc, "description" | "involves" | "meta" | "title">>
 >;

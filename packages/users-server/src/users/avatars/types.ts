@@ -1,6 +1,5 @@
 import type { Binary, CollectionOptions } from "insite-db";
 
-
 export type AvatarDoc = {
 	_id: string;
 	type: string;

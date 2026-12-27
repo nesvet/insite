@@ -7,82 +7,95 @@ import { createStyles } from "$styles";
 import { ContextMenu, ContextMenuItem } from "../ContextMenu";
 import { Avatar } from "./Avatar";
 
+const classes = createStyles(
+	({ palette, transitions, alpha }) => ({
+		dropzone: {},
 
-const classes = createStyles(({ palette, transitions, alpha }) => ({
-	
-	dropzone: {},
-	
-	edit: {
-		position: "absolute",
-		top: 0,
-		right: 0,
-		bottom: 0,
-		left: 0,
-		opacity: 0,
-		color: palette.background.paper,
-		backgroundColor: `${alpha(palette.text.primary, .5)} !important`,
-		transitionProperty: "opacity",
-		transitionDuration: transitions.duration.shortest,
-		zIndex: 1,
-		
-		"$dropzone:hover &": {
-			opacity: 1
-		}
-	}
-	
-}), "EditableAvatar");
+		edit: {
+			position: "absolute",
+			top: 0,
+			right: 0,
+			bottom: 0,
+			left: 0,
+			opacity: 0,
+			color: palette.background.paper,
+			backgroundColor: `${alpha(palette.text.primary, 0.5)} !important`,
+			transitionProperty: "opacity",
+			transitionDuration: transitions.duration.shortest,
+			zIndex: 1,
 
-const dropzoneClasses = createStyles(({ spacing }) => ({
-	
-	button: {
-		borderRadius: "50%"
-	},
-	
-	icon: {
-		width: spacing(4),
-		height: spacing(4)
-	}
-	
-}), "EditableAvatarDropzone");
+			"$dropzone:hover &": {
+				opacity: 1,
+			},
+		},
+	}),
+	"EditableAvatar",
+);
 
+const dropzoneClasses = createStyles(
+	({ spacing }) => ({
+		button: {
+			borderRadius: "50%",
+		},
+
+		icon: {
+			width: spacing(4),
+			height: spacing(4),
+		},
+	}),
+	"EditableAvatarDropzone",
+);
 
 export class EditableAvatar extends Component {
-	
-	#handleEditPointerDown = event =>
-		!event.button &&
-		this.props.person.avatarUrl &&
-		this.#menu?.open({ event });
-	
+	#handleEditPointerDown = (event) =>
+		!event.button && this.props.person.avatarUrl && this.#menu?.open({ event });
+
 	#handleEditClick = () =>
 		!this.props.person.avatarUrl &&
-		this.props.dialog?.open({ person: this.props.person, openFileDialog: true });
-	
-	#handleFile = file => this.props.dialog?.open({ person: this.props.person, file });
-	
+		this.props.dialog?.open({
+			person: this.props.person,
+			openFileDialog: true,
+		});
+
+	#handleFile = (file) =>
+		this.props.dialog?.open({ person: this.props.person, file });
+
 	#menu;
 	#menuProps = {
 		anchorOrigin: { horizontal: "center", vertical: "center" },
 		transformOrigin: { horizontal: "center", vertical: "bottom" },
-		ref: menu => (this.#menu = menu)
+		ref: (menu) => (this.#menu = menu),
 	};
-	
-	#handleMenuNewClick = () => this.props.dialog.open({ person: this.props.person, openFileDialog: true });
-	
+
+	#handleMenuNewClick = () =>
+		this.props.dialog.open({ person: this.props.person, openFileDialog: true });
+
 	#handleMenuDeleteClick = async () => {
-		
-		const { self, deletePhotoConfirmMessage, deleteUsersPhotoConfirmMessage, ws, person } = this.props;
-		
-		confirm(`${self ? deletePhotoConfirmMessage : deleteUsersPhotoConfirmMessage}?`) &&
-		
-		await ws.sendRequest("users.avatars.delete", person._id);
-		
+		const {
+			self,
+			deletePhotoConfirmMessage,
+			deleteUsersPhotoConfirmMessage,
+			ws,
+			person,
+		} = this.props;
+
+		confirm(
+			`${self ? deletePhotoConfirmMessage : deleteUsersPhotoConfirmMessage}?`,
+		) && (await ws.sendRequest("users.avatars.delete", person._id));
 	};
-	
-	
+
 	render() {
-		
-		const { className, size, person, online, editable, disablePortal, uploadNewPhotoLabel, deleteLabel } = this.props;
-		
+		const {
+			className,
+			size,
+			person,
+			online,
+			editable,
+			disablePortal,
+			uploadNewPhotoLabel,
+			deleteLabel,
+		} = this.props;
+
 		return (
 			<Dropzone
 				className={clsx(classes.dropzone, className)}
@@ -97,7 +110,7 @@ export class EditableAvatar extends Component {
 					tooltip={false}
 					online={online}
 				/>
-				
+
 				{editable && (
 					<>
 						<IconButton
@@ -107,12 +120,12 @@ export class EditableAvatar extends Component {
 						>
 							<EditIcon />
 						</IconButton>
-						
+
 						<ContextMenu {...this.#menuProps} disablePortal={disablePortal}>
 							<ContextMenuItem onClick={this.#handleMenuNewClick}>
 								{uploadNewPhotoLabel}…
 							</ContextMenuItem>
-							
+
 							{person.avatarUrl && (
 								<ContextMenuItem onClick={this.#handleMenuDeleteClick}>
 									{deleteLabel}…
@@ -124,13 +137,11 @@ export class EditableAvatar extends Component {
 			</Dropzone>
 		);
 	}
-	
-	
+
 	static defaultProps = {
 		uploadNewPhotoLabel: "Upload new photo",
 		deleteLabel: "Delete",
 		deletePhotoConfirmMessage: "Delete photo",
-		deleteUsersPhotoConfirmMessage: "Delete user's photo"
+		deleteUsersPhotoConfirmMessage: "Delete user's photo",
 	};
-	
 }

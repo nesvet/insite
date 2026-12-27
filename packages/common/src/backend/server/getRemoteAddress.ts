@@ -1,6 +1,5 @@
 import type { IncomingMessage } from "node:http";
 
-
 const headersThatMayContainRemoteAddress = [
 	"forwarded",
 	"x-forwarded",
@@ -15,7 +14,7 @@ const headersThatMayContainRemoteAddress = [
 	"client-ip",
 	"x-client-ip",
 	"x-proxyuser-ip",
-	"x-cluster-client-ip"
+	"x-cluster-client-ip",
 ] as const;
 
 const remoteAddressRegExp = /^.*?((?:\d{1,3}\.){3}\d{1,3}).*$/;
@@ -26,38 +25,33 @@ function ipv4From(value: string) {
 }
 
 function ipv6From(value: string) {
-	if (!value.includes(":"))
-		return;
-	
+	if (!value.includes(":")) return;
+
 	const stripped = value.replaceAll("[", "").replaceAll("]", "");
-	
+
 	for (const token of stripped.split(/[^\d%:A-Fa-f]+/)) {
-		const [ address ] = token.split("%", 1);
-		
-		if (address && ipv6AddressRegExp.test(address))
-			return address;
+		const [address] = token.split("%", 1);
+
+		if (address && ipv6AddressRegExp.test(address)) return address;
 	}
-	
 }
 
 function addressFrom(value: string | undefined) {
-	if (!value)
-		return;
-	
+	if (!value) return;
+
 	return ipv4From(value) ?? ipv6From(value);
 }
 
 export function getRemoteAddress(request: IncomingMessage) {
 	for (const headerName of headersThatMayContainRemoteAddress) {
 		const header = request.headers[headerName];
-		
+
 		if (typeof header == "string") {
 			const address = addressFrom(header);
-			
-			if (address)
-				return address;
+
+			if (address) return address;
 		}
 	}
-	
+
 	return addressFrom(request.socket?.remoteAddress) ?? "127.0.0.1";
 }

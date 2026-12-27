@@ -1,5 +1,5 @@
 export const headers = {
-	set: "~setcookie"
+	set: "~setcookie",
 };
 
 export type Method = "GET" | "POST";

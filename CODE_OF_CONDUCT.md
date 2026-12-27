@@ -7,12 +7,14 @@ I'm committed to providing a welcoming, professional, and harassment-free experi
 ## Standards
 
 **Expected behavior:**
+
 - Be respectful and considerate in communications
 - Assume positive intent and communicate clearly
 - Accept constructive feedback gracefully
 - Focus on what's best for the project and community
 
 **Unacceptable behavior:**
+
 - Harassment, discrimination, or exclusionary behavior
 - Personal attacks or inflammatory comments
 - Publishing others' private information
@@ -21,6 +23,7 @@ I'm committed to providing a welcoming, professional, and harassment-free experi
 ## Enforcement
 
 If you experience or witness unacceptable behavior:
+
 1. Report via GitHub Security Advisories (private)
 2. Or contact the maintainer directly through GitHub
 

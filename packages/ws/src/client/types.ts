@@ -1,13 +1,11 @@
 import type { WS } from "./WS";
 
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-
 declare global {
-	var __insite: {
-		wss_url?: string;
-	} | undefined;
+	var __insite:
+		| {
+				wss_url?: string;
+		  }
+		| undefined;
 }
 
 export type Options = {
@@ -24,4 +22,5 @@ export type Options = {
 
 export type RequestListener = (...args: any[]) => unknown;
 
-export type ConnectionQuality = typeof WS["CONNECTION_QUALITY"][keyof typeof WS["CONNECTION_QUALITY"]];
+export type ConnectionQuality =
+	(typeof WS)["CONNECTION_QUALITY"][keyof (typeof WS)["CONNECTION_QUALITY"]];

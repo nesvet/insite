@@ -6,13 +6,13 @@ import {
 	connect,
 	type Collections,
 	type DB,
-	type MongoClient
+	type MongoClient,
 } from "insite-db";
 import {
 	ClassMiddleware,
 	HTTPServer,
 	StaticMiddleware,
-	TemplateMiddleware
+	TemplateMiddleware,
 } from "insite-http";
 import { SubscriptionHandler } from "insite-subscriptions-server/ws";
 import { Users } from "insite-users-server";
@@ -24,23 +24,17 @@ import type {
 	Options,
 	ServerConfig,
 	UsersServerWithActualProps,
-	WSServerWithActualProps
+	WSServerWithActualProps,
 } from "./types";
-
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 
 export class InSite<
 	O extends Options<any>,
-	AS extends AbilitiesSchema = O extends Options<infer A> ? A : never
+	AS extends AbilitiesSchema = O extends Options<infer A> ? A : never,
 > {
 	constructor(options?: O) {
-		if (options)
-			void this.init(options);
-		
+		if (options) void this.init(options);
 	}
-	
+
 	mongoClient!: MongoClient;
 	db!: DB;
 	config!: ServerConfig<O>;
@@ -53,14 +47,13 @@ export class InSite<
 	users!: Users<AS>;
 	cookie!: CookieSetter<AS>;
 	http!: HTTPServer;
-	
+
 	#isInited = false;
-	
+
 	protected async init(options: O) {
-		
 		if (!this.#isInited) {
 			this.#isInited = true;
-			
+
 			const {
 				db: dbOptions,
 				config: configSchema,
@@ -70,27 +63,40 @@ export class InSite<
 				users: usersWithServerOptions,
 				cookie: cookieWithMiddlewareOptions,
 				http: httpWithMiddlewareOptions,
-				public: isPublic
+				public: isPublic,
 			} = options;
-			
+
 			if (dbOptions)
 				({
 					client: this.mongoClient,
 					db: this.db,
-					collections: this.collections
+					collections: this.collections,
 				} = await connect(dbOptions));
-			
+
 			if (this.collections && configSchema)
-				this.config = await initConfig(this.collections, configSchema) as ServerConfig<O>;
-			
+				this.config = (await initConfig(
+					this.collections,
+					configSchema,
+				)) as ServerConfig<O>;
+
 			const server =
-				port && (wssWithOtherOptions || httpWithMiddlewareOptions) ?
-					await createServer({
-						...wssWithOtherOptions && WSServer.makeProps({ ...wssWithOtherOptions, ssl }),
-						...httpWithMiddlewareOptions && HTTPServer.makeProps({ ...typeof httpWithMiddlewareOptions == "object" ? httpWithMiddlewareOptions : {}, ssl })
-					}, port) :
-					undefined;
-			
+				port && (wssWithOtherOptions || httpWithMiddlewareOptions)
+					? await createServer(
+							{
+								...(wssWithOtherOptions &&
+									WSServer.makeProps({ ...wssWithOtherOptions, ssl })),
+								...(httpWithMiddlewareOptions &&
+									HTTPServer.makeProps({
+										...(typeof httpWithMiddlewareOptions == "object"
+											? httpWithMiddlewareOptions
+											: {}),
+										ssl,
+									})),
+							},
+							port,
+						)
+					: undefined;
+
 			if (wssWithOtherOptions) {
 				const {
 					subscriptions,
@@ -98,90 +104,119 @@ export class InSite<
 					outgoingTransport,
 					...wssOptions
 				} = wssWithOtherOptions;
-				
+
 				this.wss = new WSServer<WSSCWithUser<AS>>({
 					server,
-					...wssOptions
+					...wssOptions,
 				}) as WSServerWithActualProps<AS, O>;
-				
+
 				if (subscriptions !== null)
-					this.subscriptionHandler = new SubscriptionHandler(this.wss, !!this.collections);
-				
-				if (incomingTransportOptions !== null && (incomingTransportOptions || (this.collections && usersWithServerOptions)))
-					this.incomingTransport = new IncomingTransport(this.wss, !incomingTransportOptions || incomingTransportOptions === true ? {} : incomingTransportOptions);
-				
+					this.subscriptionHandler = new SubscriptionHandler(
+						this.wss,
+						!!this.collections,
+					);
+
+				if (
+					incomingTransportOptions !== null &&
+					(incomingTransportOptions ||
+						(this.collections && usersWithServerOptions))
+				)
+					this.incomingTransport = new IncomingTransport(
+						this.wss,
+						!incomingTransportOptions || incomingTransportOptions === true
+							? {}
+							: incomingTransportOptions,
+					);
+
 				if (outgoingTransport)
 					this.outgoingTransport = new OutgoingTransport(this.wss);
 			}
-			
+
 			if (usersWithServerOptions && this.collections) {
-				const { server: usersServerOptions, ...usersOptions } = usersWithServerOptions;
-				
+				const { server: usersServerOptions, ...usersOptions } =
+					usersWithServerOptions;
+
 				if (this.wss && this.subscriptionHandler) {
-					this.usersServer = await UsersServer.init({
+					this.usersServer = (await UsersServer.init({
 						public: isPublic,
 						...usersServerOptions,
 						users: usersOptions,
 						wss: this.wss,
 						collections: this.collections,
-						incomingTransport: this.incomingTransport
-					}) as NonNullable<UsersServerWithActualProps<AS, O>>;
-					
+						incomingTransport: this.incomingTransport,
+					})) as NonNullable<UsersServerWithActualProps<AS, O>>;
+
 					this.users = this.usersServer.users;
-				} else
-					this.users = await Users.init(this.collections, usersOptions);
+				} else this.users = await Users.init(this.collections, usersOptions);
 			}
-			
+
 			if (httpWithMiddlewareOptions) {
 				const {
-					static: staticMiddlewareOptions = undefined, // eslint-disable-line unicorn/no-useless-undefined
-					middlewares = undefined, // eslint-disable-line unicorn/no-useless-undefined
-					template: templateMiddlewareOptions = undefined, // eslint-disable-line unicorn/no-useless-undefined
+					static: staticMiddlewareOptions = undefined,
+					middlewares = undefined,
+					template: templateMiddlewareOptions = undefined,
 					...httpOptions
-				} = typeof httpWithMiddlewareOptions == "object" ? httpWithMiddlewareOptions : {};
-				
-				this.http = new HTTPServer({
-					server,
-					...httpOptions
-				}, [
-					...middlewares ?? [],
-					cookieWithMiddlewareOptions !== null && new CookieMiddleware(cookieWithMiddlewareOptions?.middleware ?? {}),
-					staticMiddlewareOptions !== null && new StaticMiddleware(staticMiddlewareOptions ?? {}),
-					templateMiddlewareOptions !== null && new TemplateMiddleware(templateMiddlewareOptions ?? {})
-				].filter(Boolean) as ClassMiddleware[]);
+				} = typeof httpWithMiddlewareOptions == "object"
+					? httpWithMiddlewareOptions
+					: {};
+
+				this.http = new HTTPServer(
+					{
+						server,
+						...httpOptions,
+					},
+					[
+						...(middlewares ?? []),
+						cookieWithMiddlewareOptions !== null &&
+							new CookieMiddleware(
+								cookieWithMiddlewareOptions?.middleware ?? {},
+							),
+						staticMiddlewareOptions !== null &&
+							new StaticMiddleware(staticMiddlewareOptions ?? {}),
+						templateMiddlewareOptions !== null &&
+							new TemplateMiddleware(templateMiddlewareOptions ?? {}),
+					].filter(Boolean) as ClassMiddleware[],
+				);
 			}
-			
-			if (cookieWithMiddlewareOptions !== null && this.usersServer && this.http) {
-				const {
-					middleware: _,
-					...cookieOptions
-				} = cookieWithMiddlewareOptions ?? {};
-				
+
+			if (
+				cookieWithMiddlewareOptions !== null &&
+				this.usersServer &&
+				this.http
+			) {
+				const { middleware: _, ...cookieOptions } =
+					cookieWithMiddlewareOptions ?? {};
+
 				this.cookie = new CookieSetter<AS>({
 					...cookieOptions,
-					usersServer: this.usersServer as UsersServer<AS>
+					usersServer: this.usersServer as UsersServer<AS>,
 				});
 			}
-			
+
 			this.#initPromise.resolve(this);
 		}
-		
 	}
-	
+
 	#initPromise = new StatefulPromise<this>();
-	
+
 	whenReady() {
 		return this.#initPromise;
 	}
-	
-	static init<IO extends Options<any>, IS extends InSite<IO>>(options: IO, asPromise?: true): Promise<OmitRedundant<IS, IO>>;
-	static init<IO extends Options<any>, IS extends InSite<IO>>(options: IO, asPromise: false): OmitRedundant<IS, IO>;
-	static init<IO extends Options<any>, IS extends InSite<IO>>(options: IO, asPromise = true) {
+
+	static init<IO extends Options<any>, IS extends InSite<IO>>(
+		options: IO,
+		asPromise?: true,
+	): Promise<OmitRedundant<IS, IO>>;
+	static init<IO extends Options<any>, IS extends InSite<IO>>(
+		options: IO,
+		asPromise: false,
+	): OmitRedundant<IS, IO>;
+	static init<IO extends Options<any>, IS extends InSite<IO>>(
+		options: IO,
+		asPromise = true,
+	) {
 		const inSite = new InSite(options) as IS;
-		
-		return asPromise ?
-			inSite.whenReady() :
-			inSite;
+
+		return asPromise ? inSite.whenReady() : inSite;
 	}
-	
 }

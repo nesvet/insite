@@ -1,12 +1,9 @@
 {
 	"extends": "../../../tsconfig.base.json",
 	"compilerOptions": {
-		"lib": [ "ESNext" ],
-		"types": [ "bun" ]
+		"lib": ["ESNext"],
+		"types": ["bun"]
 	},
-	"include": [ "./**/*" ],
-	"references": [
-		{ "path": ".." },
-		{ "path": "../../db" }
-	]
+	"include": ["./**/*"],
+	"references": [{ "path": ".." }, { "path": "../../db" }]
 }

@@ -1,43 +1,43 @@
 {
-  "name": "insite-common",
-  "version": "2.9.0",
-  "description": "Shared types, utilities, and schemas for inSite stack",
-  "keywords": [
-    "insite",
-    "common",
-    "types",
-    "utilities"
-  ],
-  "homepage": "https://github.com/nesvet/insite#readme",
-  "bugs": {
-    "url": "https://github.com/nesvet/insite/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/nesvet/insite.git",
-    "directory": "packages/common"
-  },
-  "funding": {
-    "type": "patreon",
-    "url": "https://www.patreon.com/nesvet"
-  },
-  "license": "MIT",
-  "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
-  "type": "module",
-  "exports": {
-    ".": "./dist/index.js",
-    "./frontend": "./dist/frontend/index.js",
-    "./backend": "./dist/backend/index.js"
-  },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "engines": {
-    "bun": ">=1.4.4",
-    "node": ">=22.0.0"
-  }
+	"name": "insite-common",
+	"version": "2.9.0",
+	"description": "Shared types, utilities, and schemas for inSite stack",
+	"keywords": [
+		"insite",
+		"common",
+		"types",
+		"utilities"
+	],
+	"homepage": "https://github.com/nesvet/insite#readme",
+	"bugs": {
+		"url": "https://github.com/nesvet/insite/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/nesvet/insite.git",
+		"directory": "packages/common"
+	},
+	"funding": {
+		"type": "patreon",
+		"url": "https://www.patreon.com/nesvet"
+	},
+	"license": "MIT",
+	"author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
+	"type": "module",
+	"exports": {
+		".": "./dist/index.js",
+		"./frontend": "./dist/frontend/index.js",
+		"./backend": "./dist/backend/index.js"
+	},
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"bun": ">=1.4.4",
+		"node": ">=22.0.0"
+	}
 }

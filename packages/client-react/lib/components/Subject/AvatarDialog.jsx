@@ -14,69 +14,73 @@ import ZoomOutIcon from "@material-ui/icons/esm/ZoomOut";
 import { createStyles, theme } from "$styles";
 import { Avatar } from "./Avatar";
 
+const classes = createStyles(
+	({ spacing, palette, alpha }) => ({
+		title: {
+			background: "transparent",
+			backdropFilter: "none",
+		},
 
-const classes = createStyles(({ spacing, palette, alpha }) => ({
-	
-	title: {
-		background: "transparent",
-		backdropFilter: "none"
-	},
-	
-	dropzone: {
-		minHeight: spacing(37.5)
-	},
-	
-	editor: {
-		position: "relative",
-		margin: [ -spacing(38), -spacing(3), -spacing(38) ],
-		verticalAlign: "middle"
-	},
-	
-	previewLayout: {
-		marginBottom: spacing(2),
-		zIndex: 1
-	},
-	
-	previewWrapper: {
-		flex: "0 0 auto",
-		display: "flex",
-		borderRadius: "50%",
-		overflow: "hidden"
-	},
-	
-	...Object.fromEntries(Object.entries(Avatar.borders).map(([ key, value ]) => [ `previewWrapper-${key}`, {
-		outline: `${value}px solid ${alpha(palette.text.primary, .125)}`,
-		outlineOffset: -value
-	} ])),
-	
-	rotateSliderLayout: {
-		marginBottom: -spacing(1)
-	},
-	
-	actions: {
-		marginTop: spacing(.5),
-		background: "transparent",
-		backdropFilter: "none"
-	},
-	
-	actionsSpace: {
-		flexGrow: 1
-	}
-	
-}), "AvatarDialog");
+		dropzone: {
+			minHeight: spacing(37.5),
+		},
+
+		editor: {
+			position: "relative",
+			margin: [-spacing(38), -spacing(3), -spacing(38)],
+			verticalAlign: "middle",
+		},
+
+		previewLayout: {
+			marginBottom: spacing(2),
+			zIndex: 1,
+		},
+
+		previewWrapper: {
+			flex: "0 0 auto",
+			display: "flex",
+			borderRadius: "50%",
+			overflow: "hidden",
+		},
+
+		...Object.fromEntries(
+			Object.entries(Avatar.borders).map(([key, value]) => [
+				`previewWrapper-${key}`,
+				{
+					outline: `${value}px solid ${alpha(palette.text.primary, 0.125)}`,
+					outlineOffset: -value,
+				},
+			]),
+		),
+
+		rotateSliderLayout: {
+			marginBottom: -spacing(1),
+		},
+
+		actions: {
+			marginTop: spacing(0.5),
+			background: "transparent",
+			backdropFilter: "none",
+		},
+
+		actionsSpace: {
+			flexGrow: 1,
+		},
+	}),
+	"AvatarDialog",
+);
 
 function hexToRgb(hex) {
 	return (
-		/^#?[\da-f]{6}$/.test(hex) ?
-			hex.match(/[\da-f]{2}/gi) :
-			/^#?[\da-f]{3}$/.test(hex) ?
-				hex.match(/[\da-f]/gi).map(c => c + c) :
-				null
-	)?.map(c => Number.parseInt(c, 16));
+		/^#?[\da-f]{6}$/.test(hex)
+			? hex.match(/[\da-f]{2}/gi)
+			: /^#?[\da-f]{3}$/.test(hex)
+				? hex.match(/[\da-f]/gi).map((c) => c + c)
+				: null
+	)?.map((c) => Number.parseInt(c, 16));
 }
 
 const sizesEntries = Object.entries(Avatar.sizes);
-
 
 export class AvatarDialog extends Dialog {
 	constructor(props) {
@@ -85,26 +89,27 @@ export class AvatarDialog extends Dialog {
 			file: null,
 			scale: 1,
 			rotate: 0,
-			position: { x: .5, y: .5 },
-			isPending: false
+			position: { x: 0.5, y: 0.5 },
+			isPending: false,
 		});
-		
 	}
-	
+
 	title = this.props.title;
-	
-	getSubtitle = () => this.props.showName !== false && this.state.person?.displayLabel;
-	
+
+	getSubtitle = () =>
+		this.props.showName !== false && this.state.person?.displayLabel;
+
 	classes = {
 		title: classes.title,
-		actions: classes.actions
+		actions: classes.actions,
 	};
-	
+
 	handleOpenState = ({ person, file = null }) => ({ person, file });
-	
+
 	#shouldOpenFileDialog = false;
-	onOpen = ({ openFileDialog }) => openFileDialog && (this.#shouldOpenFileDialog = true);
-	
+	onOpen = ({ openFileDialog }) =>
+		openFileDialog && (this.#shouldOpenFileDialog = true);
+
 	#typesAccepted = [
 		"image/jpeg",
 		"image/png",
@@ -115,104 +120,116 @@ export class AvatarDialog extends Dialog {
 		"image/bmp",
 		"image/svg+xml",
 		"image/vnd.microsoft.icon",
-		"image/x-icon"
+		"image/x-icon",
 	];
-	
-	#handleDropzoneRef = dropzone => (this.dropzone = dropzone);
-	
-	handleFile = file =>
+
+	#handleDropzoneRef = (dropzone) => (this.dropzone = dropzone);
+
+	handleFile = (file) =>
 		this.setState({
 			file,
 			scale: 1,
-			rotate: 0
+			rotate: 0,
 		});
-	
+
 	size = theme.spacing(32);
-	
+
 	scaleMin = 1;
-	scaleButtonStep = .15;
-	scaleSliderStep = .01;
+	scaleButtonStep = 0.15;
+	scaleSliderStep = 0.01;
 	scaleMax = 4;
-	
+
 	rotateMin = 0;
 	rotateButtonStep = 2;
-	rotateSliderStep = .1;
+	rotateSliderStep = 0.1;
 	rotateMax = 360;
-	
-	border = [ theme.spacing(21.5), theme.spacing(39) ];
-	color = [ ...hexToRgb(theme.palette.background.paper), .9 ];
-	
-	quality = .92;
-	
+
+	border = [theme.spacing(21.5), theme.spacing(39)];
+	color = [...hexToRgb(theme.palette.background.paper), 0.9];
+
+	quality = 0.92;
+
 	handleScaleChange = (_, scale) => this.setState({ scale });
 	handleRotateChange = (_, rotate) => this.setState({ rotate });
-	handlePositionChange = position => this.setState({ position });
-	
-	handleScaleDownClick = () => this.setState({ scale: Math.max(this.scaleMin, this.state.scale - this.scaleButtonStep) });
-	handleScaleUpClick = () => this.setState({ scale: Math.min(this.scaleMax, this.state.scale + this.scaleButtonStep) });
-	handleRotateLeftClick = () => this.setState({ rotate: Math.max(this.rotateMin, this.state.rotate - this.rotateButtonStep) });
-	handleRotateRightClick = () => this.setState({ rotate: Math.min(this.rotateMax, this.state.rotate + this.rotateButtonStep) });
-	
+	handlePositionChange = (position) => this.setState({ position });
+
+	handleScaleDownClick = () =>
+		this.setState({
+			scale: Math.max(this.scaleMin, this.state.scale - this.scaleButtonStep),
+		});
+	handleScaleUpClick = () =>
+		this.setState({
+			scale: Math.min(this.scaleMax, this.state.scale + this.scaleButtonStep),
+		});
+	handleRotateLeftClick = () =>
+		this.setState({
+			rotate: Math.max(
+				this.rotateMin,
+				this.state.rotate - this.rotateButtonStep,
+			),
+		});
+	handleRotateRightClick = () =>
+		this.setState({
+			rotate: Math.min(
+				this.rotateMax,
+				this.state.rotate + this.rotateButtonStep,
+			),
+		});
+
 	#wheelRafHandle;
 	#wheelEvent;
 	#handleWheelRaf = () => {
-		
 		const event = this.#wheelEvent;
-		
+
 		this.#wheelEvent = undefined;
 		this.#wheelRafHandle = undefined;
-		
-		const k = 2 ** (-event.deltaY * (event.deltaMode ? 50 : 1) / 500);
-		
-		this.setState({ scale: Math.min(Math.max(this.state.scale * k, this.scaleMin), this.scaleMax) });
-		
+
+		const k = 2 ** ((-event.deltaY * (event.deltaMode ? 50 : 1)) / 500);
+
+		this.setState({
+			scale: Math.min(
+				Math.max(this.state.scale * k, this.scaleMin),
+				this.scaleMax,
+			),
+		});
 	};
-	
-	#handleWheel = event => {
-		
-		if (this.#wheelRafHandle)
-			cancelAnimationFrame(this.#wheelRafHandle);
-		
+
+	#handleWheel = (event) => {
+		if (this.#wheelRafHandle) cancelAnimationFrame(this.#wheelRafHandle);
+
 		this.#wheelEvent = event;
 		this.#wheelRafHandle = requestAnimationFrame(this.#handleWheelRaf);
-		
 	};
-	
-	handleEditorRef = editor => (this.editor = editor);
-	
+
+	handleEditorRef = (editor) => (this.editor = editor);
+
 	handleConfirmClick = () => {
-		
 		this.setState({ isPending: true });
-		
+
 		this.props.ws.transfer(this.props.transferKind, {
 			metadata: { _id: this.state.person._id },
-			data: this.editor.getImageScaledToCanvas().toDataURL("image/webp", this.quality),
+			data: this.editor
+				.getImageScaledToCanvas()
+				.toDataURL("image/webp", this.quality),
 			collect: true,
 			onEnd: () => {
-				
 				this.props.onChange?.();
-				
+
 				this.close();
-				
 			},
-			onError: () => this.setState({ isPending: false })
+			onError: () => this.setState({ isPending: false }),
 		});
-		
 	};
-	
+
 	openFileDialog = () => {
-		
 		this.#shouldOpenFileDialog = false;
-		
+
 		this.dropzone.inputFileNode.click();
-		
 	};
-	
-	
+
 	renderContent() {
-		
 		const { file, rotate, scale, position } = this.state;
-		
+
 		return (
 			<Dropzone
 				className={classes.dropzone}
@@ -221,13 +238,7 @@ export class AvatarDialog extends Dialog {
 				ref={this.#handleDropzoneRef}
 			>
 				{file ? (
-					<Grid
-						alignItems="stretch"
-						container
-						direction="column"
-						spacing={0}
-					>
-						
+					<Grid alignItems="stretch" container direction="column" spacing={0}>
 						<Grid container item>
 							<AvatarEditor
 								className={classes.editor}
@@ -245,7 +256,7 @@ export class AvatarDialog extends Dialog {
 								ref={this.handleEditorRef}
 							/>
 						</Grid>
-						
+
 						<Grid
 							className={classes.previewLayout}
 							alignItems="center"
@@ -253,8 +264,14 @@ export class AvatarDialog extends Dialog {
 							item
 							justifyContent="space-evenly"
 						>
-							{sizesEntries.map(([ key, size ]) => (
-								<div className={clsx(classes.previewWrapper, classes[`previewWrapper-${key}`])} key={size}>
+							{sizesEntries.map(([key, size]) => (
+								<div
+									className={clsx(
+										classes.previewWrapper,
+										classes[`previewWrapper-${key}`],
+									)}
+									key={size}
+								>
 									<AvatarEditor
 										border={0}
 										height={size}
@@ -269,15 +286,13 @@ export class AvatarDialog extends Dialog {
 								</div>
 							))}
 						</Grid>
-						
-						<Grid
-							alignItems="center"
-							container
-							item
-							spacing={1}
-						>
+
+						<Grid alignItems="center" container item spacing={1}>
 							<Grid item>
-								<IconButton onClick={this.handleScaleDownClick} disabled={scale === this.scaleMin}>
+								<IconButton
+									onClick={this.handleScaleDownClick}
+									disabled={scale === this.scaleMin}
+								>
 									<ZoomOutIcon />
 								</IconButton>
 							</Grid>
@@ -291,12 +306,15 @@ export class AvatarDialog extends Dialog {
 								/>
 							</Grid>
 							<Grid item>
-								<IconButton onClick={this.handleScaleUpClick} disabled={scale === this.scaleMax}>
+								<IconButton
+									onClick={this.handleScaleUpClick}
+									disabled={scale === this.scaleMax}
+								>
 									<ZoomInIcon />
 								</IconButton>
 							</Grid>
 						</Grid>
-						
+
 						<Grid
 							className={classes.rotateSliderLayout}
 							alignItems="center"
@@ -305,7 +323,10 @@ export class AvatarDialog extends Dialog {
 							spacing={1}
 						>
 							<Grid item>
-								<IconButton onClick={this.handleRotateLeftClick} disabled={rotate === this.rotateMin}>
+								<IconButton
+									onClick={this.handleRotateLeftClick}
+									disabled={rotate === this.rotateMin}
+								>
 									<RotateLeftIcon />
 								</IconButton>
 							</Grid>
@@ -319,7 +340,10 @@ export class AvatarDialog extends Dialog {
 								/>
 							</Grid>
 							<Grid item>
-								<IconButton onClick={this.handleRotateRightClick} disabled={rotate === this.rotateMax}>
+								<IconButton
+									onClick={this.handleRotateRightClick}
+									disabled={rotate === this.rotateMax}
+								>
 									<RotateRightIcon />
 								</IconButton>
 							</Grid>
@@ -329,28 +353,24 @@ export class AvatarDialog extends Dialog {
 			</Dropzone>
 		);
 	}
-	
+
 	closeButtonLabel = this.props.closeButtonLabel;
-	
+
 	renderActions() {
-		
 		const { anotherImageLabel, confirmButtonLabel } = this.props;
-		
+
 		const { file, isPending } = this.state;
-		
+
 		return (
 			<>
-				
 				{file && (
 					<>
-						<Button onClick={this.openFileDialog}>
-							{anotherImageLabel}
-						</Button>
-						
+						<Button onClick={this.openFileDialog}>{anotherImageLabel}</Button>
+
 						<div className={classes.actionsSpace} />
 					</>
 				)}
-				
+
 				<LoadingButton
 					color="primary"
 					disableElevation
@@ -361,24 +381,18 @@ export class AvatarDialog extends Dialog {
 				>
 					{confirmButtonLabel}
 				</LoadingButton>
-			
 			</>
 		);
 	}
-	
+
 	componentDidUpdate() {
-		
-		if (this.#shouldOpenFileDialog)
-			this.openFileDialog();
-		
+		if (this.#shouldOpenFileDialog) this.openFileDialog();
 	}
-	
-	
+
 	static defaultProps = {
 		title: "Avatar",
 		closeButtonLabel: "Cancel",
 		anotherImageLabel: "Another image",
-		confirmButtonLabel: "Save"
+		confirmButtonLabel: "Save",
 	};
-	
 }

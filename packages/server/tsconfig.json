@@ -3,9 +3,9 @@
 	"compilerOptions": {
 		"rootDir": "src",
 		"outDir": "dist",
-		"lib": [ "ESNext" ]
+		"lib": ["ESNext"]
 	},
-	"include": [ "src/**/*" ],
+	"include": ["src/**/*"],
 	"references": [
 		{ "path": "../common" },
 		{ "path": "../config" },

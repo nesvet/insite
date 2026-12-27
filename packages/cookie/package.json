@@ -1,47 +1,47 @@
 {
-  "name": "insite-cookie",
-  "version": "2.9.0",
-  "description": "Cookie-based auth for inSite (client + server)",
-  "keywords": [
-    "insite",
-    "cookie",
-    "auth",
-    "session"
-  ],
-  "homepage": "https://github.com/nesvet/insite#readme",
-  "bugs": {
-    "url": "https://github.com/nesvet/insite/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/nesvet/insite.git",
-    "directory": "packages/cookie"
-  },
-  "funding": {
-    "type": "patreon",
-    "url": "https://www.patreon.com/nesvet"
-  },
-  "license": "MIT",
-  "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
-  "type": "module",
-  "exports": {
-    "./server": "./dist/server/index.js",
-    "./client": "./dist/client/index.js"
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "dependencies": {
-    "@nesvet/n": "^1.2.1",
-    "insite-common": "^2.9.0",
-    "insite-http": "^2.9.0",
-    "insite-users-server-ws": "^2.9.0",
-    "insite-ws": "^2.9.0"
-  },
-  "engines": {
-    "bun": ">=1.4.4",
-    "node": ">=22.0.0"
-  }
+	"name": "insite-cookie",
+	"version": "2.9.0",
+	"description": "Cookie-based auth for inSite (client + server)",
+	"keywords": [
+		"insite",
+		"cookie",
+		"auth",
+		"session"
+	],
+	"homepage": "https://github.com/nesvet/insite#readme",
+	"bugs": {
+		"url": "https://github.com/nesvet/insite/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/nesvet/insite.git",
+		"directory": "packages/cookie"
+	},
+	"funding": {
+		"type": "patreon",
+		"url": "https://www.patreon.com/nesvet"
+	},
+	"license": "MIT",
+	"author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
+	"type": "module",
+	"exports": {
+		"./server": "./dist/server/index.js",
+		"./client": "./dist/client/index.js"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"dependencies": {
+		"@nesvet/n": "^1.2.1",
+		"insite-common": "^2.9.0",
+		"insite-http": "^2.9.0",
+		"insite-users-server-ws": "^2.9.0",
+		"insite-ws": "^2.9.0"
+	},
+	"engines": {
+		"bun": ">=1.4.4",
+		"node": ">=22.0.0"
+	}
 }

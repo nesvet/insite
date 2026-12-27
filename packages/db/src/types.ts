@@ -6,10 +6,9 @@ import type {
 	Db,
 	Document,
 	IndexSpecification,
-	MongoClientOptions
+	MongoClientOptions,
 } from "mongodb";
 import type { Collections } from "./Collections";
-
 
 export type DB = Db;
 
@@ -27,15 +26,27 @@ export type CollectionOptions = {
 	indexes?: CollectionIndexes;
 	blockCompressor?: "none" | "snappy" | "zlib" | "zstd";
 	watch?: boolean;
-	
+
 	/** `false` prints every change with its document to the console, for debugging. Default is `true` */
 	quiet?: boolean;
 };
 
-export type CollectionIndexes = [ IndexSpecification, CreateIndexesOptions? ][];
+export type CollectionIndexes = [IndexSpecification, CreateIndexesOptions?][];
 
-export type ChangeStreamListener<TSchema extends Document> = (listener: ChangeStreamDocument<TSchema>) => void;
+export type ChangeStreamListener<TSchema extends Document> = (
+	listener: ChangeStreamDocument<TSchema>,
+) => void;
 
 export type WatchedCollection<Doc extends Document = Document> =
 	Collection<Doc> &
-	Required<Pick<Collection<Doc>, "changeStream" | "onceChange" | "onChange" | "prependChange" | "prependOnceChange" | "removeChangeListener">>;
+		Required<
+			Pick<
+				Collection<Doc>,
+				| "changeStream"
+				| "onceChange"
+				| "onChange"
+				| "prependChange"
+				| "prependOnceChange"
+				| "removeChangeListener"
+			>
+		>;

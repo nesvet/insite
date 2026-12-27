@@ -36,22 +36,21 @@
 		"build": "bun scripts/build.ts",
 		"clean": "rm -rf packages/*/dist",
 		"knip": "knip",
-		"lint": "eslint .",
+		"lint": "biome ci --linter-enabled=false --assist-enabled=false .",
 		"release": "bun scripts/release.mjs",
 		"test": "bun test --parallel",
 		"typecheck": "bun check"
 	},
 	"devDependencies": {
-		"@nesvet/eslint-config": "^2.2.9",
+		"@biomejs/biome": "^2.6.12",
+		"@nesvet/biome-config": "^4.3.0",
 		"@types/bun": "1.5.0",
 		"@types/node": "^22.20.5",
 		"@types/react": "^18.3.28",
 		"@types/ws": "^8.18.1",
 		"bun": "1.5.0",
-		"eslint": "^9.39.2",
 		"knip": "^6.59.0",
-		"react": "^18.3.1",
-		"typescript": "^5.9.3"
+		"react": "^18.3.1"
 	},
 	"packageManager": "bun@1.5.0",
 	"engines": {

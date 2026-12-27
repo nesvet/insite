@@ -3,9 +3,7 @@
 // import { handleRequestCompressed } from "../compression";
 // import { Middleware } from "../Middleware";
 
-
 // const headers = { "Content-Type": "text/javascript; charset=utf-8" };
-
 
 // export class InitialsMiddleware extends Middleware {
 // 	constructor(options = {}) {
@@ -31,9 +29,7 @@
 
 // }
 
-
 //#else
 export const InitialsMiddleware = undefined;
-
 
 //#endif

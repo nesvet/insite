@@ -1,7 +1,6 @@
 import { CollectionSchema } from "insite-db";
 import { regexps } from "../lib";
 
-
 export const basisSchema: CollectionSchema = {
 	required: [
 		"_id",
@@ -10,13 +9,13 @@ export const basisSchema: CollectionSchema = {
 		"title",
 		"description",
 		"meta",
-		"createdAt"
+		"createdAt",
 	],
 	properties: {
 		_id: {
 			bsonType: "string",
 			pattern: regexps.role.source,
-			not: { enum: [ "root" ] }
+			not: { enum: ["root"] },
 		},
 		involves: {
 			bsonType: "array",
@@ -24,27 +23,27 @@ export const basisSchema: CollectionSchema = {
 			items: {
 				bsonType: "string",
 				pattern: regexps.role.source,
-				not: { enum: [ "root" ] }
+				not: { enum: ["root"] },
 			},
-			additionalItems: false
+			additionalItems: false,
 		},
 		abilities: {
-			bsonType: "object"
+			bsonType: "object",
 		},
 		title: {
 			bsonType: "string",
-			maxLength: 256
+			maxLength: 256,
 		},
 		description: {
 			bsonType: "string",
-			maxLength: 10240
+			maxLength: 10240,
 		},
 		meta: {
-			bsonType: "object"
+			bsonType: "object",
 		},
 		createdAt: {
-			bsonType: "number"
-		}
+			bsonType: "number",
+		},
 	},
-	additionalProperties: false
+	additionalProperties: false,
 };

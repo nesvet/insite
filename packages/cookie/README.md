@@ -43,7 +43,9 @@ import { CookieSetter, CookieMiddleware } from "insite-cookie/server";
 import { UsersServer } from "insite-users-server-ws";
 import { HTTPServer } from "insite-http";
 
-const usersServer = new UsersServer({ /* ... */ });
+const usersServer = new UsersServer({
+	/* ... */
+});
 const cookieSetter = new CookieSetter({ usersServer });
 const cookieMiddleware = new CookieMiddleware();
 
@@ -69,19 +71,19 @@ Or use [insite-client](../client/README.md) with `cookie: {}`.
 
 **Server (`insite-cookie/server`):**
 
-| Export | Type | Description |
-|--------|------|-------------|
-| `CookieSetter` | class | Sets cookies via token handoff; session sync on connect/session change |
-| `CookieMiddleware` | class | HTTP middleware for `/cookie?token` |
-| `parseCookie` | function | Parses a cookie string into `Record<string, unknown>`, splitting each pair on the first `=` |
-| `CookieMiddlewareOptions` | type | CookieMiddleware constructor options |
+| Export                    | Type     | Description                                                                                 |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `CookieSetter`            | class    | Sets cookies via token handoff; session sync on connect/session change                      |
+| `CookieMiddleware`        | class    | HTTP middleware for `/cookie?token`                                                         |
+| `parseCookie`             | function | Parses a cookie string into `Record<string, unknown>`, splitting each pair on the first `=` |
+| `CookieMiddlewareOptions` | type     | CookieMiddleware constructor options                                                        |
 
 **Client (`insite-cookie/client`):**
 
-| Export | Type | Description |
-|--------|------|-------------|
+| Export         | Type  | Description                                  |
+| -------------- | ----- | -------------------------------------------- |
 | `CookieSetter` | class | Listens for `~setcookie`, XHR to set cookies |
-| `Options` | type | Constructor options |
+| `Options`      | type  | Constructor options                          |
 
 **Types:** `Cookie` — `Record<string, string>`; `CookieOptions` — maxAge, expiresAt, domain, path, secure, httpOnly, sameSite
 
@@ -91,15 +93,15 @@ Or use [insite-client](../client/README.md) with `cookie: {}`.
 class CookieSetter<AS extends AbilitiesSchema>
 ```
 
-| Member | Signature | Description |
-|--------|------------|-------------|
-| constructor | `(options: Options<AS>)` | `usersServer` required; `domain` defaults to `process.env.INSITE_HOST`; `maxAge` defaults to session TTL |
-| set | `(wssc, cookie, options) => void` | Queues cookie, sends a 32-byte token; client fetches `GET /cookie?token` for Set-Cookie |
-| unset | `(wssc, names) => void` | Clears cookies by name |
-| usersServer | `UsersServer<AS>` | Injected |
-| domain | `string \| undefined` | Cookie domain |
-| maxAge | `number` | Cookie max-age in seconds |
-| parse | `static` | Alias for parseCookie |
+| Member      | Signature                         | Description                                                                                              |
+| ----------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| constructor | `(options: Options<AS>)`          | `usersServer` required; `domain` defaults to `process.env.INSITE_HOST`; `maxAge` defaults to session TTL |
+| set         | `(wssc, cookie, options) => void` | Queues cookie, sends a 32-byte token; client fetches `GET /cookie?token` for Set-Cookie                  |
+| unset       | `(wssc, names) => void`           | Clears cookies by name                                                                                   |
+| usersServer | `UsersServer<AS>`                 | Injected                                                                                                 |
+| domain      | `string \| undefined`             | Cookie domain                                                                                            |
+| maxAge      | `number`                          | Cookie max-age in seconds                                                                                |
+| parse       | `static`                          | Alias for parseCookie                                                                                    |
 
 ### CookieMiddleware
 
@@ -107,19 +109,19 @@ class CookieSetter<AS extends AbilitiesSchema>
 class CookieMiddleware extends ClassMiddleware
 ```
 
-| Member | Signature | Description |
-|--------|------------|-------------|
-| constructor | `(options?: CookieMiddlewareOptions)` | `path` defaults to `"/cookie"` |
-| make | `static (arg: MakeArg) => string` | Builds Set-Cookie header |
-| cookify | `static (cookie, options) => string[]` | Builds Set-Cookie array |
+| Member      | Signature                              | Description                    |
+| ----------- | -------------------------------------- | ------------------------------ |
+| constructor | `(options?: CookieMiddlewareOptions)`  | `path` defaults to `"/cookie"` |
+| make        | `static (arg: MakeArg) => string`      | Builds Set-Cookie header       |
+| cookify     | `static (cookie, options) => string[]` | Builds Set-Cookie array        |
 
 ### CookieSetter (client)
 
-| Member | Signature | Description |
-|--------|------------|-------------|
+| Member      | Signature                     | Description                                     |
+| ----------- | ----------------------------- | ----------------------------------------------- |
 | constructor | `(ws: WS, options?: Options)` | Subscribes to `~setcookie`; fetches `url?token` |
-| method | `"GET" \| "POST"` | Default `"GET"` |
-| url | `string` | Default `"/cookie"` |
+| method      | `"GET" \| "POST"`             | Default `"GET"`                                 |
+| url         | `string`                      | Default `"/cookie"`                             |
 
 **Options:** method, url, onload, onerror
 

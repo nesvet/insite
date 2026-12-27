@@ -3,25 +3,19 @@ import { clsx } from "clsx";
 import { createStyles } from "$styles";
 import { subscribe, unsubscribe } from "./subscriptions";
 
+const classes = createStyles(
+	{
+		root: {},
 
-/* eslint-disable no-unused-vars */
-
-
-const classes = createStyles({
-	
-	root: {},
-	
-	title: {
-		fontWeight: 500
-	}
-	
-}, "OrgDetails");
-
+		title: {
+			fontWeight: 500,
+		},
+	},
+	"OrgDetails",
+);
 
 export class OrgDetails extends Component {
-	
 	render() {
-		
 		const {
 			className,
 			classes: classesProp,
@@ -32,10 +26,12 @@ export class OrgDetails extends Component {
 			disableAutoUpdate,
 			...restProps
 		} = this.props;
-		
-		
+
 		return (
-			<div className={clsx(classes.root, classesProp?.details, className)} {...restProps}>
+			<div
+				className={clsx(classes.root, classesProp?.details, className)}
+				{...restProps}
+			>
 				{title && (
 					<div className={clsx(classes.title, classesProp?.title)}>
 						{subject.title || "—"}
@@ -44,20 +40,14 @@ export class OrgDetails extends Component {
 			</div>
 		);
 	}
-	
+
 	componentDidMount() {
-		
 		const { disableAutoUpdate, subject } = this.props;
-		
-		if (!disableAutoUpdate && subject?._id)
-			subscribe(this);
-		
+
+		if (!disableAutoUpdate && subject?._id) subscribe(this);
 	}
-	
+
 	componentWillUnmount() {
-		
 		unsubscribe(this);
-		
 	}
-	
 }

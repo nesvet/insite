@@ -3,41 +3,46 @@ import { OrgAvatar } from "./OrgAvatar";
 import { sizes } from "./styles";
 import { UserAvatar } from "./UserAvatar";
 
-
-/* eslint-disable react/destructuring-assignment */
-
-
 const fontSizeRatio = 1.77777778;
 
 const borderRatio = 35;
 
-export const borders = Object.fromEntries(Object.entries(sizes).map(([ key, value ]) => [ key, Math.max(Math.round(value / borderRatio), 1) ]));
+export const borders = Object.fromEntries(
+	Object.entries(sizes).map(([key, value]) => [
+		key,
+		Math.max(Math.round(value / borderRatio), 1),
+	]),
+);
 
 export const styles = {
-	
 	root: {
 		flexShrink: "0",
 		position: "relative",
 		borderRadius: "50%",
-		
+
 		"&:hover": {
-			zIndex: "100 !important"
-		}
+			zIndex: "100 !important",
+		},
 	},
-	
+
 	org: {
 		borderRadius: "20%",
-		fontWeight: "bold"
+		fontWeight: "bold",
 	},
-	
-	...Object.fromEntries(Object.entries(sizes).map(([ key, value ]) => [ key, {
-		width: value,
-		height: value,
-		fontSize: value / fontSizeRatio
-	} ])),
-	
+
+	...Object.fromEntries(
+		Object.entries(sizes).map(([key, value]) => [
+			key,
+			{
+				width: value,
+				height: value,
+				fontSize: value / fontSizeRatio,
+			},
+		]),
+	),
+
 	online: {},
-	
+
 	contents: {
 		display: "flex",
 		alignItems: "center",
@@ -50,24 +55,29 @@ export const styles = {
 		overflow: "hidden",
 		textTransform: "uppercase",
 		userSelect: "none",
-		
-		...Object.fromEntries(Object.entries(borders).map(([ key, value ]) => [ `$${key} &`, {
-			outline: `${value}px solid ${theme.alpha(theme.palette.text.primary, .125)}`,
-			outlineOffset: -value
-		} ])),
-		
+
+		...Object.fromEntries(
+			Object.entries(borders).map(([key, value]) => [
+				`$${key} &`,
+				{
+					outline: `${value}px solid ${theme.alpha(theme.palette.text.primary, 0.125)}`,
+					outlineOffset: -value,
+				},
+			]),
+		),
+
 		"$org &": {
 			borderRadius: "20%",
 			fontSize: "1.4em",
 			lineHeight: 1.19,
-			alignItems: "flex-end"
-		}
+			alignItems: "flex-end",
+		},
 	},
-	
+
 	avatar: {
-		width: "100%"
+		width: "100%",
 	},
-	
+
 	onlineIndicator: {
 		position: "absolute",
 		right: 0,
@@ -81,20 +91,23 @@ export const styles = {
 		transitionProperty: "transform",
 		transitionDuration: theme.transitions.duration.shortest,
 		pointerEvents: "none",
-		
+
 		"$online &": {
-			transform: "scale(1)"
+			transform: "scale(1)",
 		},
-		
-		...Object.fromEntries(Object.entries(sizes).map(([ key ]) => [ `$${key}$online &`, {
-			borderWidth: borders[key]
-		} ]))
-	}
-	
+
+		...Object.fromEntries(
+			Object.entries(sizes).map(([key]) => [
+				`$${key}$online &`,
+				{
+					borderWidth: borders[key],
+				},
+			]),
+		),
+	},
 };
 
 export const classes = createStyles(styles, "Avatar");
-
 
 export function Avatar(props) {
 	return props.for?.isOrg ? (

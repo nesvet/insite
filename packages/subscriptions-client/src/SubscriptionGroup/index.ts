@@ -5,5 +5,5 @@ export type {
 	ParseValues as ParseSubscriptionGroupValues,
 	SubscriptionHandle as SubscriptionGroupSubscriptionHandle,
 	SubscriptionType as SubscriptionGroupSubscriptionType,
-	UnparsedDefinition as SubscriptionGroupUnparsedDefinition
+	UnparsedDefinition as SubscriptionGroupUnparsedDefinition,
 } from "./types";

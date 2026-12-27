@@ -3,11 +3,8 @@
 	"compilerOptions": {
 		"rootDir": "src",
 		"outDir": "dist",
-		"lib": [ "ESNext", "DOM" ]
+		"lib": ["ESNext", "DOM"]
 	},
-	"include": [ "src/**/*" ],
-	"references": [
-		{ "path": "../common" },
-		{ "path": "../subscriptions-client" }
-	]
+	"include": ["src/**/*"],
+	"references": [{ "path": "../common" }, { "path": "../subscriptions-client" }]
 }

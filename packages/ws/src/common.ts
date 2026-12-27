@@ -11,16 +11,16 @@ export const CODES = {
 	NO_HEARTBEAT: 3000,
 	OFFLINE: 3001,
 	MANUAL: 3500,
-	REOPEN: 4000
+	REOPEN: 4000,
 } as const;
 
 export const NON_RECONNECTABLE_CODES = [
 	CODES.PROTOCOL_ERROR,
 	CODES.MANUAL,
-	CODES.REOPEN
+	CODES.REOPEN,
 ];
 
 export const REQUEST_HEADERS = {
 	REQUEST: "~r-q",
-	RESPONSE: "~r-s"
+	RESPONSE: "~r-s",
 };

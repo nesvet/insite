@@ -1,10 +1,13 @@
 import type { Prettify } from "@nesvet/n";
-import type { CollectionIndexes, CollectionOptions, CollectionSchema } from "insite-db";
+import type {
+	CollectionIndexes,
+	CollectionOptions,
+	CollectionSchema,
+} from "insite-db";
 import type { OrgsOptions } from "../orgs/types";
 import type { RolesOptions } from "../roles/types";
 import type { SessionsOptions } from "../sessions/types";
 import type { AvatarsOptions } from "./avatars";
-
 
 export type UserDoc = {
 	_id: string;
@@ -37,6 +40,7 @@ export type Options<AS> = {
 
 export type NewUser = Prettify<
 	Omit<UserDoc, "_id" | "createdAt" | "job" | "meta" | "name" | "org"> &
-	Partial<Pick<UserDoc, "job" | "meta" | "org">> &
-	{ name: Partial<UserDoc["name"]> }
+		Partial<Pick<UserDoc, "job" | "meta" | "org">> & {
+			name: Partial<UserDoc["name"]>;
+		}
 >;

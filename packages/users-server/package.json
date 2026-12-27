@@ -1,50 +1,50 @@
 {
-  "name": "insite-users-server",
-  "version": "2.9.0",
-  "description": "Server-side users, orgs, roles, sessions for inSite",
-  "keywords": [
-    "insite",
-    "users",
-    "server",
-    "auth",
-    "organizations"
-  ],
-  "homepage": "https://github.com/nesvet/insite#readme",
-  "bugs": {
-    "url": "https://github.com/nesvet/insite/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/nesvet/insite.git",
-    "directory": "packages/users-server"
-  },
-  "funding": {
-    "type": "patreon",
-    "url": "https://www.patreon.com/nesvet"
-  },
-  "license": "MIT",
-  "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
-  "type": "module",
-  "exports": {
-    ".": "./dist/index.js"
-  },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "dependencies": {
-    "@nesvet/n": "^1.2.1",
-    "@node-rs/argon2": "^2.0.2",
-    "eventemitter3": "^5.0.4",
-    "insite-common": "^2.9.0",
-    "insite-db": "^2.9.0",
-    "mongodb": "^7.1"
-  },
-  "engines": {
-    "bun": ">=1.4.4",
-    "node": ">=22.0.0"
-  }
+	"name": "insite-users-server",
+	"version": "2.9.0",
+	"description": "Server-side users, orgs, roles, sessions for inSite",
+	"keywords": [
+		"insite",
+		"users",
+		"server",
+		"auth",
+		"organizations"
+	],
+	"homepage": "https://github.com/nesvet/insite#readme",
+	"bugs": {
+		"url": "https://github.com/nesvet/insite/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/nesvet/insite.git",
+		"directory": "packages/users-server"
+	},
+	"funding": {
+		"type": "patreon",
+		"url": "https://www.patreon.com/nesvet"
+	},
+	"license": "MIT",
+	"author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
+	"type": "module",
+	"exports": {
+		".": "./dist/index.js"
+	},
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"dependencies": {
+		"@nesvet/n": "^1.2.1",
+		"@node-rs/argon2": "^2.0.2",
+		"eventemitter3": "^5.0.4",
+		"insite-common": "^2.9.0",
+		"insite-db": "^2.9.0",
+		"mongodb": "^7.1"
+	},
+	"engines": {
+		"bun": ">=1.4.4",
+		"node": ">=22.0.0"
+	}
 }

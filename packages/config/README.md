@@ -26,7 +26,7 @@ import { init as initConfig } from "insite-config";
 
 const schema = {
 	theme: { dark: false },
-	api: { rateLimit: 100 }
+	api: { rateLimit: 100 },
 };
 
 const { collections } = await connect({ url: "...", name: "myapp" });
@@ -40,25 +40,25 @@ await config.update("theme", { dark: true });
 
 ### Exports
 
-| Export | Type | Description |
-|--------|------|-------------|
-| `init` | function | Initializes config instance |
-| `UnknownConfigItemError` | class | Thrown when config item ID not in schema |
-| `Schema` | type | `Record<string, Record<string, boolean \| number \| string \| null>>` |
-| `Config<S>` | type | Config object returned by `init()` |
-| `Listener<CI>` | type | `(this: CI, updatedFields, prevFields) => void \| Promise<void>` |
-| `ConfigItemID<S>` | type | String union of config item IDs |
-| `Updates<CI>` | type | `Partial<Omit<CI, "_u">>` |
-| `CollectionOptions` | type | Extends insite-db CollectionOptions; `fullDocument` and `watch` fixed |
+| Export                   | Type     | Description                                                           |
+| ------------------------ | -------- | --------------------------------------------------------------------- |
+| `init`                   | function | Initializes config instance                                           |
+| `UnknownConfigItemError` | class    | Thrown when config item ID not in schema                              |
+| `Schema`                 | type     | `Record<string, Record<string, boolean \| number \| string \| null>>` |
+| `Config<S>`              | type     | Config object returned by `init()`                                    |
+| `Listener<CI>`           | type     | `(this: CI, updatedFields, prevFields) => void \| Promise<void>`      |
+| `ConfigItemID<S>`        | type     | String union of config item IDs                                       |
+| `Updates<CI>`            | type     | `Partial<Omit<CI, "_u">>`                                             |
+| `CollectionOptions`      | type     | Extends insite-db CollectionOptions; `fullDocument` and `watch` fixed |
 
 ### init(collections, schema, collectionOptions?)
 
 **Parameters:**
 
-| Name | Type | Description |
-|------|------|-------------|
-| `collections` | `Collections` | From [insite-db](../db/README.md) `connect()` |
-| `schema` | `Schema` | Object mapping config item IDs to default field values |
+| Name                | Type                | Description                                             |
+| ------------------- | ------------------- | ------------------------------------------------------- |
+| `collections`       | `Collections`       | From [insite-db](../db/README.md) `connect()`           |
+| `schema`            | `Schema`            | Object mapping config item IDs to default field values  |
 | `collectionOptions` | `CollectionOptions` | Optional. Passed to `collections.ensure()` for `config` |
 
 **Returns:** `Promise<Config<S>>`. Singleton — subsequent calls return same instance.
@@ -73,11 +73,11 @@ Extends `Error`. `name`: `"UnknownConfigItemError"`
 
 **Methods:**
 
-| Method | Signature | Description |
-|--------|------------|-------------|
-| `addListener` / `on` | `(id, listener, immediately?) => void` | Subscribe to updates. `immediately: true` calls listener once with current state |
-| `removeListener` / `off` | `(id, listener) => void` | Unsubscribe |
-| `update` | `(id, updates) => Promise<ConfigItem>` | Apply partial updates |
+| Method                   | Signature                              | Description                                                                      |
+| ------------------------ | -------------------------------------- | -------------------------------------------------------------------------------- |
+| `addListener` / `on`     | `(id, listener, immediately?) => void` | Subscribe to updates. `immediately: true` calls listener once with current state |
+| `removeListener` / `off` | `(id, listener) => void`               | Unsubscribe                                                                      |
+| `update`                 | `(id, updates) => Promise<ConfigItem>` | Apply partial updates                                                            |
 
 ## Usage Examples
 
@@ -87,9 +87,13 @@ const isDark = theme.dark;
 
 await config.update("api", { rateLimit: 200 });
 
-config.addListener("theme", (updated, prev) => {
-	console.log("theme changed:", updated, prev);
-}, true);
+config.addListener(
+	"theme",
+	(updated, prev) => {
+		console.log("theme changed:", updated, prev);
+	},
+	true,
+);
 config.removeListener("theme", listener);
 ```
 

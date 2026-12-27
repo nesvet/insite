@@ -46,11 +46,11 @@ const menuRef = useRef();
 
 ### Exports
 
-| Import | Contents |
-|--------|----------|
-| `insite-client-react` | All components and shared utilities |
-| `insite-client-react/Subject` | Subject, Avatar, Details, EditableAvatar, AvatarDialog |
-| `insite-client-react/ContextMenu` | ContextMenu, Item, Divider, SubMenuItem, Title |
+| Import                            | Contents                                               |
+| --------------------------------- | ------------------------------------------------------ |
+| `insite-client-react`             | All components and shared utilities                    |
+| `insite-client-react/Subject`     | Subject, Avatar, Details, EditableAvatar, AvatarDialog |
+| `insite-client-react/ContextMenu` | ContextMenu, Item, Divider, SubMenuItem, Title         |
 
 ### Shared
 
@@ -64,34 +64,34 @@ const menuRef = useRef();
 
 Polymorphic collapse component with CSS transitions.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `in` | `boolean` | — | Open state |
-| `orientation` | `"both" \| "horizontal" \| "vertical"` | `"vertical"` | Collapse direction |
-| `fade` | `boolean` | — | Fade opacity when closed |
-| `as` | `ElementType` | `"div"` | Polymorphic root element |
-| `className` | `string` | — | Additional class |
-| `style` | `CollapseCSSVars & CSSProperties` | — | Override `--is-collapse-duration`, `--is-collapse-easing` |
+| Prop          | Type                                   | Default      | Description                                               |
+| ------------- | -------------------------------------- | ------------ | --------------------------------------------------------- |
+| `in`          | `boolean`                              | —            | Open state                                                |
+| `orientation` | `"both" \| "horizontal" \| "vertical"` | `"vertical"` | Collapse direction                                        |
+| `fade`        | `boolean`                              | —            | Fade opacity when closed                                  |
+| `as`          | `ElementType`                          | `"div"`      | Polymorphic root element                                  |
+| `className`   | `string`                               | —            | Additional class                                          |
+| `style`       | `CollapseCSSVars & CSSProperties`      | —            | Override `--is-collapse-duration`, `--is-collapse-easing` |
 
 ### Subject
 
 Composite layout for user or org: avatar plus details.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `for` | `User \| Org` | `{}` | Subject data |
-| `vertical` | `boolean` | — | Vertical layout |
-| `size` | `"xxs" \| "xs" \| "s" \| "m" \| "l" \| "xl"` | `"m"` | Size preset |
-| `name` | `boolean` | `true` | Show name |
-| `title` | `boolean` | `true` | Show title (org) |
-| `job` | `boolean` | `true` | Show job (user) |
-| `avatar` | `boolean \| ReactNode` | `true` | Avatar slot |
-| `details` | `boolean` | `true` | Details slot |
-| `online` | `boolean` | `true` | Show online indicator |
-| `tooltip` | `boolean` | `false` | Avatar tooltip |
-| `disableAutoUpdate` | `boolean` | — | Disable subscription updates |
-| `AvatarProps` | `object` | — | Passed to Avatar |
-| `DetailsProps` | `object` | — | Passed to Details |
+| Prop                | Type                                         | Default | Description                  |
+| ------------------- | -------------------------------------------- | ------- | ---------------------------- |
+| `for`               | `User \| Org`                                | `{}`    | Subject data                 |
+| `vertical`          | `boolean`                                    | —       | Vertical layout              |
+| `size`              | `"xxs" \| "xs" \| "s" \| "m" \| "l" \| "xl"` | `"m"`   | Size preset                  |
+| `name`              | `boolean`                                    | `true`  | Show name                    |
+| `title`             | `boolean`                                    | `true`  | Show title (org)             |
+| `job`               | `boolean`                                    | `true`  | Show job (user)              |
+| `avatar`            | `boolean \| ReactNode`                       | `true`  | Avatar slot                  |
+| `details`           | `boolean`                                    | `true`  | Details slot                 |
+| `online`            | `boolean`                                    | `true`  | Show online indicator        |
+| `tooltip`           | `boolean`                                    | `false` | Avatar tooltip               |
+| `disableAutoUpdate` | `boolean`                                    | —       | Disable subscription updates |
+| `AvatarProps`       | `object`                                     | —       | Passed to Avatar             |
+| `DetailsProps`      | `object`                                     | —       | Passed to Details            |
 
 **Avatar** — user or org avatar. Props: `for`, `size`, `online`, `tooltip`, `disableAutoUpdate`
 
@@ -107,12 +107,12 @@ Composite layout for user or org: avatar plus details.
 
 Imperative menu. Open via `ref.open({ event, anchor, prepend, append, onClose }, context)`.
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `contextField` | `string` | Default `"ctx"` — field on ref that holds context |
-| `children` | `ReactNode \| (context, menu) => ReactNode` | Menu content |
-| `onOpen` | `() => void` | Called when opened |
-| `onClose` | `() => void` | Called when closed |
+| Prop           | Type                                        | Description                                       |
+| -------------- | ------------------------------------------- | ------------------------------------------------- |
+| `contextField` | `string`                                    | Default `"ctx"` — field on ref that holds context |
+| `children`     | `ReactNode \| (context, menu) => ReactNode` | Menu content                                      |
+| `onOpen`       | `() => void`                                | Called when opened                                |
+| `onClose`      | `() => void`                                | Called when closed                                |
 
 **ContextMenuItem** — menu item. Props: `label`, `children`, `onClick`, and other MenuItem props
 

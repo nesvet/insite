@@ -2,9 +2,8 @@ import type { Abilities, AbilitiesSchema } from "insite-common";
 import type {
 	SubscriptionGroupOptions,
 	SubscriptionMapWithSubscription,
-	SubscriptionObjectWithSubscription
+	SubscriptionObjectWithSubscription,
 } from "insite-subscriptions-client";
-
 
 export type UsersSubscriptionGroupOptions = SubscriptionGroupOptions & {
 	values?: {
@@ -45,9 +44,10 @@ type OrgsExtra = {
 
 export type Orgs = OrgsExtra & SubscriptionMapWithSubscription<Org>;
 
-export type OrgsExtended = OrgsExtra & SubscriptionMapWithSubscription<OrgExtended> & {
-	sortedHierarchically?: OrgExtended[];
-};
+export type OrgsExtended = OrgsExtra &
+	SubscriptionMapWithSubscription<OrgExtended> & {
+		sortedHierarchically?: OrgExtended[];
+	};
 
 export type Role = {
 	_id: string;
@@ -58,15 +58,16 @@ export type Role = {
 
 export type Roles = SubscriptionMapWithSubscription<Role>;
 
-export type CurrentUser<AS extends AbilitiesSchema = AbilitiesSchema> = UserExtended & {
-	abilities: Abilities<AS>;
-	sessionId?: string;
-	slaveIds: string[];
-	slavesSnapshot: string;
-	slaves: (Org | User)[];
-	slaveUsers: User[];
-	slaveOrgs: Org[];
-};
+export type CurrentUser<AS extends AbilitiesSchema = AbilitiesSchema> =
+	UserExtended & {
+		abilities: Abilities<AS>;
+		sessionId?: string;
+		slaveIds: string[];
+		slavesSnapshot: string;
+		slaves: (Org | User)[];
+		slaveUsers: User[];
+		slaveOrgs: Org[];
+	};
 
 export type User = {
 	_id: string;

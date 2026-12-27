@@ -1,6 +1,5 @@
 import { theme } from "$styles";
 
-
 const { spacing } = theme;
 
 export const sizes = {
@@ -9,5 +8,5 @@ export const sizes = {
 	m: spacing(7),
 	s: spacing(4),
 	xs: spacing(3),
-	xxs: spacing(2)
+	xxs: spacing(2),
 };

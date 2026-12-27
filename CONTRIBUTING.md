@@ -13,6 +13,7 @@ Thanks for considering contributing! This project is maintained by one developer
 ## What to contribute
 
 **Good first contributions:**
+
 - Documentation improvements
 - Bug fixes with clear reproduction steps
 - Test coverage improvements

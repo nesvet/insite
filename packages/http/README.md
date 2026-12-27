@@ -40,28 +40,28 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 
 ### Exports
 
-| Export | Type | Description |
-|--------|------|-------------|
-| `HTTPServer` | class | HTTP/HTTPS server |
-| `StaticServer` | class | HTTPServer with StaticMiddleware pre-configured |
-| `ClassMiddleware` | class | Base for custom middlewares |
-| `StaticMiddleware` | class | Serves static files |
-| `TemplateMiddleware` | class | HTML shell for SPAs |
-| `Request` | class | Extends IncomingMessage |
-| `Response` | class | Extends ServerResponse |
-| `Handler`, `Next`, `Method`, `Priority`, `RegExpOrString`, `RequestParams`, `RequestQueryParams`, `Middleware`, `TupleMiddleware`, `GenericMiddleware`, `Options`, `ErrorParams`, `ErrorHandler`, `ResponseBody`, `ResponseHeaders` | types | — |
+| Export                                                                                                                                                                                                                              | Type  | Description                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------- |
+| `HTTPServer`                                                                                                                                                                                                                        | class | HTTP/HTTPS server                               |
+| `StaticServer`                                                                                                                                                                                                                      | class | HTTPServer with StaticMiddleware pre-configured |
+| `ClassMiddleware`                                                                                                                                                                                                                   | class | Base for custom middlewares                     |
+| `StaticMiddleware`                                                                                                                                                                                                                  | class | Serves static files                             |
+| `TemplateMiddleware`                                                                                                                                                                                                                | class | HTML shell for SPAs                             |
+| `Request`                                                                                                                                                                                                                           | class | Extends IncomingMessage                         |
+| `Response`                                                                                                                                                                                                                          | class | Extends ServerResponse                          |
+| `Handler`, `Next`, `Method`, `Priority`, `RegExpOrString`, `RequestParams`, `RequestQueryParams`, `Middleware`, `TupleMiddleware`, `GenericMiddleware`, `Options`, `ErrorParams`, `ErrorHandler`, `ResponseBody`, `ResponseHeaders` | types | —                                               |
 
 ### HTTPServer
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `icon` | `string` | `"🕸️ "` | Icon for console logs |
-| `name` | `string` | `"HTTP"` | Server name |
-| `port` | `number \| string` | 80/443 | Port |
-| `ssl` | `{ cert, key }` | — | SSL cert and key |
-| `listeners` | `Partial<Record<Method \| "ALL", Listener[]>>` | — | Pre-registered listeners |
-| `errors` | `Record<"default" \| number, ErrorParams>` | — | Custom error handlers |
-| `server` | `http.Server \| https.Server \| ServerOptions` | — | Existing server or options |
+| Option      | Type                                           | Default  | Description                |
+| ----------- | ---------------------------------------------- | -------- | -------------------------- |
+| `icon`      | `string`                                       | `"🕸️ "`  | Icon for console logs      |
+| `name`      | `string`                                       | `"HTTP"` | Server name                |
+| `port`      | `number \| string`                             | 80/443   | Port                       |
+| `ssl`       | `{ cert, key }`                                | —        | SSL cert and key           |
+| `listeners` | `Partial<Record<Method \| "ALL", Listener[]>>` | —        | Pre-registered listeners   |
+| `errors`    | `Record<"default" \| number, ErrorParams>`     | —        | Custom error handlers      |
+| `server`    | `http.Server \| https.Server \| ServerOptions` | —        | Existing server or options |
 
 **Properties:** server, protocol, isS
 
@@ -91,15 +91,15 @@ class ClassMiddleware {
 
 ### Request
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `path` | `string` | Pathname |
-| `querystring` | `string` | Query string |
-| `ip` | `string` | Client IPv4 |
-| `params` | `Record<string, string>` | URL params |
-| `query` | `Record<string, string>` | Parsed query |
-| `bearer` | `string \| null` | Authorization Bearer token |
-| `body` | `RequestBody` | stream(), text(), bytes(), arrayBuffer(), json(), urlEncoded() |
+| Property      | Type                     | Description                                                    |
+| ------------- | ------------------------ | -------------------------------------------------------------- |
+| `path`        | `string`                 | Pathname                                                       |
+| `querystring` | `string`                 | Query string                                                   |
+| `ip`          | `string`                 | Client IPv4                                                    |
+| `params`      | `Record<string, string>` | URL params                                                     |
+| `query`       | `Record<string, string>` | Parsed query                                                   |
+| `bearer`      | `string \| null`         | Authorization Bearer token                                     |
+| `body`        | `RequestBody`            | stream(), text(), bytes(), arrayBuffer(), json(), urlEncoded() |
 
 ### Response
 

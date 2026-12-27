@@ -1,48 +1,48 @@
 {
-  "name": "insite-ws-transfers",
-  "version": "2.9.0",
-  "description": "File transfers over WebSockets for inSite",
-  "keywords": [
-    "insite",
-    "websocket",
-    "file-transfer",
-    "streaming"
-  ],
-  "homepage": "https://github.com/nesvet/insite#readme",
-  "bugs": {
-    "url": "https://github.com/nesvet/insite/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/nesvet/insite.git",
-    "directory": "packages/ws-transfers"
-  },
-  "funding": {
-    "type": "patreon",
-    "url": "https://www.patreon.com/nesvet"
-  },
-  "license": "MIT",
-  "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
-  "type": "module",
-  "exports": {
-    ".": "./dist/node/index.js",
-    "./node": "./dist/node/index.js",
-    "./browser": "./dist/browser/index.js"
-  },
-  "main": "./dist/node/index.js",
-  "module": "./dist/node/index.js",
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "dependencies": {
-    "@nesvet/n": "^1.2.1",
-    "insite-ws": "^2.9.0",
-    "mime": "^4.1.0"
-  },
-  "engines": {
-    "bun": ">=1.4.4",
-    "node": ">=22.0.0"
-  }
+	"name": "insite-ws-transfers",
+	"version": "2.9.0",
+	"description": "File transfers over WebSockets for inSite",
+	"keywords": [
+		"insite",
+		"websocket",
+		"file-transfer",
+		"streaming"
+	],
+	"homepage": "https://github.com/nesvet/insite#readme",
+	"bugs": {
+		"url": "https://github.com/nesvet/insite/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/nesvet/insite.git",
+		"directory": "packages/ws-transfers"
+	},
+	"funding": {
+		"type": "patreon",
+		"url": "https://www.patreon.com/nesvet"
+	},
+	"license": "MIT",
+	"author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
+	"type": "module",
+	"exports": {
+		".": "./dist/node/index.js",
+		"./node": "./dist/node/index.js",
+		"./browser": "./dist/browser/index.js"
+	},
+	"main": "./dist/node/index.js",
+	"module": "./dist/node/index.js",
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"dependencies": {
+		"@nesvet/n": "^1.2.1",
+		"insite-ws": "^2.9.0",
+		"mime": "^4.1.0"
+	},
+	"engines": {
+		"bun": ">=1.4.4",
+		"node": ">=22.0.0"
+	}
 }

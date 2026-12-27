@@ -1,10 +1,9 @@
 @layer collapse.variables, collapse.base, collapse.variants;
 
 @layer collapse.variables {
-
 	.iS-Collapse {
 		--is-collapse-duration: 300ms;
-		--is-collapse-easing: cubic-bezier(.4, 0, .2, 1);
+		--is-collapse-easing: cubic-bezier(0.4, 0, 0.2, 1);
 
 		--_height: auto;
 		--_width: auto;
@@ -14,7 +13,6 @@
 }
 
 @layer collapse.base {
-
 	.iS-Collapse {
 		box-sizing: border-box;
 		width: var(--_width);
@@ -89,11 +87,8 @@
 }
 
 @layer collapse.variants {
-
 	.iS-Collapse {
-
 		&[data-fade] {
-
 			&[data-state="closed"] {
 				--_opacity: 0;
 			}

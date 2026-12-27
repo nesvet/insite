@@ -25,7 +25,7 @@ import { InSite } from "insite-client";
 
 // Sync — returns InSite immediately, init runs in background
 const inSite = InSite.init({
-	ws: { url: "wss://your-server.example.com" }
+	ws: { url: "wss://your-server.example.com" },
 });
 
 inSite.on("ready", () => {
@@ -35,7 +35,7 @@ inSite.on("ready", () => {
 // Async — returns Promise that resolves when ready
 const inSite = await InSite.init(
 	{ ws: { url: "wss://your-server.example.com" } },
-	true
+	true,
 );
 ```
 
@@ -43,51 +43,51 @@ const inSite = await InSite.init(
 
 ### Exports
 
-| Export | Type | Description |
-|--------|------|-------------|
-| `InSite` | class | Main facade class |
-| `Options<AS>` | type | Client options |
-| `AbilitiesSchema`, `AbilitySchema`, `AbilityParamSchema`, `Abilities`, `ScanAbilitySchemas` | type | From [insite-common](../common/README.md) |
-| `CookieSetter`, `CookieOptions` | class/type | From [insite-cookie](../cookie/README.md) |
-| `Subscription`, `SubscriptionGroup`, `SubscriptionGroupItem`, `SubscriptionArray`, `SubscriptionMap`, `SubscriptionObject`, `SubscriptionMapWithSubscription`, `SubscriptionObjectWithSubscription` | class | From [insite-subscriptions-client](../subscriptions-client/README.md) |
-| `Updated`, `Definition`, `SubscriptionType`, `SubscriptionGroupOptions`, `SubscriptionGroupTarget` | type | From [insite-subscriptions-client](../subscriptions-client/README.md) |
-| `UsersSubscriptionGroup`, `UsersSubscriptionGroupOptions` | class/type | From [insite-users-client](../users-client/README.md) |
-| `CurrentUser`, `Org`, `Orgs`, `OrgsExtended`, `Role`, `Roles`, `User`, `Users`, `UsersExtended` | type | From [insite-users-client](../users-client/README.md) |
-| `IncomingTransport`, `OutgoingTransport`, `IncomingTransfer`, `OutgoingTransfer`, `WithTransfer`, `WithOnTransfer`, `IncomingTransportOptions`, `arrayBufferToBase64` | — | From [insite-ws-transfers](../ws-transfers/README.md) |
-| `WS`, `WSOptions` | class/type | From [insite-ws](../ws/README.md) |
+| Export                                                                                                                                                                                              | Type       | Description                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------- |
+| `InSite`                                                                                                                                                                                            | class      | Main facade class                                                     |
+| `Options<AS>`                                                                                                                                                                                       | type       | Client options                                                        |
+| `AbilitiesSchema`, `AbilitySchema`, `AbilityParamSchema`, `Abilities`, `ScanAbilitySchemas`                                                                                                         | type       | From [insite-common](../common/README.md)                             |
+| `CookieSetter`, `CookieOptions`                                                                                                                                                                     | class/type | From [insite-cookie](../cookie/README.md)                             |
+| `Subscription`, `SubscriptionGroup`, `SubscriptionGroupItem`, `SubscriptionArray`, `SubscriptionMap`, `SubscriptionObject`, `SubscriptionMapWithSubscription`, `SubscriptionObjectWithSubscription` | class      | From [insite-subscriptions-client](../subscriptions-client/README.md) |
+| `Updated`, `Definition`, `SubscriptionType`, `SubscriptionGroupOptions`, `SubscriptionGroupTarget`                                                                                                  | type       | From [insite-subscriptions-client](../subscriptions-client/README.md) |
+| `UsersSubscriptionGroup`, `UsersSubscriptionGroupOptions`                                                                                                                                           | class/type | From [insite-users-client](../users-client/README.md)                 |
+| `CurrentUser`, `Org`, `Orgs`, `OrgsExtended`, `Role`, `Roles`, `User`, `Users`, `UsersExtended`                                                                                                     | type       | From [insite-users-client](../users-client/README.md)                 |
+| `IncomingTransport`, `OutgoingTransport`, `IncomingTransfer`, `OutgoingTransfer`, `WithTransfer`, `WithOnTransfer`, `IncomingTransportOptions`, `arrayBufferToBase64`                               | —          | From [insite-ws-transfers](../ws-transfers/README.md)                 |
+| `WS`, `WSOptions`                                                                                                                                                                                   | class/type | From [insite-ws](../ws/README.md)                                     |
 
 ### InSite
 
-| Member | Description |
-|--------|-------------|
-| `new InSite(options?)` | Constructor, optionally calls `init` |
-| `InSite.init(options?, asPromise?)` | Static factory, returns `InSite` or `Promise<InSite>` |
-| `ws` | WS instance (with `transfer`/`onTransfer` when transports enabled) |
-| `incomingTransport` | IncomingTransport (when `ws.incomingTransport: true`) |
-| `outgoingTransport` | OutgoingTransport (when `ws.outgoingTransport: true`) |
-| `cookie` | CookieSetter (when `cookie` not null) |
-| `usersSubscriptionGroup` | UsersSubscriptionGroup (when `users` + not `public`) |
-| `user` | `CurrentUser \| null` (when `users`) |
-| `users` | `Users \| UsersExtended` |
-| `orgs` | `Orgs \| OrgsExtended` |
-| `roles` | `Roles` |
-| `isLoggedIn` | `boolean` |
-| `login(email, password)` | `Promise` (when `users`) |
-| `logout()` | `Promise` (when `users`) |
-| `isReady` | `boolean` |
-| `whenReady()` | `StatefulPromise<this>` |
-| Events | `ready`, `login`, `logout` |
+| Member                              | Description                                                        |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `new InSite(options?)`              | Constructor, optionally calls `init`                               |
+| `InSite.init(options?, asPromise?)` | Static factory, returns `InSite` or `Promise<InSite>`              |
+| `ws`                                | WS instance (with `transfer`/`onTransfer` when transports enabled) |
+| `incomingTransport`                 | IncomingTransport (when `ws.incomingTransport: true`)              |
+| `outgoingTransport`                 | OutgoingTransport (when `ws.outgoingTransport: true`)              |
+| `cookie`                            | CookieSetter (when `cookie` not null)                              |
+| `usersSubscriptionGroup`            | UsersSubscriptionGroup (when `users` + not `public`)               |
+| `user`                              | `CurrentUser \| null` (when `users`)                               |
+| `users`                             | `Users \| UsersExtended`                                           |
+| `orgs`                              | `Orgs \| OrgsExtended`                                             |
+| `roles`                             | `Roles`                                                            |
+| `isLoggedIn`                        | `boolean`                                                          |
+| `login(email, password)`            | `Promise` (when `users`)                                           |
+| `logout()`                          | `Promise` (when `users`)                                           |
+| `isReady`                           | `boolean`                                                          |
+| `whenReady()`                       | `StatefulPromise<this>`                                            |
+| Events                              | `ready`, `login`, `logout`                                         |
 
 ### Options
 
 `Options<AS>` where `AS extends AbilitiesSchema`.
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `ws` | `WSOptions & { subscriptions?, incomingTransport?, outgoingTransport? }` | WebSocket config. Set `subscriptions: true` for pub/sub. Set `incomingTransport` / `outgoingTransport` for file transfers. |
-| `cookie` | `CookieOptions \| null` | Cookie auth. Use `{}` to enable, `null` to disable. |
-| `users` | `{ abilities?: AS } \| null` | Users/orgs/roles. Use `{}` to enable, `null` to disable. |
-| `public` | `boolean` | When `true` with `users`, only `user` is loaded (no orgs, roles, users list). |
+| Property | Type                                                                     | Description                                                                                                                |
+| -------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `ws`     | `WSOptions & { subscriptions?, incomingTransport?, outgoingTransport? }` | WebSocket config. Set `subscriptions: true` for pub/sub. Set `incomingTransport` / `outgoingTransport` for file transfers. |
+| `cookie` | `CookieOptions \| null`                                                  | Cookie auth. Use `{}` to enable, `null` to disable.                                                                        |
+| `users`  | `{ abilities?: AS } \| null`                                             | Users/orgs/roles. Use `{}` to enable, `null` to disable.                                                                   |
+| `public` | `boolean`                                                                | When `true` with `users`, only `user` is loaded (no orgs, roles, users list).                                              |
 
 ### WS
 
@@ -172,7 +172,7 @@ InSite.init({
 	ws: { url: "wss://...", subscriptions: true },
 	cookie: {},
 	users: {},
-	public: true
+	public: true,
 });
 ```
 
@@ -182,7 +182,7 @@ InSite.init({
 InSite.init({
 	ws: { url: "wss://...", subscriptions: true },
 	cookie: {},
-	users: {}
+	users: {},
 });
 ```
 
@@ -193,8 +193,8 @@ InSite.init({
 	ws: {
 		url: "wss://...",
 		incomingTransport: true,
-		outgoingTransport: true
-	}
+		outgoingTransport: true,
+	},
 });
 ```
 

@@ -1,46 +1,46 @@
 {
-  "name": "insite-subscriptions-react",
-  "version": "2.9.0",
-  "description": "React hooks and components for inSite subscriptions",
-  "keywords": [
-    "insite",
-    "subscriptions",
-    "react",
-    "hooks"
-  ],
-  "homepage": "https://github.com/nesvet/insite#readme",
-  "bugs": {
-    "url": "https://github.com/nesvet/insite/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/nesvet/insite.git",
-    "directory": "packages/subscriptions-react"
-  },
-  "funding": {
-    "type": "patreon",
-    "url": "https://www.patreon.com/nesvet"
-  },
-  "license": "MIT",
-  "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
-  "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "dependencies": {
-    "@nesvet/n": "^1.2.1",
-    "insite-subscriptions-client": "^2.9.0"
-  },
-  "peerDependencies": {
-    "react": "^18.2.0"
-  },
-  "engines": {
-    "bun": ">=1.4.4",
-    "node": ">=22.0.0"
-  }
+	"name": "insite-subscriptions-react",
+	"version": "2.9.0",
+	"description": "React hooks and components for inSite subscriptions",
+	"keywords": [
+		"insite",
+		"subscriptions",
+		"react",
+		"hooks"
+	],
+	"homepage": "https://github.com/nesvet/insite#readme",
+	"bugs": {
+		"url": "https://github.com/nesvet/insite/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/nesvet/insite.git",
+		"directory": "packages/subscriptions-react"
+	},
+	"funding": {
+		"type": "patreon",
+		"url": "https://www.patreon.com/nesvet"
+	},
+	"license": "MIT",
+	"author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
+	"type": "module",
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"dependencies": {
+		"@nesvet/n": "^1.2.1",
+		"insite-subscriptions-client": "^2.9.0"
+	},
+	"peerDependencies": {
+		"react": "^18.2.0"
+	},
+	"engines": {
+		"bun": ">=1.4.4",
+		"node": ">=22.0.0"
+	}
 }

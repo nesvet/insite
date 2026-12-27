@@ -1,7 +1,6 @@
 import { CollectionSchema } from "insite-db";
 import { regexps } from "../lib";
 
-
 export const basisSchema: CollectionSchema = {
 	required: [
 		"_id",
@@ -11,40 +10,40 @@ export const basisSchema: CollectionSchema = {
 		"meta",
 		"createdAt",
 		"prolongedAt",
-		"expiresAt"
+		"expiresAt",
 	],
 	properties: {
 		_id: {
 			bsonType: "string",
-			pattern: regexps.sessionId.source
+			pattern: regexps.sessionId.source,
 		},
 		user: {
 			bsonType: "string",
-			pattern: regexps._id.source
+			pattern: regexps._id.source,
 		},
 		userAgent: {
 			bsonType: "string",
-			maxLength: 4096
+			maxLength: 4096,
 		},
 		remoteAddress: {
 			bsonType: "string",
-			pattern: regexps.ip.source
+			pattern: regexps.ip.source,
 		},
 		isOnline: {
-			bsonType: "bool"
+			bsonType: "bool",
 		},
 		meta: {
-			bsonType: "object"
+			bsonType: "object",
 		},
 		createdAt: {
-			bsonType: "number"
+			bsonType: "number",
 		},
 		prolongedAt: {
-			bsonType: "number"
+			bsonType: "number",
 		},
 		expiresAt: {
-			bsonType: "date"
-		}
-	}
+			bsonType: "date",
+		},
+	},
 	// TODO: Restrict additional properties (not needed with meta)
 };

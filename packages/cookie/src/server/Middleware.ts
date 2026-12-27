@@ -3,7 +3,6 @@ import { ClassMiddleware, type RequestHandler } from "insite-http";
 import { tokenMap } from "./tokenMap";
 import type { Cookie, CookieOptions } from "./types";
 
-
 type Options = {
 	path?: RegExp | string;
 };
@@ -16,81 +15,89 @@ type MakeArg = CookieOptions & {
 };
 
 function assertCookiePart(value: string) {
-	if (value.includes(";") || value.includes("\r") || value.includes("\n") || value.includes("\0"))
+	if (
+		value.includes(";") ||
+		value.includes("\r") ||
+		value.includes("\n") ||
+		value.includes("\0")
+	)
 		throw new Error("Invalid cookie attribute");
 }
-
 
 export class CookieMiddleware extends ClassMiddleware {
 	constructor(options: Options = {}) {
 		super();
-		
-		const {
-			path = "/cookie"
-		} = options;
-		
+
+		const { path = "/cookie" } = options;
+
 		this.listeners = {
-			GET: [ [ path, this.#handler ] ]
+			GET: [[path, this.#handler]],
 		};
-		
 	}
-	
+
 	#handler: RequestHandler = (request, response) => {
-		const pending = request.querystring ? getWithTimeout(tokenMap, request.querystring) : undefined;
-		
+		const pending = request.querystring
+			? getWithTimeout(tokenMap, request.querystring)
+			: undefined;
+
 		if (pending) {
-			const [ cookie, options, onSet ] = pending;
-			
-			if (onSet)
-				response.once("finish", onSet);
-			
-			return response.writeHead(200, {
-				"Content-Type": "text/plain; charset=utf-8",
-				"Set-Cookie": CookieMiddleware.cookify(cookie, options)
-			}).end();
+			const [cookie, options, onSet] = pending;
+
+			if (onSet) response.once("finish", onSet);
+
+			return response
+				.writeHead(200, {
+					"Content-Type": "text/plain; charset=utf-8",
+					"Set-Cookie": CookieMiddleware.cookify(cookie, options),
+				})
+				.end();
 		}
-		
+
 		return response.notFound();
 	};
-	
-	
-	static make({ name, value, maxAge, expiresAt, domain, path = "/", secure = true, httpOnly = true, sameSite = "Strict" }: MakeArg) {
+
+	static make({
+		name,
+		value,
+		maxAge,
+		expiresAt,
+		domain,
+		path = "/",
+		secure = true,
+		httpOnly = true,
+		sameSite = "Strict",
+	}: MakeArg) {
 		assertCookiePart(name);
 		assertCookiePart(value);
-		
-		if (domain)
-			assertCookiePart(domain);
-		
-		if (typeof path == "string")
-			assertCookiePart(path);
-		
-		const cookie = [ `${name}=${value}` ];
-		
-		if (maxAge !== undefined)
-			cookie.push(`Max-Age=${maxAge}`);
+
+		if (domain) assertCookiePart(domain);
+
+		if (typeof path == "string") assertCookiePart(path);
+
+		const cookie = [`${name}=${value}`];
+
+		if (maxAge !== undefined) cookie.push(`Max-Age=${maxAge}`);
 		else if (expiresAt)
-			cookie.push(`Max-Age=${Math.round((expiresAt.getTime() - Date.now()) / 1000)}`);
-		
-		if (domain)
-			cookie.push(`Domain=${domain}`);
-		
-		if (path)
-			cookie.push(`Path=${path}`);
-		
-		if (secure)
-			cookie.push("Secure");
-		
-		if (httpOnly)
-			cookie.push("HttpOnly");
-		
-		if (sameSite)
-			cookie.push(`SameSite=${sameSite}`);
-		
+			cookie.push(
+				`Max-Age=${Math.round((expiresAt.getTime() - Date.now()) / 1000)}`,
+			);
+
+		if (domain) cookie.push(`Domain=${domain}`);
+
+		if (path) cookie.push(`Path=${path}`);
+
+		if (secure) cookie.push("Secure");
+
+		if (httpOnly) cookie.push("HttpOnly");
+
+		if (sameSite) cookie.push(`SameSite=${sameSite}`);
+
 		return cookie.join("; ");
 	}
-	
+
 	static cookify(cookie: Cookie, options: CookieOptions) {
-		return Object.entries(cookie).map(([ name, value ]) => this.make({ name, value, ...options }));
+		return Object.entries(cookie).map(([name, value]) =>
+			this.make({ name, value, ...options }),
+		);
 	}
-	
 }

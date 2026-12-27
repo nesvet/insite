@@ -1,5 +1,8 @@
-import type { CollectionIndexes, CollectionOptions, CollectionSchema } from "insite-db";
-
+import type {
+	CollectionIndexes,
+	CollectionOptions,
+	CollectionSchema,
+} from "insite-db";
 
 export type SessionDoc = {
 	_id: string;
@@ -11,7 +14,7 @@ export type SessionDoc = {
 	createdAt: number;
 	prolongedAt: number;
 	expiresAt: Date;
-	
+
 	// TODO: Remove in favor of meta
 	[customProp: string]: unknown;
 };

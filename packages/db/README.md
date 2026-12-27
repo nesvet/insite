@@ -25,12 +25,14 @@ import { connect } from "insite-db";
 
 const { client, db, collections } = await connect({
 	url: "mongodb://127.0.0.1:27017",
-	name: "myapp"
+	name: "myapp",
 });
 
 const users = await collections.ensure("users", {
-	schema: { /* JSON Schema */ },
-	indexes: [[{ email: 1 }, { unique: true }]]
+	schema: {
+		/* JSON Schema */
+	},
+	indexes: [[{ email: 1 }, { unique: true }]],
 });
 ```
 
@@ -38,34 +40,36 @@ const users = await collections.ensure("users", {
 
 ### Exports
 
-| Export | Type | Description |
-|--------|------|-------------|
-| `connect` | function | Connects to MongoDB |
-| `Collections` | class | Map-like manager with `ensure()` |
-| `newObjectIdString` | function | New ObjectId as string |
-| `printChangeStreamChangeDetails` | function | Log change (masks sensitive data) |
-| `printChangeStreamError` | function | Log Change Stream error |
-| `DB` | type | `Db` from mongodb |
-| `CollectionSchema` | type | `JSONSchema4` |
-| `Options` | type | MongoClientOptions & url, name, onConnect |
-| `CollectionOptions` | type | Options for `ensure()` |
-| `CollectionIndexes` | type | `[IndexSpecification, CreateIndexesOptions?][]` |
-| `ChangeStreamListener<TSchema>` | type | `(doc: ChangeStreamDocument<TSchema>) => void` |
-| `WatchedCollection<Doc>` | type | Collection with change stream methods |
-| (full mongodb package) | — | Re-exported |
+| Export                           | Type     | Description                                     |
+| -------------------------------- | -------- | ----------------------------------------------- |
+| `connect`                        | function | Connects to MongoDB                             |
+| `Collections`                    | class    | Map-like manager with `ensure()`                |
+| `newObjectIdString`              | function | New ObjectId as string                          |
+| `printChangeStreamChangeDetails` | function | Log change (masks sensitive data)               |
+| `printChangeStreamError`         | function | Log Change Stream error                         |
+| `DB`                             | type     | `Db` from mongodb                               |
+| `CollectionSchema`               | type     | `JSONSchema4`                                   |
+| `Options`                        | type     | MongoClientOptions & url, name, onConnect       |
+| `CollectionOptions`              | type     | Options for `ensure()`                          |
+| `CollectionIndexes`              | type     | `[IndexSpecification, CreateIndexesOptions?][]` |
+| `ChangeStreamListener<TSchema>`  | type     | `(doc: ChangeStreamDocument<TSchema>) => void`  |
+| `WatchedCollection<Doc>`         | type     | Collection with change stream methods           |
+| (full mongodb package)           | —        | Re-exported                                     |
 
 ### connect(options)
 
 ```ts
-function connect(options: Options): Promise<{ client: MongoClient; db: DB; collections: Collections }>
+function connect(
+	options: Options,
+): Promise<{ client: MongoClient; db: DB; collections: Collections }>;
 ```
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `url` | `string` | MongoDB connection string |
-| `name` | `string` | Database name |
-| `onConnect` | `(collections, db) => Promise<void>` | Optional callback after connect |
-| `...mongoClientOptions` | `MongoClientOptions` | Passed to MongoClient |
+| Parameter               | Type                                 | Description                     |
+| ----------------------- | ------------------------------------ | ------------------------------- |
+| `url`                   | `string`                             | MongoDB connection string       |
+| `name`                  | `string`                             | Database name                   |
+| `onConnect`             | `(collections, db) => Promise<void>` | Optional callback after connect |
+| `...mongoClientOptions` | `MongoClientOptions`                 | Passed to MongoClient           |
 
 Note: `localhost` in URL is replaced with `127.0.0.1`. A failed `client.connect()` is logged and thrown, and `onConnect` is not called. A successful call still returns `{ client, db, collections }`.
 
@@ -73,9 +77,9 @@ Note: `localhost` in URL is replaced with `127.0.0.1`. A failed `client.connect(
 
 `class Collections extends Map<string, Collection>`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `db` | `DB` | Raw MongoDB Db instance |
+| Property | Type | Description             |
+| -------- | ---- | ----------------------- |
+| `db`     | `DB` | Raw MongoDB Db instance |
 
 **ensure(name, options?)**
 
@@ -87,13 +91,13 @@ Gets or creates collection. With `watch: false`, returns plain `Collection`.
 
 ### Collection extensions (WatchedCollection)
 
-| Method | Description |
-|--------|-------------|
-| `ensureIndexes` | Create indexes if missing |
-| `changeStream` | Change Stream instance |
-| `onChange`, `prependChange` | Add change listener |
-| `onceChange`, `prependOnceChange` | One-time listener |
-| `removeChangeListener` | Remove listener |
+| Method                            | Description               |
+| --------------------------------- | ------------------------- |
+| `ensureIndexes`                   | Create indexes if missing |
+| `changeStream`                    | Change Stream instance    |
+| `onChange`, `prependChange`       | Add change listener       |
+| `onceChange`, `prependOnceChange` | One-time listener         |
+| `removeChangeListener`            | Remove listener           |
 
 ## Environment
 

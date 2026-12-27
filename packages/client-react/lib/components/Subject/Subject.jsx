@@ -6,33 +6,32 @@ import { Details } from "./Details";
 import { sizes } from "./styles";
 import { subscribe, unsubscribe } from "./subscriptions";
 
+const classes = createStyles(
+	({ spacing }) => ({
+		root: {
+			display: "flex",
+			flexWrap: "nowrap",
+			alignItems: "center",
+		},
 
-/* eslint-disable no-unused-vars */
+		vertical: {
+			flexDirection: "column",
+		},
 
-
-const classes = createStyles(({ spacing }) => ({
-	
-	root: {
-		display: "flex",
-		flexWrap: "nowrap",
-		alignItems: "center"
-	},
-	
-	vertical: {
-		flexDirection: "column"
-	},
-	
-	...Object.fromEntries(Object.entries(sizes).map(([ key, value ]) => [ key, {
-		gap: spacing(.75) + (Math.floor(value / 20) * spacing(.25))
-	} ]))
-	
-}), "Subject");
-
+		...Object.fromEntries(
+			Object.entries(sizes).map(([key, value]) => [
+				key,
+				{
+					gap: spacing(0.75) + Math.floor(value / 20) * spacing(0.25),
+				},
+			]),
+		),
+	}),
+	"Subject",
+);
 
 export class Subject extends Component {
-	
 	render() {
-		
 		const {
 			className,
 			classes: classesProp,
@@ -52,11 +51,20 @@ export class Subject extends Component {
 			children,
 			...restProps
 		} = this.props;
-		
+
 		return (
-			<div className={clsx(classes.root, vertical && classes.vertical, classes[size], classesProp?.root, className)} {...restProps}>
-				{avatar && (
-					avatar === true ? (
+			<div
+				className={clsx(
+					classes.root,
+					vertical && classes.vertical,
+					classes[size],
+					classesProp?.root,
+					className,
+				)}
+				{...restProps}
+			>
+				{avatar &&
+					(avatar === true ? (
 						<Avatar
 							className={classes.avatar}
 							classes={classesProp}
@@ -67,8 +75,9 @@ export class Subject extends Component {
 							online={online}
 							{...AvatarProps}
 						/>
-					) : avatar
-				)}
+					) : (
+						avatar
+					))}
 				{details && (
 					<Details
 						className={classes.details}
@@ -87,25 +96,18 @@ export class Subject extends Component {
 			</div>
 		);
 	}
-	
+
 	componentDidMount() {
-		
 		const { disableAutoUpdate, subject } = this.props;
-		
-		if (!disableAutoUpdate && subject?._id)
-			subscribe(this);
-		
+
+		if (!disableAutoUpdate && subject?._id) subscribe(this);
 	}
-	
+
 	componentWillUnmount() {
-		
 		unsubscribe(this);
-		
 	}
-	
-	
+
 	static Avatar = Avatar;
-	
+
 	static Details = Details;
-	
 }

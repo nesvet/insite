@@ -6,7 +6,7 @@ export const headers = {
 	sent: "~t-sent",
 	completed: "~t-completed",
 	abort: "~t-abort",
-	error: "~t-error"
+	error: "~t-error",
 };
 
 export const sizeLimit = 10 * 1024 * 1024 * 1024;

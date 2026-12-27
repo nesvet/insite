@@ -3,10 +3,8 @@
 	"compilerOptions": {
 		"rootDir": "src",
 		"outDir": "dist",
-		"lib": [ "ESNext" ]
+		"lib": ["ESNext"]
 	},
-	"include": [ "src/**/*" ],
-	"references": [
-		{ "path": "../db" }
-	]
+	"include": ["src/**/*"],
+	"references": [{ "path": "../db" }]
 }

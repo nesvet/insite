@@ -1,25 +1,13 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import type { AddressInfo } from "node:net";
-import {
-	afterEach,
-	beforeEach,
-	expect,
-	mock,
-	spyOn,
-	test
-} from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { WS } from "insite-ws/client";
 import { WSServer, type WSServerClient } from "insite-ws/server";
 import { headers } from "../src/common";
 import { IncomingTransport, OutgoingTransport } from "../src/node";
 import type { IncomingTransferListener } from "../src/types";
 
-
 /* A client sends what it wants, in any order. The listeners get only what they have agreed to, and a failure ends the transfer, not the process */
-
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 
 type Listener = IncomingTransferListener<WSServerClient, any>;
 
@@ -41,52 +29,52 @@ beforeEach(() => {
 	process.on("uncaughtException", collectUnhandled);
 	consoleError = spyOn(console, "error").mockImplementation(ignore);
 	consoleInfo = spyOn(console, "info").mockImplementation(ignore);
-	
 });
 
 afterEach(async () => {
 	await sleep(10);
-	
-	for (const cleanup of cleanups.splice(0).toReversed())
-		cleanup();
-	
+
+	for (const cleanup of cleanups.splice(0).toReversed()) cleanup();
+
 	await sleep(10);
 	process.off("unhandledRejection", collectUnhandled);
 	process.off("uncaughtException", collectUnhandled);
 	consoleError.mockRestore();
 	consoleInfo.mockRestore();
-	
+
 	expect(unhandled).toEqual([]);
 });
 
-
-const logged = () => consoleError.mock.calls.map((args: unknown[]) => args.at(-1));
+const logged = () =>
+	consoleError.mock.calls.map((args: unknown[]) => args.at(-1));
 
 /** A server that listens to transfers of the kind `file`, and a client. `received` holds what the server has sent about them */
 async function connect(listener: Listener) {
 	const wss = new WSServer({ port: 0, quiet: true });
-	
+
 	cleanups.push(() => {
-		for (const wssc of wss.clients)
-			wssc.terminate();
-		
+		for (const wssc of wss.clients) wssc.terminate();
+
 		wss.server.close();
-		
 	});
-	
+
 	new IncomingTransport<WSServerClient>(wss as any).on("file", listener);
-	
+
 	if (!wss.server.listening)
-		await new Promise(resolve => void wss.server.once("listening", resolve));
-	
-	const ws = new WS({ url: `ws://127.0.0.1:${(wss.server.address() as AddressInfo).port}`, immediately: false, quiet: true });
+		await new Promise((resolve) => void wss.server.once("listening", resolve));
+
+	const ws = new WS({
+		url: `ws://127.0.0.1:${(wss.server.address() as AddressInfo).port}`,
+		immediately: false,
+		quiet: true,
+	});
 	cleanups.push(() => ws.destroy());
-	
+
 	const received: unknown[][] = [];
 	ws.on("message", (...message: unknown[]) => void received.push(message));
-	
+
 	await ws.open();
-	
+
 	return { ws, received };
 }
 
@@ -96,36 +84,69 @@ const internal = new Error("connect ECONNREFUSED 10.0.0.7");
 
 const props = { type: "string", collect: true, size: 3, metadata: {} };
 
-
 test("a transfer goes through, to the listener and back", async () => {
 	const data: unknown[] = [];
-	const { ws } = await connect({ end: (_, transfer) => data.push(transfer.data) });
-	
+	const { ws } = await connect({
+		end: (_, transfer) => data.push(transfer.data),
+	});
+
 	new OutgoingTransport(ws);
-	
-	await new Promise<void>((resolve, reject) => void (ws as any).transfer("file", {
-		data: { text: "x".repeat(600_000) },
-		onEnd: () => resolve(),
-		onError: (_ws: unknown, _transfer: unknown, error: Error) => reject(error)
-	}));
-	
-	expect(data).toEqual([ { text: "x".repeat(600_000) } ]);
+
+	await new Promise<void>(
+		(resolve, reject) =>
+			void (ws as any).transfer("file", {
+				data: { text: "x".repeat(600_000) },
+				onEnd: () => resolve(),
+				onError: (_ws: unknown, _transfer: unknown, error: Error) =>
+					reject(error),
+			}),
+	);
+
+	expect(data).toEqual([{ text: "x".repeat(600_000) }]);
 });
 
-for (const [ name, begin, message ] of [
-	[ "throws", () => { throw refusal; }, "No rights" ],
-	[ "rejects", () => Promise.reject(refusal), "No rights" ],
-	[ "rejects later", () => sleep(20).then(() => { throw refusal; }), "No rights" ],
-	[ "returns `false`", () => false, "Transfer was rejected by receiver" ],
-	[ "returns `false` later", () => sleep(20, false), "Transfer was rejected by receiver" ],
-	[ "fails for a reason of its own", () => { throw internal; }, "Internal error" ]
-] as [ string, () => unknown, string ][])
+for (const [name, begin, message] of [
+	[
+		"throws",
+		() => {
+			throw refusal;
+		},
+		"No rights",
+	],
+	["rejects", () => Promise.reject(refusal), "No rights"],
+	[
+		"rejects later",
+		() =>
+			sleep(20).then(() => {
+				throw refusal;
+			}),
+		"No rights",
+	],
+	["returns `false`", () => false, "Transfer was rejected by receiver"],
+	[
+		"returns `false` later",
+		() => sleep(20, false),
+		"Transfer was rejected by receiver",
+	],
+	[
+		"fails for a reason of its own",
+		() => {
+			throw internal;
+		},
+		"Internal error",
+	],
+] as [string, () => unknown, string][])
 	test(`\`begin\` ${name}: what the client sends anyway reaches no listener`, async () => {
 		const chunk = mock(ignore);
 		const end = mock(ignore);
 		const onError = mock(ignore);
-		const { ws, received } = await connect({ begin, chunk, end, error: onError });
-		
+		const { ws, received } = await connect({
+			begin,
+			chunk,
+			end,
+			error: onError,
+		});
+
 		ws.sendMessage(headers.request, "file", "1", props);
 		ws.sendMessage(headers.chunk, "1", "abc");
 		ws.sendMessage(headers.sent, "1");
@@ -133,91 +154,108 @@ for (const [ name, begin, message ] of [
 		ws.sendMessage(headers.chunk, "1", "abc");
 		ws.sendMessage(headers.sent, "1");
 		await sleep(20);
-		
-		expect(received).toEqual([ [ headers.error, "1", message ] ]);
+
+		expect(received).toEqual([[headers.error, "1", message]]);
 		expect(onError).toHaveBeenCalledTimes(1);
 		expect(chunk).not.toHaveBeenCalled();
 		expect(end).not.toHaveBeenCalled();
 	});
 
-for (const stage of [ "chunk", "end" ] as const)
-	for (const [ error, message ] of [ [ refusal, "No rights" ], [ internal, "Internal error" ] ] as const)
+for (const stage of ["chunk", "end"] as const)
+	for (const [error, message] of [
+		[refusal, "No rights"],
+		[internal, "Internal error"],
+	] as const)
 		test(`\`${stage}\` fails with "${error.message}": the client learns "${message}", and the listener of errors gets the error`, async () => {
 			const onError = mock(ignore as (...args: unknown[]) => void);
-			const { ws, received } = await connect({ [stage]: () => Promise.reject(error), error: onError });
-			
+			const { ws, received } = await connect({
+				[stage]: () => Promise.reject(error),
+				error: onError,
+			});
+
 			ws.sendMessage(headers.request, "file", "1", props);
 			await sleep(20);
 			ws.sendMessage(headers.chunk, "1", "abc");
 			ws.sendMessage(headers.sent, "1");
 			await sleep(20);
-			
-			expect(received.filter(([ kind ]) => kind !== headers.progress)).toEqual([ [ headers.confirm, "1", null ], [ headers.error, "1", message ] ]);
-			expect(onError.mock.calls.map(args => args[2])).toEqual([ error ]);
-			expect(logged()).toEqual([ error ]);
+
+			expect(received.filter(([kind]) => kind !== headers.progress)).toEqual([
+				[headers.confirm, "1", null],
+				[headers.error, "1", message],
+			]);
+			expect(onError.mock.calls.map((args) => args[2])).toEqual([error]);
+			expect(logged()).toEqual([error]);
 		});
 
 test("a transfer ends once, however many times the client says so", async () => {
 	const end = mock(() => sleep(20));
 	const { ws } = await connect({ end });
-	
+
 	ws.sendMessage(headers.request, "file", "1", props);
 	await sleep(20);
 	ws.sendMessage(headers.chunk, "1", "abc");
 	ws.sendMessage(headers.sent, "1");
 	ws.sendMessage(headers.sent, "1");
 	await sleep(50);
-	
+
 	expect(end).toHaveBeenCalledTimes(1);
 });
 
 test("a listener of errors that fails does not end the process", async () => {
-	const { ws, received } = await connect({ begin: () => false, error: () => Promise.reject(internal) });
-	
+	const { ws, received } = await connect({
+		begin: () => false,
+		error: () => Promise.reject(internal),
+	});
+
 	ws.sendMessage(headers.request, "file", "1", props);
 	await sleep(20);
-	
-	expect(received).toEqual([ [ headers.error, "1", "Transfer was rejected by receiver" ] ]);
-	expect(logged()).toEqual([ internal ]);
+
+	expect(received).toEqual([
+		[headers.error, "1", "Transfer was rejected by receiver"],
+	]);
+	expect(logged()).toEqual([internal]);
 });
 
 for (const message of [
-	[ headers.request ],
-	[ headers.request, "file", "1" ],
-	[ headers.request, "file", "1", null ],
-	[ headers.request, "file", "1", { type: "toString" } ],
-	[ headers.request, "file", "1", { type: "__proto__" } ],
-	[ headers.request, "file", "1", { type: [ "string" ] } ],
-	[ headers.chunk ],
-	[ headers.chunk, "1", null ],
-	[ headers.sent ],
-	[ headers.abort ]
+	[headers.request],
+	[headers.request, "file", "1"],
+	[headers.request, "file", "1", null],
+	[headers.request, "file", "1", { type: "toString" }],
+	[headers.request, "file", "1", { type: "__proto__" }],
+	[headers.request, "file", "1", { type: ["string"] }],
+	[headers.chunk],
+	[headers.chunk, "1", null],
+	[headers.sent],
+	[headers.abort],
 ])
 	test(`a client that sends ${JSON.stringify(message)}: the server goes on`, async () => {
 		const begin = mock(ignore);
 		const { ws, received } = await connect({ begin });
-		
+
 		ws.sendMessage(...message);
 		await sleep(10);
-		
+
 		expect(begin).not.toHaveBeenCalled();
-		
+
 		ws.sendMessage(headers.request, "file", "2", props);
 		await sleep(20);
-		
-		expect(received.at(-1)).toEqual([ headers.confirm, "2", null ]);
+
+		expect(received.at(-1)).toEqual([headers.confirm, "2", null]);
 	});
 
 test("a chunk that is not a string ends the transfer", async () => {
 	const end = mock(ignore);
 	const { ws, received } = await connect({ end });
-	
+
 	ws.sendMessage(headers.request, "file", "1", props);
 	await sleep(20);
 	ws.sendMessage(headers.chunk, "1", { length: 3 });
 	ws.sendMessage(headers.sent, "1");
 	await sleep(20);
-	
-	expect(received).toEqual([ [ headers.confirm, "1", null ], [ headers.error, "1", "Chunk is not a string" ] ]);
+
+	expect(received).toEqual([
+		[headers.confirm, "1", null],
+		[headers.error, "1", "Chunk is not a string"],
+	]);
 	expect(end).not.toHaveBeenCalled();
 });
