@@ -1,6 +1,6 @@
 {
 	"name": "insite-cookie",
-	"version": "2.10.0",
+	"version": "2.10.2",
 	"description": "Cookie-based auth for inSite (client + server)",
 	"keywords": [
 		"insite",
@@ -35,10 +35,10 @@
 	],
 	"dependencies": {
 		"@nesvet/n": "^1.2.1",
-		"insite-common": "^2.10.0",
-		"insite-http": "^2.10.0",
-		"insite-users-server-ws": "^2.10.0",
-		"insite-ws": "^2.10.0"
+		"insite-common": "^2.10.2",
+		"insite-http": "^2.10.2",
+		"insite-users-server-ws": "^2.10.2",
+		"insite-ws": "^2.10.2"
 	},
 	"engines": {
 		"bun": ">=1.4.4",

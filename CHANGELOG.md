@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.2] - 2026-12-28
+
+Packages are 2.10.2 and depend on each other through `^2.10.2`. `insite-client-react` stays at 1.1.3.
+
 ### Fixed
 
 - `insite-server`: `InSite.init()` and `whenReady()` reject when the start fails, such as without a database or on a port that is taken. They never settled, and under Bun an app that awaited them printed the error and stayed, neither working nor stopped. `Users` of `insite-users-server` do the same.
+- `insite-subscriptions-server`: in development, the server names a publication that a client asks for and nobody registered. The client waits for it, and nothing said why.
+- Packages ask for the current version of each other. `insite-cookie` 2.10.0 let a lockfile keep `insite-http` 2.10.0 beside 2.10.1, and a server with two copies overflowed the stack at the start.
 
 ## [2.10.1] - 2026-12-28
 
@@ -160,7 +166,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.10.1...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.10.2...HEAD
+[2.10.2]: https://github.com/nesvet/insite/compare/2.10.1...2.10.2
 [2.10.1]: https://github.com/nesvet/insite/compare/2.10.0...2.10.1
 [2.10.0]: https://github.com/nesvet/insite/compare/2.9.0...2.10.0
 [2.9.0]: https://github.com/nesvet/insite/compare/2.8.1...2.9.0
