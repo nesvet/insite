@@ -1,6 +1,6 @@
 {
 	"name": "insite-ws",
-	"version": "2.10.0",
+	"version": "2.10.1",
 	"description": "WebSocket abstraction (server + client, heartbeat, RPC)",
 	"keywords": [
 		"insite",
@@ -37,7 +37,7 @@
 	"dependencies": {
 		"@nesvet/n": "^1.2.1",
 		"eventemitter3": "^5.0.4",
-		"insite-common": "^2.10.0",
+		"insite-common": "^2.10.1",
 		"ws": "^8.19.0"
 	},
 	"engines": {

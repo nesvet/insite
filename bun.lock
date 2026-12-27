@@ -53,7 +53,7 @@
     },
     "packages/common": {
       "name": "insite-common",
-      "version": "2.10.0",
+      "version": "2.10.1",
     },
     "packages/config": {
       "name": "insite-config",
@@ -87,26 +87,26 @@
     },
     "packages/http": {
       "name": "insite-http",
-      "version": "2.10.0",
+      "version": "2.10.1",
       "dependencies": {
         "@nesvet/n": "^1.2.1",
-        "insite-common": "^2.10.0",
+        "insite-common": "^2.10.1",
       },
     },
     "packages/server": {
       "name": "insite-server",
-      "version": "2.10.0",
+      "version": "2.10.1",
       "dependencies": {
         "@nesvet/n": "^1.2.1",
-        "insite-common": "^2.10.0",
+        "insite-common": "^2.10.1",
         "insite-config": "^2.10.0",
         "insite-cookie": "^2.10.0",
         "insite-db": "^2.10.0",
-        "insite-http": "^2.10.0",
+        "insite-http": "^2.10.1",
         "insite-subscriptions-server": "^2.10.0",
         "insite-users-server": "^2.10.0",
         "insite-users-server-ws": "^2.10.0",
-        "insite-ws": "^2.10.0",
+        "insite-ws": "^2.10.1",
         "insite-ws-transfers": "^2.10.0",
       },
     },
@@ -177,11 +177,11 @@
     },
     "packages/ws": {
       "name": "insite-ws",
-      "version": "2.10.0",
+      "version": "2.10.1",
       "dependencies": {
         "@nesvet/n": "^1.2.1",
         "eventemitter3": "^5.0.4",
-        "insite-common": "^2.10.0",
+        "insite-common": "^2.10.1",
         "ws": "^8.19.0",
       },
     },

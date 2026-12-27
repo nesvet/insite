@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-28
+
+Only `insite-common`, `insite-http`, `insite-ws`, and `insite-server` are released. The other packages stay at 2.10.0.
+
 ### Security
 
 - A certificate that cannot be used stops the start. A server used to start without encryption when `ssl`, or `INSITE_SSL_CERT` and `INSITE_SSL_KEY`, had only one of the two, or named a file that cannot be read. `ssl` with neither is an error too: leave it out for a server without encryption.
@@ -152,7 +156,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.10.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.10.1...HEAD
+[2.10.1]: https://github.com/nesvet/insite/compare/2.10.0...2.10.1
 [2.10.0]: https://github.com/nesvet/insite/compare/2.9.0...2.10.0
 [2.9.0]: https://github.com/nesvet/insite/compare/2.8.1...2.9.0
 [2.8.1]: https://github.com/nesvet/insite/compare/2.8.0...2.8.1
