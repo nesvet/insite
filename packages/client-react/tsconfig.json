@@ -4,8 +4,7 @@
 		"rootDir": "lib",
 		"outDir": "dist",
 		"lib": [ "ESNext", "DOM", "DOM.Iterable" ],
-		"jsx": "react-jsx",
-		"emitDeclarationOnly": false
+		"jsx": "react-jsx"
 	},
 	"include": [ "lib/**/*" ]
 }

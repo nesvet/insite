@@ -30,19 +30,11 @@
     "README.md",
     "LICENSE"
   ],
-  "scripts": {
-    "build": "bun .conveyer.js",
-    "postbuild": "tsc -p .",
-    "clean": "rm -rf dist",
-    "test": "bun test",
-    "typecheck": "tsc --noEmit && tsc -p test"
-  },
   "dependencies": {
     "@nesvet/n": "^1.2.1",
     "mongodb": "^7.1"
   },
   "devDependencies": {
-    "@types/bun": "^1.5.0",
     "@types/json-schema": "^7.0.15"
   },
   "engines": {

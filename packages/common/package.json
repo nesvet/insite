@@ -25,24 +25,17 @@
   "author": "Eugene Nesvetaev <dev@nesvet.dev> (https://nesvet.dev/)",
   "type": "module",
   "exports": {
-    ".": "./dist/common/index.js",
+    ".": "./dist/index.js",
     "./frontend": "./dist/frontend/index.js",
     "./backend": "./dist/backend/index.js"
   },
-  "main": "./dist/common/index.js",
-  "module": "./dist/common/index.js",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
-  "scripts": {
-    "build": "bun .conveyer.js",
-    "postbuild": "tsc -p .",
-    "clean": "rm -rf dist",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "typecheck": "tsc --noEmit"
-  },
   "engines": {
     "bun": ">=1.4.4",
     "node": ">=22.0.0"

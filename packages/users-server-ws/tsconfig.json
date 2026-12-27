@@ -5,5 +5,13 @@
 		"outDir": "dist",
 		"lib": [ "ESNext" ]
 	},
-	"include": [ "src/**/*" ]
+	"include": [ "src/**/*" ],
+	"references": [
+		{ "path": "../common" },
+		{ "path": "../db" },
+		{ "path": "../subscriptions-server" },
+		{ "path": "../users-server" },
+		{ "path": "../ws" },
+		{ "path": "../ws-transfers" }
+	]
 }

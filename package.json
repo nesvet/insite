@@ -33,26 +33,27 @@
 		"packages/*"
 	],
 	"scripts": {
-		"build": "bun run --parallel --filter insite-common --filter insite-db build && bun run --parallel --filter insite-config --filter insite-ws --filter insite-http build && bun run --parallel --filter insite-ws-transfers --filter insite-subscriptions-client build && bun run --filter insite-users-server build && bun run --filter insite-subscriptions-server build && bun run --filter insite-users-server-ws build && bun run --parallel --filter insite-cookie --filter insite-users-client build && bun run --parallel --filter insite-client --filter insite-server --filter insite-subscriptions-react build",
-		"clean": "bun run --filter '*' clean",
+		"build": "bun scripts/build.ts",
+		"clean": "rm -rf packages/*/dist",
 		"knip": "knip",
 		"lint": "eslint .",
 		"release": "bun scripts/release.mjs",
-		"test": "bun run --parallel --filter insite-db --filter insite-ws --filter insite-ws-transfers --filter insite-http --filter insite-cookie --filter insite-subscriptions-server --filter insite-users-server-ws test",
-		"typecheck": "bun run --filter '*' --parallel typecheck"
+		"test": "bun test --parallel",
+		"typecheck": "bun check"
 	},
 	"devDependencies": {
 		"@nesvet/eslint-config": "^2.2.9",
+		"@types/bun": "1.5.0",
 		"@types/node": "^22.20.5",
 		"@types/react": "^18.3.28",
 		"@types/ws": "^8.18.1",
-		"cnvr": "^2.8.7",
+		"bun": "1.5.0",
 		"eslint": "^9.39.2",
-		"knip": "^5.83.1",
+		"knip": "^6.59.0",
 		"react": "^18.3.1",
 		"typescript": "^5.9.3"
 	},
-	"packageManager": "bun@1.4.5",
+	"packageManager": "bun@1.5.0",
 	"engines": {
 		"bun": ">=1.4.4",
 		"node": ">=22.0.0"

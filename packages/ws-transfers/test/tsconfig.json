@@ -1,12 +1,12 @@
 {
 	"extends": "../../../tsconfig.base.json",
 	"compilerOptions": {
-		"noEmit": true,
-		"declaration": false,
-		"declarationMap": false,
-		"emitDeclarationOnly": false,
 		"lib": [ "ESNext", "DOM" ],
 		"types": [ "bun" ]
 	},
-	"include": [ "./**/*" ]
+	"include": [ "./**/*" ],
+	"references": [
+		{ "path": ".." },
+		{ "path": "../../ws" }
+	]
 }

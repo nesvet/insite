@@ -5,5 +5,9 @@
 		"outDir": "dist",
 		"lib": [ "ESNext", "DOM" ]
 	},
-	"include": [ "src/**/*" ]
+	"include": [ "src/**/*" ],
+	"references": [
+		{ "path": "../common" },
+		{ "path": "../subscriptions-client" }
+	]
 }

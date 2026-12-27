@@ -1,0 +1,29 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "./scripts" },
+		{ "path": "./packages/users-server" },
+		{ "path": "./packages/client-react" },
+		{ "path": "./packages/config" },
+		{ "path": "./packages/users-server-ws" },
+		{ "path": "./packages/users-server-ws/test" },
+		{ "path": "./packages/subscriptions-react" },
+		{ "path": "./packages/subscriptions-server" },
+		{ "path": "./packages/subscriptions-server/test" },
+		{ "path": "./packages/server" },
+		{ "path": "./packages/ws-transfers" },
+		{ "path": "./packages/ws-transfers/test" },
+		{ "path": "./packages/users-client" },
+		{ "path": "./packages/common" },
+		{ "path": "./packages/http" },
+		{ "path": "./packages/http/test" },
+		{ "path": "./packages/db" },
+		{ "path": "./packages/db/test" },
+		{ "path": "./packages/cookie" },
+		{ "path": "./packages/cookie/test" },
+		{ "path": "./packages/subscriptions-client" },
+		{ "path": "./packages/client" },
+		{ "path": "./packages/ws" },
+		{ "path": "./packages/ws/test" }
+	]
+}

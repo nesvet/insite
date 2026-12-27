@@ -2,3 +2,7 @@ telemetry = false
 
 [install]
 peer = false
+
+[test]
+# A test that passes only after another one fails here. The summary prints the seed: `bun run test --seed=<seed>` repeats it
+randomize = true

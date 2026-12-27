@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `insite-ws`: `send` of the client accepts a string, a `Blob`, or a `BufferSource`, as `WebSocket` does. Its type also allowed a `SharedArrayBuffer`, which a browser refuses.
+- Packages no longer have `.d.ts.map` files. They pointed at sources that are not published.
 
 ### Removed
 
@@ -17,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Types work with `moduleResolution` set to `node16` or `nodenext`. Paths between `.d.ts` files had no extensions there, so `WSServer` was reported as not exported, and `Users` was `any`.
+- `insite-subscriptions-react` loads in Node. Its files imported each other without extensions, which only a bundler accepts.
+- `insite-common`: the types of the main entry have `createServer` and the other backend utilities, as its code does.
+- `insite-users-server`: `mongodb`, which its types name, is among its dependencies.
 - `insite-db`: clients that come and go one by one no longer leave a listener in the driver each. They added up until the restart of the process.
 - `insite-db`: more than ten subscriptions to one collection are no longer reported as a possible memory leak.
 

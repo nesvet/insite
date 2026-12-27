@@ -36,11 +36,6 @@
 		"README.md",
 		"LICENSE"
 	],
-	"scripts": {
-		"clean": "true",
-		"test": "echo \"Error: no test specified\" && exit 1",
-		"typecheck": "tsc --noEmit"
-	},
 	"dependencies": {
 		"@nesvet/ui-utils": "^1.0.47",
 		"react-avatar-editor": "^14"

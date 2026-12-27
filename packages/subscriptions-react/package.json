@@ -32,12 +32,6 @@
     "README.md",
     "LICENSE"
   ],
-  "scripts": {
-    "build": "tsc -p .",
-    "clean": "rm -rf dist",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "@nesvet/n": "^1.2.1",
     "insite-subscriptions-client": "^2.9.0"

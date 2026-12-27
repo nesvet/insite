@@ -5,5 +5,11 @@
 		"outDir": "dist",
 		"lib": [ "ESNext", "DOM" ]
 	},
-	"include": [ "src/**/*" ]
+	"include": [ "src/**/*" ],
+	"references": [
+		{ "path": "../common" },
+		{ "path": "../http" },
+		{ "path": "../users-server-ws" },
+		{ "path": "../ws" }
+	]
 }

@@ -35,19 +35,13 @@
     "README.md",
     "LICENSE"
   ],
-  "scripts": {
-    "build": "bun .conveyer.js",
-    "postbuild": "tsc -p .",
-    "clean": "rm -rf dist",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "@nesvet/n": "^1.2.1",
     "@node-rs/argon2": "^2.0.2",
     "eventemitter3": "^5.0.4",
     "insite-common": "^2.9.0",
-    "insite-db": "^2.9.0"
+    "insite-db": "^2.9.0",
+    "mongodb": "^7.1"
   },
   "engines": {
     "bun": ">=1.4.4",
