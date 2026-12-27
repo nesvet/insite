@@ -3,6 +3,7 @@ import ChevronRightIcon from "@material-ui/icons/esm/ChevronRight";
 import { clsx } from "clsx";
 import { classes } from "./classes";
 import { ContextMenuItem } from "./Item";
+// biome-ignore lint/suspicious/noImportCycles: a menu holds submenus, and a submenu is a menu
 import { ContextMenu } from "./Menu";
 
 export class ContextMenuSubMenuItem extends ContextMenuItem {
@@ -52,7 +53,7 @@ export class ContextMenuSubMenuItem extends ContextMenuItem {
 
 	menuTransformOrigin = { vertical: "top", horizontal: "left" };
 
-	PopoverClasses = { root: classes.subPopover };
+	popoverClasses = { root: classes.subPopover };
 
 	#handleMenuPointerEnter = (event) => {
 		this.isMenuHovered = true;
@@ -112,7 +113,7 @@ export class ContextMenuSubMenuItem extends ContextMenuItem {
 
 				<ContextMenu
 					anchorOrigin={this.menuAnchorOrigin}
-					PopoverClasses={this.PopoverClasses}
+					PopoverClasses={this.popoverClasses}
 					superMenu={this.context}
 					transformOrigin={this.menuTransformOrigin}
 					onClose={this.#handleMenuClose}

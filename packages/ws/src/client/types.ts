@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the arguments of a message are known to the app only
+
 import type { WS } from "./WS";
 
 declare global {

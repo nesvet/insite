@@ -1,9 +1,9 @@
 import {
 	StaticMiddleware,
-	StaticMiddlewareOptions,
+	type StaticMiddlewareOptions,
 } from "./middlewares/Static";
 import { HTTPServer } from "./Server";
-import { GenericMiddleware, Options } from "./types";
+import type { GenericMiddleware, Options } from "./types";
 
 export class StaticServer extends HTTPServer {
 	constructor(

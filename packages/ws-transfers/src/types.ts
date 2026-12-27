@@ -1,11 +1,10 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the listeners of a client and of a server differ in arguments, and one code calls both
+
 import type { Readable } from "node:stream";
 import type { WS } from "insite-ws/client";
 import type { WSServer, WSServerClient } from "insite-ws/server";
 import type { IncomingTransfer } from "./IncomingTransfer";
 import type { OutgoingTransfer } from "./OutgoingTransfer";
-
-export type ParametersWithoutFirst<T extends (...args: any) => any> =
-	T extends (first: any, ...args: infer P) => any ? P : never;
 
 export type ArrayBufferWithLength = ArrayBuffer & {
 	length?: number;
@@ -23,8 +22,8 @@ export type OutgoingData =
 export type OutgoingChunk = ArrayBufferWithLength | Buffer | string;
 
 export type OutgoingTransferProps<
-	WSORWSSC extends WS | WSServerClient,
-	T extends OutgoingTransfer<WSORWSSC>,
+	Socket extends WS | WSServerClient,
+	T extends OutgoingTransfer<Socket>,
 	Types extends TransferTypes,
 > = {
 	data: OutgoingData;
@@ -37,56 +36,46 @@ export type OutgoingTransferProps<
 	encoding?: "base64" | "buffer" | "utf8";
 	incomingEncoding?: "base64" | "buffer" | "utf8";
 
-	onBegin?: WSORWSSC extends WS
-		? { (this: WS, transfer: T): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-				): unknown;
-			};
+	onBegin?: Socket extends WS
+		? (this: WS, transfer: T) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+			) => unknown;
 
-	onSenderProgress?: WSORWSSC extends WS
-		? { (this: WS, transfer: T): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-				): unknown;
-			};
+	onSenderProgress?: Socket extends WS
+		? (this: WS, transfer: T) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+			) => unknown;
 
-	onProgress?: WSORWSSC extends WS
-		? { (this: WS, transfer: T): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-				): unknown;
-			};
+	onProgress?: Socket extends WS
+		? (this: WS, transfer: T) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+			) => unknown;
 
-	onEnd?: WSORWSSC extends WS
-		? { (this: WS, transfer: T): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-				): unknown;
-			};
+	onEnd?: Socket extends WS
+		? (this: WS, transfer: T) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+			) => unknown;
 
-	onError?: WSORWSSC extends WS
-		? { (this: WS, transfer: T, error: Error): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-					error: Error,
-				): unknown;
-			};
+	onError?: Socket extends WS
+		? (this: WS, transfer: T, error: Error) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+				error: Error,
+			) => unknown;
 };
 
 export type OutgoingTransferHandles = {
@@ -114,9 +103,9 @@ export type OutgoingTransferTypes<
 ][];
 
 export type WSWithTransfer<W extends WS> = W & {
-	transfer: <T extends OutgoingTransfer<W>, TP extends TransferTypes>(
+	transfer: <T extends OutgoingTransfer<W>, Types extends TransferTypes>(
 		kind: string,
-		props: OutgoingTransferProps<W, T, TP>,
+		props: OutgoingTransferProps<W, T, Types>,
 	) => T;
 };
 
@@ -154,61 +143,51 @@ export type IncomingTransferTypes<
 > = Partial<Record<Types, IncomingTransferMethods<T>>>;
 
 export type IncomingTransferListener<
-	WSORWSSC extends WS | WSServerClient,
-	T extends IncomingTransfer<WSORWSSC>,
+	Socket extends WS | WSServerClient,
+	T extends IncomingTransfer<Socket>,
 > = {
-	begin?: WSORWSSC extends WS
-		? { (this: WS, transfer: T): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-				): unknown;
-			};
+	begin?: Socket extends WS
+		? (this: WS, transfer: T) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+			) => unknown;
 
-	chunk?: WSORWSSC extends WS
-		? { (this: WS, transfer: T, chunk: IncomingChunk): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-					chunk: IncomingChunk,
-				): unknown;
-			};
+	chunk?: Socket extends WS
+		? (this: WS, transfer: T, chunk: IncomingChunk) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+				chunk: IncomingChunk,
+			) => unknown;
 
-	progress?: WSORWSSC extends WS
-		? { (this: WS, transfer: T, chunk: IncomingChunk): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-					chunk: IncomingChunk,
-				): unknown;
-			};
+	progress?: Socket extends WS
+		? (this: WS, transfer: T, chunk: IncomingChunk) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+				chunk: IncomingChunk,
+			) => unknown;
 
-	end?: WSORWSSC extends WS
-		? { (this: WS, transfer: T): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-				): unknown;
-			};
+	end?: Socket extends WS
+		? (this: WS, transfer: T) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+			) => unknown;
 
-	error?: WSORWSSC extends WS
-		? { (this: WS, transfer: T, error: Error): unknown }
-		: {
-				(
-					this: WSServer<Exclude<WSORWSSC, WS>>,
-					wssc: Exclude<WSORWSSC, WS>,
-					transfer: T,
-					error: Error,
-				): unknown;
-			};
+	error?: Socket extends WS
+		? (this: WS, transfer: T, error: Error) => unknown
+		: (
+				this: WSServer<Exclude<Socket, WS>>,
+				wssc: Exclude<Socket, WS>,
+				transfer: T,
+				error: Error,
+			) => unknown;
 
 	once?: boolean;
 };
@@ -223,5 +202,5 @@ export type IncomingTransferHandles = {
 	removeListener(
 		kind: string,
 		listener: IncomingTransferListener<any, any>,
-	): any;
+	): unknown;
 };

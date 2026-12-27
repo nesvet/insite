@@ -61,10 +61,10 @@ export type RequestQueryParams = Record<string, string>;
 
 export type Middleware =
 	| {
-			[K: string]: Handler | Middleware;
+			[path: string]: Handler | Middleware;
 	  }
 	| {
-			[K: {} & string]: Handler | Middleware;
+			[path: {} & string]: Handler | Middleware;
 	  }
 	| {
 			[K in Method | "ALL"]?: Middleware;

@@ -4,7 +4,9 @@ import type { RequestParams, RequestQueryParams } from "./types";
 
 const pathRegExp = /\/(?:(\*)|:([^/?]+)(\?(.*))?)/g;
 
-function subPathToRegExpSource(path: string, index = 0): string {
+function subPathToRegExpSource(path: string, firstIndex = 0): string {
+	let index = firstIndex;
+
 	return path.replaceAll(
 		pathRegExp,
 		(_, wildcard, param, optional, subPath) => {
@@ -27,7 +29,7 @@ export function pathToRegExp(path: string) {
 
 const wildcardKeyRegExp = /^__/;
 
-export function extractUrlParams(request: Request<any>): RequestParams {
+export function extractUrlParams(request: Request<unknown>): RequestParams {
 	const match = request[matchSymbol];
 
 	if (match) {
@@ -47,7 +49,7 @@ export function extractUrlParams(request: Request<any>): RequestParams {
 
 export function extractQueryParams({
 	querystring,
-}: Request<any>): RequestQueryParams {
+}: Request<unknown>): RequestQueryParams {
 	return (
 		querystring?.split("&").reduce((queryParams, pair) => {
 			const [key, value] = pair.split("=");
@@ -65,7 +67,7 @@ export function extractQueryParams({
 
 export function extractBearerToken({
 	headers: { authorization },
-}: Request<any>) {
+}: Request<unknown>) {
 	if (authorization?.indexOf("Bearer ") === 0) return authorization.slice(7);
 
 	return null;

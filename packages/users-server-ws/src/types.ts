@@ -18,14 +18,17 @@ import type {
 import type { UsersServer } from "./UsersServer";
 import type { WSSCWithUser } from "./WSSCWithUser";
 
-export type Options<AS extends AbilitiesSchema> = {
-	wss: WithOptionalOnTransfer<WSServer<WSSCWithUser<AS>>, WSSCWithUser<AS>>;
+export type Options<Schema extends AbilitiesSchema> = {
+	wss: WithOptionalOnTransfer<
+		WSServer<WSSCWithUser<Schema>>,
+		WSSCWithUser<Schema>
+	>;
 	collections?: Collections;
 
 	/** Is server public  */
 	public?: boolean;
 
-	users: Users<AS> | UsersOptions<AS>;
+	users: Users<Schema> | UsersOptions<Schema>;
 	publication?: UsersPublicationOptions;
 	extendedPublication?: UsersExtendedPublicationOptions;
 	userPublication?: UserPublicationOptions;
@@ -36,12 +39,12 @@ export type Options<AS extends AbilitiesSchema> = {
 		publication?: OrgsPublicationOptions;
 		extendedPublication?: OrgsExtendedPublicationOptions;
 	};
-	incomingTransport?: IncomingTransport<WSSCWithUser<AS>>;
+	incomingTransport?: IncomingTransport<WSSCWithUser<Schema>>;
 };
 
 type OptionsWithoutPublicOnly = AnyProp & { public?: false };
 
-export type OmitRedundant<US, O> = ExtendsOrOmit<
+export type OmitRedundant<Instance, O> = ExtendsOrOmit<
 	O,
 	OptionsWithoutPublicOnly,
 	| "abilitiesPublication"
@@ -51,10 +54,10 @@ export type OmitRedundant<US, O> = ExtendsOrOmit<
 	| "sessionsPublication"
 	| "usersExtendedPublication"
 	| "usersPublication",
-	US
+	Instance
 >;
 
 export type UsersServerWithActualProps<
-	AS extends AbilitiesSchema,
-	O extends Options<AS>,
-> = OmitRedundant<UsersServer<AS>, O>;
+	Schema extends AbilitiesSchema,
+	O extends Options<Schema>,
+> = OmitRedundant<UsersServer<Schema>, O>;

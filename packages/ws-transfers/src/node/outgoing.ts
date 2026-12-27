@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import { createReadStream, existsSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
@@ -11,8 +13,8 @@ import type { OutgoingTransferTypes } from "../types";
 import type { NodeTransferTypes } from "./types";
 
 class NodeOutgoingTransfer<
-	WSORWSSC extends WS | WSServerClient,
-> extends OutgoingTransfer<WSORWSSC> {
+	Socket extends WS | WSServerClient,
+> extends OutgoingTransfer<Socket> {
 	stream?: Readable = this.stream;
 	isBuffer?: boolean = this.isBuffer || false;
 
@@ -52,7 +54,7 @@ class NodeOutgoingTransfer<
 
 		[
 			"file",
-			(data) => typeof data == "string" && existsSync(data),
+			(data) => typeof data === "string" && existsSync(data),
 			{
 				async setup() {
 					const fileName = this.data as string;
@@ -90,12 +92,13 @@ class NodeOutgoingTransfer<
 }
 
 class NodeOutgoingTransport<
-	WSORWSSC extends WS | WSServerClient,
+	Socket extends WS | WSServerClient,
 > extends OutgoingTransport<
-	WSORWSSC,
-	NodeOutgoingTransfer<WSORWSSC>,
+	Socket,
+	NodeOutgoingTransfer<Socket>,
 	NodeTransferTypes
 > {
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = NodeOutgoingTransfer;
 }
 

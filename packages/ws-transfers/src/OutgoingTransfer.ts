@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the listeners of a client and of a server differ in arguments, and one code calls both
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import { uid } from "@nesvet/n";
 import type { WS } from "insite-ws/client";
 import type { WSServerClient } from "insite-ws/server";
@@ -15,9 +18,9 @@ import type {
 
 // FIXME
 
-export class OutgoingTransfer<WSORWSSC extends WS | WSServerClient> {
+export class OutgoingTransfer<Socket extends WS | WSServerClient> {
 	constructor(
-		ws: WSORWSSC,
+		ws: Socket,
 		kind: string,
 		{
 			data,
@@ -34,7 +37,7 @@ export class OutgoingTransfer<WSORWSSC extends WS | WSServerClient> {
 			onProgress,
 			onEnd,
 			onError,
-		}: OutgoingTransferProps<WSORWSSC, any, any>,
+		}: OutgoingTransferProps<Socket, any, any>,
 		handles: OutgoingTransferHandles,
 	) {
 		this.ws = ws;
@@ -82,7 +85,7 @@ export class OutgoingTransfer<WSORWSSC extends WS | WSServerClient> {
 	#setupPromise;
 
 	id = uid();
-	#methods?: OutgoingTransferMethods<OutgoingTransfer<WSORWSSC>>;
+	#methods?: OutgoingTransferMethods<OutgoingTransfer<Socket>>;
 	isAborted = false;
 	isTransfered = false;
 	confirmResponse?: string;
@@ -251,7 +254,7 @@ export class OutgoingTransfer<WSORWSSC extends WS | WSServerClient> {
 	> = [
 		[
 			"object",
-			(data) => typeof data == "object",
+			(data) => typeof data === "object",
 			{
 				setup() {
 					this.stringStreamer = new StringStreamer(JSON.stringify(this.data), {
@@ -271,7 +274,7 @@ export class OutgoingTransfer<WSORWSSC extends WS | WSServerClient> {
 		[
 			"datauri",
 			(data) =>
-				typeof data == "string" &&
+				typeof data === "string" &&
 				/^data:[\w-.]+\/[\w-.+,]+(?:;base64)?,/.test(data),
 			{
 				setup() {
@@ -295,7 +298,7 @@ export class OutgoingTransfer<WSORWSSC extends WS | WSServerClient> {
 
 		[
 			"string",
-			(data) => typeof data == "string",
+			(data) => typeof data === "string",
 			{
 				setup() {
 					this.stringStreamer = new StringStreamer(this.data as string, {

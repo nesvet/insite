@@ -107,7 +107,9 @@ export class Subject extends Component {
 		unsubscribe(this);
 	}
 
+	// biome-ignore lint/style/useNamingConvention: the part is a component
 	static Avatar = Avatar;
 
+	// biome-ignore lint/style/useNamingConvention: the part is a component
 	static Details = Details;
 }

@@ -1,4 +1,4 @@
-import { _ids, Err, includesAll, isEmpty } from "@nesvet/n";
+import { Err, includesAll, isEmpty } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import {
 	AbilityError,
@@ -13,10 +13,10 @@ import { assertFields, assertIds } from "./fields";
 import { regexps } from "./regexps";
 import type { UsersServer } from "./UsersServer";
 
-export function setupHandlers<AS extends AbilitiesSchema>({
+export function setupHandlers<Schema extends AbilitiesSchema>({
 	wss,
 	users,
-}: UsersServer<AS>) {
+}: UsersServer<Schema>) {
 	const { roles, sessions, avatars, orgs, abilities } = users;
 
 	/* Users */
@@ -59,7 +59,7 @@ export function setupHandlers<AS extends AbilitiesSchema>({
 			if (!user.permissiveIds.includes(userId))
 				throw new SubordinationError("permissiveIds", userId);
 
-			if (typeof newPassword != "string")
+			if (typeof newPassword !== "string")
 				throw new Err("Type of password is incorrect", "password.wrong-type");
 
 			if (!newPassword)
@@ -219,7 +219,7 @@ export function setupHandlers<AS extends AbilitiesSchema>({
 	/* Roles */
 
 	function assertNewRoleId(roleId: unknown) {
-		if (typeof roleId != "string" || !regexps.role.test(roleId))
+		if (typeof roleId !== "string" || !regexps.role.test(roleId))
 			throw new Err("Role ID is incorrect", "role.not-id");
 
 		if (roles.has(roleId))

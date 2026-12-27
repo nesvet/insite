@@ -107,8 +107,9 @@ export class AvatarDialog extends Dialog {
 	handleOpenState = ({ person, file = null }) => ({ person, file });
 
 	#shouldOpenFileDialog = false;
-	onOpen = ({ openFileDialog }) =>
-		openFileDialog && (this.#shouldOpenFileDialog = true);
+	onOpen = ({ openFileDialog }) => {
+		if (openFileDialog) this.#shouldOpenFileDialog = true;
+	};
 
 	#typesAccepted = [
 		"image/jpeg",

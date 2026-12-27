@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the default error has a handler
+
 import type http from "node:http";
 import type https from "node:https";
 import {
@@ -55,8 +57,8 @@ export class HTTPServer {
 			this.server = createServer(HTTPServer.makeProps({ ssl, server }));
 
 			this.server.listen(
-				typeof port == "string"
-					? Number.parseInt(port)
+				typeof port === "string"
+					? Number.parseInt(port, 10)
 					: (port ?? (this.isS ? 443 : 80)),
 				() => showServerListeningMessage(this),
 			);
@@ -72,7 +74,7 @@ export class HTTPServer {
 
 		if (errors)
 			for (const statusCodeString of Object.keys(errors)) {
-				const statusCode = Number.parseInt(statusCodeString);
+				const statusCode = Number.parseInt(statusCodeString, 10);
 				if (statusCode)
 					if (this.#errors[statusCode])
 						Object.assign(this.#errors[statusCode], errors[statusCode]);
@@ -207,7 +209,7 @@ export class HTTPServer {
 		default: {
 			statusCode: 400,
 			body: "Bad Request",
-			handler(request, response, { statusCode, headers, body }) {
+			handler(_request, response, { statusCode, headers, body }) {
 				return response.give(body, headers, statusCode);
 			},
 		},
@@ -256,11 +258,14 @@ export class HTTPServer {
 	/** Add request listener */
 	addRequestListener(
 		method: Method | "ALL",
-		regExp: RegExpOrString,
+		regExpOrPath: RegExpOrString,
 		handler: Handler,
 		priority = 0,
 	) {
-		if (typeof regExp == "string") regExp = pathToRegExp(regExp);
+		const regExp =
+			typeof regExpOrPath === "string"
+				? pathToRegExp(regExpOrPath)
+				: regExpOrPath;
 
 		if (method && method !== "ALL") {
 			const methodListeners = this.#listeners[method];
@@ -306,9 +311,9 @@ export class HTTPServer {
 					);
 			middleware.bindTo?.(this);
 		} else if (isTupleMiddlewareOrArray(middleware)) {
-			if (isTupleMiddleware(middleware)) middleware = [middleware];
+			const tuples = isTupleMiddleware(middleware) ? [middleware] : middleware;
 
-			for (const params of middleware)
+			for (const params of tuples)
 				this.addRequestListener(
 					...(isMethod(params[0] as string)
 						? (params as readonly [Method, RegExpOrString, Handler, Priority?])
@@ -328,7 +333,7 @@ export class HTTPServer {
 		prefix: string = "",
 	) {
 		for (const [key, value] of Object.entries(middleware))
-			if (typeof value == "function")
+			if (typeof value === "function")
 				if (isMethod(key)) this.addRequestListener(key, prefix, value);
 				else this.addRequestListener(method, `${prefix}${key}`, value);
 			else if (isMethod(key)) this.#parseMappedMiddleware(value, key, prefix);

@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls, which the types do not show
+
 import { debounce, removeOne, StatefulPromise } from "@nesvet/n";
 import { EventEmitter } from "eventemitter3";
 import {
@@ -40,7 +43,7 @@ import type {
 } from "./types";
 
 type HandleSubscription<T> = (
-	_: any,
+	_: unknown,
 	updated: SubscriptionUpdated<T>,
 	updates: SubscriptionUpdates<T>,
 ) => void;
@@ -143,7 +146,7 @@ export class SubscriptionGroupItem<
 			this.group?.emitUpdate();
 		};
 
-		if (typeof debounceLimit == "number") {
+		if (typeof debounceLimit === "number") {
 			let debouncedUpdated: SubscriptionUpdated<T> | undefined;
 			let group: SubscriptionGroup;
 
@@ -169,7 +172,7 @@ export class SubscriptionGroupItem<
 								added: [...updated.added],
 								deleted: [...updated.deleted],
 							}) as SubscriptionUpdated<T>;
-					else if (typeof updated == "object")
+					else if (typeof updated === "object")
 						if (debouncedUpdated) Object.assign(debouncedUpdated, updated);
 						else debouncedUpdated = { ...updated };
 					else debouncedUpdated = updated;
@@ -301,21 +304,21 @@ export class SubscriptionGroupItem<
 					switch (this.type) {
 						case "array":
 							(this.handle as SubscriptionHandle<"array">).call(
-								this.group!,
+								this.group,
 								updated as SubscriptionArrayUpdated,
 								this.group!,
 							);
 							break;
 						case "map":
 							(this.handle as SubscriptionHandle<"map">).call(
-								this.group!,
+								this.group,
 								updated as SubscriptionMapUpdated,
 								this.group!,
 							);
 							break;
 						default:
 							(this.handle as SubscriptionHandle<"object">).call(
-								this.group!,
+								this.group,
 								updated as SubscriptionObjectUpdated,
 								this.group!,
 							);
@@ -343,21 +346,21 @@ export class SubscriptionGroupItem<
 				switch (this.type) {
 					case "array":
 						(this.handle as SubscriptionHandle<"array">).call(
-							this.group!,
+							this.group,
 							this.#loadUpdated as SubscriptionArrayUpdated,
 							this.group!,
 						);
 						break;
 					case "map":
 						(this.handle as SubscriptionHandle<"map">).call(
-							this.group!,
+							this.group,
 							this.#loadUpdated as SubscriptionMapUpdated,
 							this.group!,
 						);
 						break;
 					default:
 						(this.handle as SubscriptionHandle<"object">).call(
-							this.group!,
+							this.group,
 							this.#loadUpdated as SubscriptionObjectUpdated,
 							this.group!,
 						);
@@ -385,21 +388,21 @@ export class SubscriptionGroupItem<
 			switch (this.type) {
 				case "array":
 					(this.handle as SubscriptionHandle<"array">).call(
-						this.group!,
+						this.group,
 						null,
 						this.group!,
 					);
 					break;
 				case "map":
 					(this.handle as SubscriptionHandle<"map">).call(
-						this.group!,
+						this.group,
 						null,
 						this.group!,
 					);
 					break;
 				default:
 					(this.handle as SubscriptionHandle<"object">).call(
-						this.group!,
+						this.group,
 						null,
 						this.group!,
 					);
@@ -480,22 +483,22 @@ export class SubscriptionGroupItem<
 
 	static {
 		privates.itemLoad = <
-			DP extends Definition<TP>,
-			TP extends SubscriptionType,
+			ItemDefinition extends Definition<ItemType>,
+			ItemType extends SubscriptionType,
 		>(
-			item: SubscriptionGroupItem<TP, DP>,
+			item: SubscriptionGroupItem<ItemType, ItemDefinition>,
 		) => item.#load();
 		privates.itemInit = <
-			DP extends Definition<TP>,
-			TP extends SubscriptionType,
+			ItemDefinition extends Definition<ItemType>,
+			ItemType extends SubscriptionType,
 		>(
-			item: SubscriptionGroupItem<TP, DP>,
+			item: SubscriptionGroupItem<ItemType, ItemDefinition>,
 		) => item.#init();
 		privates.itemUnload = <
-			DP extends Definition<TP>,
-			TP extends SubscriptionType,
+			ItemDefinition extends Definition<ItemType>,
+			ItemType extends SubscriptionType,
 		>(
-			item: SubscriptionGroupItem<TP, DP>,
+			item: SubscriptionGroupItem<ItemType, ItemDefinition>,
 		) => item.#unload();
 	}
 }

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import type { AbilitiesSchema } from "insite-common";
 import type { Document } from "insite-db";
 import type { Session, User } from "insite-users-server";
@@ -18,7 +20,7 @@ import {
 
 const TYPES = ["object", "map"] as const;
 
-export class SubscriptionHandler<AS extends AbilitiesSchema> {
+export class SubscriptionHandler<Schema extends AbilitiesSchema> {
 	constructor(wss: WSServer, withCollections?: boolean) {
 		wss.on("client-connect", this.#handleClientConnect);
 		wss.on("client-session", this.#handleClientSession);
@@ -38,72 +40,106 @@ export class SubscriptionHandler<AS extends AbilitiesSchema> {
 			wss,
 			withCollections
 				? {
-						publish<RA extends any[], D extends Document>(
+						publish<RestArgs extends any[], D extends Document>(
 							...args:
-								| CollectionMapPublicationArgs<AS, D, RA, User<AS>, Session<AS>>
-								| PublicationArgs<AS, RA, User<AS>, Session<AS>>
+								| CollectionMapPublicationArgs<
+										Schema,
+										D,
+										RestArgs,
+										User<Schema>,
+										Session<Schema>
+								  >
+								| PublicationArgs<
+										Schema,
+										RestArgs,
+										User<Schema>,
+										Session<Schema>
+								  >
 						) {
 							return isCollectionMapPublicationArgs(args)
 								? new CollectionMapPublication<
-										AS,
+										Schema,
 										D,
-										RA,
-										User<AS>,
-										Session<AS>
+										RestArgs,
+										User<Schema>,
+										Session<Schema>
 									>(...args)
-								: new Publication<AS, RA, User<AS>, Session<AS>>(...args);
+								: new Publication<
+										Schema,
+										RestArgs,
+										User<Schema>,
+										Session<Schema>
+									>(...args);
 						},
 					}
 				: {
-						publish<RA extends any[]>(
-							...args: PublicationArgs<AS, RA, User<AS>, Session<AS>>
+						publish<RestArgs extends any[]>(
+							...args: PublicationArgs<
+								Schema,
+								RestArgs,
+								User<Schema>,
+								Session<Schema>
+							>
 						) {
-							return new Publication<AS, RA, User<AS>, Session<AS>>(...args);
+							return new Publication<
+								Schema,
+								RestArgs,
+								User<Schema>,
+								Session<Schema>
+							>(...args);
 						},
 					},
 		);
 	}
 
 	#wsSubscriptionMap = new WeakMap<
-		WSSCWithUser<AS, User<AS>, Session<AS>>,
-		Subscriptions<AS>
+		WSSCWithUser<Schema, User<Schema>, Session<Schema>>,
+		Subscriptions<Schema>
 	>();
 
 	renewSubscriptionsFor = (
-		webSockets: WSSCWithUser<AS, User<AS>, Session<AS>>[],
+		webSockets: WSSCWithUser<Schema, User<Schema>, Session<Schema>>[],
 	) => {
 		for (const wssc of webSockets)
 			void this.#wsSubscriptionMap.get(wssc)?.renew();
 	};
 
-	#handleClientConnect = (wssc: WSSCWithUser<AS, User<AS>, Session<AS>>) =>
-		this.#wsSubscriptionMap.set(wssc, new Subscriptions());
+	#handleClientConnect = (
+		wssc: WSSCWithUser<Schema, User<Schema>, Session<Schema>>,
+	) => this.#wsSubscriptionMap.set(wssc, new Subscriptions());
 
-	#handleClientSession = (wssc: WSSCWithUser<AS, User<AS>, Session<AS>>) =>
-		this.#wsSubscriptionMap.get(wssc)?.renew();
+	#handleClientSession = (
+		wssc: WSSCWithUser<Schema, User<Schema>, Session<Schema>>,
+	) => this.#wsSubscriptionMap.get(wssc)?.renew();
 
 	#handleClientSubscribe = (
-		wssc: WSSCWithUser<AS, User<AS>, Session<AS>>,
+		wssc: WSSCWithUser<Schema, User<Schema>, Session<Schema>>,
 		subscriptionType: (typeof TYPES)[number],
 		publicationName: string,
 		i: number | string,
-		restArgs: any[],
+		restArgs: unknown[],
 		immediately?: boolean,
 	) => {
 		if (TYPES.includes(subscriptionType)) {
 			const publication = publications.get(publicationName) as
-				| CollectionMapPublication<AS, Document, any[], User<AS>, Session<AS>>
-				| Publication<AS, any[], User<AS>, Session<AS>>
+				| CollectionMapPublication<
+						Schema,
+						Document,
+						unknown[],
+						User<Schema>,
+						Session<Schema>
+				  >
+				| Publication<Schema, unknown[], User<Schema>, Session<Schema>>
 				| undefined;
 
 			if (publication?.type === subscriptionType) {
 				const subscriptionHandleArgs = [
 					publicationName,
 					[wssc, ...restArgs] as WSSubscriptionArgs<
-						AS,
-						any[],
-						User<AS>,
-						Session<AS>
+						Schema,
+						unknown[],
+						User<Schema>,
+						Session<Schema>
 					>,
 					(data: unknown) =>
 						wssc.sendMessage("s-c" /* subscription changed */, i, data),
@@ -116,26 +152,31 @@ export class SubscriptionHandler<AS extends AbilitiesSchema> {
 						i,
 						isPublicationCollectionMap(publication)
 							? new CollectionMapSubscriptionHandle<
-									AS,
+									Schema,
 									Document,
-									any[],
-									User<AS>,
-									Session<AS>
+									unknown[],
+									User<Schema>,
+									Session<Schema>
 								>(...subscriptionHandleArgs)
-							: new SubscriptionHandle<AS, any[], User<AS>, Session<AS>>(
-									...subscriptionHandleArgs,
-								),
+							: new SubscriptionHandle<
+									Schema,
+									unknown[],
+									User<Schema>,
+									Session<Schema>
+								>(...subscriptionHandleArgs),
 					);
 			}
 		}
 	};
 
 	#handleClientUnsubscribe = (
-		wssc: WSSCWithUser<AS, User<AS>, Session<AS>>,
+		wssc: WSSCWithUser<Schema, User<Schema>, Session<Schema>>,
 		i: number | string,
 	) => this.#wsSubscriptionMap.get(wssc)?.cancel(i);
 
-	#handleClientClose = (wssc: WSSCWithUser<AS, User<AS>, Session<AS>>) => {
+	#handleClientClose = (
+		wssc: WSSCWithUser<Schema, User<Schema>, Session<Schema>>,
+	) => {
 		const subscriptions = this.#wsSubscriptionMap.get(wssc);
 
 		if (!subscriptions) return;

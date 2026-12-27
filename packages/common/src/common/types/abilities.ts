@@ -31,11 +31,11 @@ export type AbilitySchema = CommonSchema & {
 
 export type AbilitiesSchema = readonly AbilitySchema[];
 
-type SettleParam<PS extends AbilityParamSchema> =
-	PS extends AbilityParamNumberSchema
+type SettleParam<ParamSchema extends AbilityParamSchema> =
+	ParamSchema extends AbilityParamNumberSchema
 		? number
-		: PS extends AbilityParamItemsSchema
-			? PS["items"][number]["_id"][]
+		: ParamSchema extends AbilityParamItemsSchema
+			? ParamSchema["items"][number]["_id"][]
 			: never;
 
 type SettleParams<A extends AbilitySchema> =
@@ -46,17 +46,17 @@ type SettleParams<A extends AbilitySchema> =
 type SettleSubAbilities<A extends AbilitySchema> =
 	A["abilities"] extends AbilitiesSchema
 		? Partial<{
-				[SA in A["abilities"][number] as SA["top"] extends true
+				[SubAbility in A["abilities"][number] as SubAbility["top"] extends true
 					? never
-					: SA["_id"]]: SettleAbility<SA>;
+					: SubAbility["_id"]]: SettleAbility<SubAbility>;
 			}>
 		: never;
 
-type SettleAbility<A extends AbilitySchema> = A extends { params: any }
-	? A extends { abilities: any }
+type SettleAbility<A extends AbilitySchema> = A extends { params: unknown }
+	? A extends { abilities: unknown }
 		? SettleParams<A> & SettleSubAbilities<A>
 		: SettleParams<A>
-	: A extends { abilities: any }
+	: A extends { abilities: unknown }
 		? SettleSubAbilities<A>
 		: true;
 
@@ -77,10 +77,10 @@ type TakeAbilitySchema<
 			: object);
 
 export type ScanAbilitySchemas<
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 	ForceTopLevel = false,
 > = Partial<
-	AS extends readonly [
+	Schema extends readonly [
 		infer Head extends AbilitySchema,
 		...infer Tail extends AbilitiesSchema,
 	]
@@ -100,5 +100,5 @@ type BasisAbilities = {
 	};
 };
 
-export type Abilities<AS extends AbilitiesSchema> = BasisAbilities &
-	ScanAbilitySchemas<AS, true>;
+export type Abilities<Schema extends AbilitiesSchema> = BasisAbilities &
+	ScanAbilitySchemas<Schema, true>;

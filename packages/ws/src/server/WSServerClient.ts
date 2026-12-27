@@ -1,6 +1,8 @@
-import { ClientRequest, IncomingMessage } from "node:http";
+// biome-ignore-all lint/suspicious/noExplicitAny: the arguments of a message are known to the app only
+
+import type { ClientRequest, IncomingMessage } from "node:http";
 import { handleMongoError } from "@nesvet/n";
-import { RawData, WebSocket } from "ws";
+import { type RawData, WebSocket } from "ws";
 import {
 	CODES,
 	HEARTBEAT_GAP,
@@ -17,7 +19,7 @@ import {
 	requestListenersSymbol,
 	requestsSymbol,
 } from "./symbols";
-import { WSServer } from "./WSServer";
+import type { WSServer } from "./WSServer";
 
 export class WSServerClient extends WebSocket {
 	on(
@@ -52,7 +54,7 @@ export class WSServerClient extends WebSocket {
 	): this {
 		return super.on(
 			event,
-			listener as (this: WebSocket, ...args: any[]) => void,
+			listener as (this: WebSocket, ...args: unknown[]) => void,
 		);
 	}
 
@@ -119,7 +121,7 @@ export class WSServerClient extends WebSocket {
 	sendRequest(...args: unknown[]) {
 		const lastArg = args.at(-1);
 
-		if (typeof lastArg == "function") {
+		if (typeof lastArg === "function") {
 			WSServerClient.sendRequest.call(
 				this,
 				args.slice(0, -1),

@@ -12,8 +12,8 @@ const permissionsSnapshots = new WeakMap();
 
 const staticUrl = process.env.INSITE_STATIC_URL ?? "";
 
-export class User<AS extends AbilitiesSchema> {
-	constructor(users: Users<AS>, userDoc: UserDoc) {
+export class User<Schema extends AbilitiesSchema> {
+	constructor(users: Users<Schema>, userDoc: UserDoc) {
 		this.#users = users;
 
 		this._id = userDoc._id;
@@ -34,7 +34,7 @@ export class User<AS extends AbilitiesSchema> {
 
 	initials = "";
 	displayLabel = "";
-	org!: Org<AS>;
+	org!: Org<Schema>;
 	job: string = "";
 	avatar: string | null = null;
 	avatarUrl: string | null = null;
@@ -44,21 +44,21 @@ export class User<AS extends AbilitiesSchema> {
 	isUser = true;
 	isRoot?: boolean;
 
-	roles = new Set<Role<AS>>();
-	ownRoles: Role<AS>[] = [];
+	roles = new Set<Role<Schema>>();
+	ownRoles: Role<Schema>[] = [];
 	ownRoleIds: string[] = [];
-	slaveRoles = new Set<Role<AS>>();
+	slaveRoles = new Set<Role<Schema>>();
 	slaveRoleIds: string[] = [];
-	abilities: Abilities<AS> = {};
+	abilities: Abilities<Schema> = {};
 
-	slaveOrgs = new Set<Org<AS>>();
-	slaveUsers = new Set<User<AS>>();
-	slaves = new Set<Org<AS> | User<AS>>();
+	slaveOrgs = new Set<Org<Schema>>();
+	slaveUsers = new Set<User<Schema>>();
+	slaves = new Set<Org<Schema> | User<Schema>>();
 
 	slaveIds: string[] = [];
 	permissiveIds: string[] = [];
 
-	sessions = new Set<Session<AS>>();
+	sessions = new Set<Session<Schema>>();
 
 	isOnline = false;
 
@@ -73,7 +73,7 @@ export class User<AS extends AbilitiesSchema> {
 	}: Partial<UserDoc>) {
 		Object.assign(this, restProps);
 
-		let isEmailUpdated;
+		let isEmailUpdated = false;
 		if (email && this.email !== email) {
 			this.#users.byEmail.delete(this.email);
 			this.email = email;
@@ -81,8 +81,8 @@ export class User<AS extends AbilitiesSchema> {
 			isEmailUpdated = true;
 		}
 
-		let isNameUpdated;
-		let isLastNameUpdated;
+		let isNameUpdated = false;
+		let isLastNameUpdated = false;
 		if (
 			name &&
 			(this.name.first !== name.first ||
@@ -107,7 +107,7 @@ export class User<AS extends AbilitiesSchema> {
 				this.name.middle ||
 				this.email;
 
-		let isRolesUpdated;
+		let isRolesUpdated = false;
 		if (ownRoleIds) {
 			this.ownRoleIds = ownRoleIds;
 
@@ -123,7 +123,7 @@ export class User<AS extends AbilitiesSchema> {
 			}
 		}
 
-		let isOrgUpdated;
+		let isOrgUpdated = false;
 		if (orgId !== undefined && this.org?._id !== orgId) {
 			this.org?.users.delete(this);
 			this.org =
@@ -216,7 +216,7 @@ export class User<AS extends AbilitiesSchema> {
 
 		this.slaveIds = [...slaveIds];
 
-		const permissiveOrgIds = [];
+		const permissiveOrgIds: string[] = [];
 		if (this.org._id) {
 			permissiveOrgIds.push(this.org._id);
 			for (const slaveOrg of this.org.slaveOrgs)
@@ -243,7 +243,7 @@ export class User<AS extends AbilitiesSchema> {
 	trimSessions() {
 		const sessionsLimit = this.abilities.login?.sessionsLimit;
 
-		if (typeof sessionsLimit == "number" && this.sessions.size > sessionsLimit)
+		if (typeof sessionsLimit === "number" && this.sessions.size > sessionsLimit)
 			return this.#users.sessions.collection.deleteMany({
 				_id: {
 					$in: _ids(

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the options of any app fit here, whatever its schema of abilities
+
 import type { AnyProp, ExtendsOrOmit } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import type { Config, Schema as ConfigSchema } from "insite-config";
@@ -33,29 +35,31 @@ import type {
 	WithTransfer,
 } from "insite-ws-transfers";
 
-type DB = DBOptions;
+type Db = DBOptions;
 type WSSSubscriptions = true;
 type WSSIncomingTransport = IncomingTransportOptions | true;
 type WSSOutgoingTransport = true;
-type WSS<AS extends AbilitiesSchema> = WSServerOptions<WSSCWithUser<AS>> & {
+type Wss<Schema extends AbilitiesSchema> = WSServerOptions<
+	WSSCWithUser<Schema>
+> & {
 	subscriptions?: WSSSubscriptions | null;
 	incomingTransport?: WSSIncomingTransport | null;
 	outgoingTransport?: WSSOutgoingTransport | null;
 };
-type UsersServer<AS extends AbilitiesSchema> = Omit<
-	UsersServerOptions<AS>,
+type UsersServer<Schema extends AbilitiesSchema> = Omit<
+	UsersServerOptions<Schema>,
 	"collections" | "incomingTransport" | "users" | "wss"
 >;
-type Users<AS extends AbilitiesSchema> = UsersOptions<AS> & {
-	server?: UsersServer<AS>;
+type Users<Schema extends AbilitiesSchema> = UsersOptions<Schema> & {
+	server?: UsersServer<Schema>;
 };
-type Cookie<AS extends AbilitiesSchema> = Omit<
-	CookieSetterOptions<AS>,
+type Cookie<Schema extends AbilitiesSchema> = Omit<
+	CookieSetterOptions<Schema>,
 	"usersServer"
 > & {
 	middleware?: CookieMiddlewareOptions;
 };
-type HTTP =
+type Http =
 	| (HTTPServerOptions & {
 			static?: StaticMiddlewareOptions | null;
 			template?: TemplateMiddlewareOptions | null;
@@ -63,26 +67,26 @@ type HTTP =
 	  })
 	| true;
 
-export type Options<AS extends AbilitiesSchema> = {
-	db?: DB;
+export type Options<Schema extends AbilitiesSchema> = {
+	db?: Db;
 	config?: ConfigSchema | null;
 	ssl?: {
 		cert: string;
 		key: string;
 	};
 	port?: number | string;
-	wss?: WSS<AS>;
-	users?: Users<AS>;
-	cookie?: Cookie<AS> | null;
-	http?: HTTP;
+	wss?: Wss<Schema>;
+	users?: Users<Schema>;
+	cookie?: Cookie<Schema> | null;
+	http?: Http;
 
 	/** Is server public */
 	public?: boolean;
 };
 
-type OptionsWithDB = AnyProp & { db: DB };
+type OptionsWithDB = AnyProp & { db: Db };
 type OptionsWithConfig = OptionsWithDB & { config: ConfigSchema };
-type OptionsWithWSS = AnyProp & { wss: WSS<any> };
+type OptionsWithWSS = AnyProp & { wss: Wss<any> };
 type OptionsWithWSSSubscriptionHandler = AnyProp & {
 	wss: AnyProp & { subscriptions?: WSSSubscriptions };
 };
@@ -100,7 +104,7 @@ type OptionsWithUsers = AnyProp & OptionsWithDB & { users: Users<any> };
 type OptionsWithUsersServer = OptionsWithDB &
 	OptionsWithUsers &
 	OptionsWithWSSSubscriptionHandler;
-type OptionsWithHTTP = AnyProp & { http: HTTP };
+type OptionsWithHTTP = AnyProp & { http: Http };
 type OptionsWithCookie = OptionsWithHTTP &
 	OptionsWithUsersServer & { cookie?: Cookie<any> };
 
@@ -157,41 +161,41 @@ export type ServerConfig<O extends Options<any>> = Config<
 
 type OptionalPublish<
 	O,
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 	W,
 > = O extends OptionsWithWSSSubscriptionHandler
 	? O extends OptionsWithDB
-		? WithPublishCollection<W, AS>
-		: WithPublish<W, AS>
+		? WithPublishCollection<W, Schema>
+		: WithPublish<W, Schema>
 	: W;
 
 type OptionalTransfer<
 	O,
-	WSSC extends WSServerClient,
+	Client extends WSServerClient,
 	W,
-> = O extends OptionsWithWSSOutgoingTransport ? WithTransfer<W, WSSC> : W;
+> = O extends OptionsWithWSSOutgoingTransport ? WithTransfer<W, Client> : W;
 
 type OptionalOnTransfer<
 	O,
-	WSSC extends WSServerClient,
+	Client extends WSServerClient,
 	W,
-> = O extends OptionsWithWSSIncomingTransport ? WithOnTransfer<W, WSSC> : W;
+> = O extends OptionsWithWSSIncomingTransport ? WithOnTransfer<W, Client> : W;
 
 export type WSServerWithActualProps<
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 	O,
-	WSSC extends WSServerClient = WSSCWithUser<AS>,
+	Client extends WSServerClient = WSSCWithUser<Schema>,
 > = OptionalPublish<
 	O,
-	AS,
-	OptionalTransfer<O, WSSC, OptionalOnTransfer<O, WSSC, WSServer<WSSC>>>
+	Schema,
+	OptionalTransfer<O, Client, OptionalOnTransfer<O, Client, WSServer<Client>>>
 >;
 
 export type UsersServerWithActualProps<
-	AS extends AbilitiesSchema,
-	O extends Options<AS>,
+	Schema extends AbilitiesSchema,
+	O extends Options<Schema>,
 > = USWAP<
-	AS,
+	Schema,
 	O extends OptionsWithUsersServer
 		? (O["public"] extends boolean
 				? {
@@ -199,7 +203,7 @@ export type UsersServerWithActualProps<
 					}
 				: object) &
 				O["users"]["server"] & {
-					wss: WSServerWithActualProps<AS, O>;
+					wss: WSServerWithActualProps<Schema, O>;
 					users: Omit<O["users"], "server">;
 				}
 		: never

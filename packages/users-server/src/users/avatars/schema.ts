@@ -1,4 +1,4 @@
-import { CollectionSchema } from "insite-db";
+import type { CollectionSchema } from "insite-db";
 import { regexps } from "../../lib";
 
 export const schema: CollectionSchema = {

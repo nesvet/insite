@@ -3,8 +3,8 @@ import type { User } from "../users/User";
 import type { Sessions } from "./Sessions";
 import type { SessionDoc } from "./types";
 
-export class Session<AS extends AbilitiesSchema> {
-	constructor(sessions: Sessions<AS>, sessionDoc: SessionDoc) {
+export class Session<Schema extends AbilitiesSchema> {
+	constructor(sessions: Sessions<Schema>, sessionDoc: SessionDoc) {
 		const user = sessions.users.get(sessionDoc.user);
 
 		if (user) {
@@ -23,7 +23,7 @@ export class Session<AS extends AbilitiesSchema> {
 	}
 
 	_id!: string;
-	user!: User<AS>;
+	user!: User<Schema>;
 	isOnline = false;
 
 	userAgent!: string;
@@ -32,7 +32,7 @@ export class Session<AS extends AbilitiesSchema> {
 	prolongedAt!: number;
 	expiresAt!: Date;
 
-	#sessions!: Sessions<AS>;
+	#sessions!: Sessions<Schema>;
 
 	update({ _id, user, isOnline, ...restProps }: Partial<SessionDoc>) {
 		if (isOnline !== undefined && this.isOnline !== isOnline) {

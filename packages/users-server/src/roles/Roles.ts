@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls: the options until `init` ends, the fields in every update
+
 import { deleteProps, getAll, intersection, reAdd, removeAll } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import type {
@@ -19,8 +21,11 @@ function preventDirectDelete() {
 	);
 }
 
-export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
-	constructor(users: Users<AS>, options: RolesOptions = {}) {
+export class Roles<Schema extends AbilitiesSchema> extends Map<
+	string,
+	Role<Schema>
+> {
+	constructor(users: Users<Schema>, options: RolesOptions = {}) {
 		super();
 
 		const { root: rootProps, ...initOptions } = options;
@@ -29,7 +34,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 		this.collections = users.collections;
 		this.abilities = users.abilities;
 
-		this.root = new Role<AS>(this, {
+		this.root = new Role<Schema>(this, {
 			...rootProps,
 			_id: "root",
 			involves: [],
@@ -40,7 +45,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 			createdAt: Date.now(),
 		});
 
-		this.initOptions = initOptions;
+		this.#initOptions = initOptions;
 	}
 
 	users;
@@ -55,7 +60,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 
 	abilities;
 	root;
-	private initOptions?;
+	#initOptions?;
 
 	async init() {
 		if (!this.users.isInited) {
@@ -63,7 +68,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 				schema: customSchema,
 				indexes: customIndexes,
 				collection: collectionOptions,
-			} = this.initOptions!;
+			} = this.#initOptions!;
 
 			if (customSchema) {
 				if (customSchema.required)
@@ -117,7 +122,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 
 			this.collection.onChange(this.#handleCollectionChange);
 
-			delete this.initOptions;
+			this.#initOptions = undefined;
 		}
 	}
 
@@ -131,7 +136,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 	#handleCollectionChange = (next: ChangeStreamDocument<RoleDoc>) => {
 		switch (next.operationType) {
 			case "insert": {
-				new Role<AS>(this, next.fullDocument);
+				this.load(next.fullDocument);
 				break;
 			}
 
@@ -147,15 +152,20 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 
 			case "delete":
 				void this.get(next.documentKey._id)?.delete();
+				break;
+
+			default:
+			/* No other event of the stream changes one document */
 		}
 	};
 
 	load(roleDoc: RoleDoc) {
-		new Role<AS>(this, roleDoc);
+		// biome-ignore lint/correctness/noUnusedInstantiation: the constructor adds the instance to this map
+		new Role<Schema>(this, roleDoc);
 	}
 
-	resolve(role: Role<AS>, involvedBy: Role<AS>[]) {
-		involvedBy = [role, ...involvedBy];
+	resolve(role: Role<Schema>, involvedByOfRole: Role<Schema>[]) {
+		const involvedBy = [role, ...involvedByOfRole];
 
 		for (const involvedRoleId of role.ownInvolveIds) {
 			const involvedRole = this.get(involvedRoleId);
@@ -172,9 +182,9 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 		}
 	}
 
-	sorted: Role<AS>[] = [];
+	sorted: Role<Schema>[] = [];
 
-	#sortRoles(a: Role<AS>, b: Role<AS>) {
+	#sortRoles(a: Role<Schema>, b: Role<Schema>) {
 		return (
 			b.involves.size - a.involves.size ||
 			(a.title && b.title
@@ -285,7 +295,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 			abilities?: GenericAbilities;
 		};
 
-		if (abilities && typeof abilities == "object")
+		if (abilities && typeof abilities === "object")
 			(updates as unknown as { abilities: GenericAbilities }).abilities =
 				this.abilities.adjust(abilities);
 
@@ -294,8 +304,8 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 		return true;
 	}
 
-	deleteRole(role: Role<AS> | string) {
-		const _id = typeof role == "string" ? role : role._id;
+	deleteRole(role: Role<Schema> | string) {
+		const _id = typeof role === "string" ? role : role._id;
 
 		return this.collection.bulkWrite([
 			{
@@ -311,7 +321,7 @@ export class Roles<AS extends AbilitiesSchema> extends Map<string, Role<AS>> {
 	cleanUpIds(ids: string[]) {
 		const roles = intersection(this.sorted, getAll(this, ids, true));
 
-		const cleanedUpIds = [];
+		const cleanedUpIds: string[] = [];
 
 		for (const role of roles)
 			if (

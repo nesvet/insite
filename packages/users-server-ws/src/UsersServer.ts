@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: `init` is a field of this class, and `collections` come with the options that have no ready `users`
+
 import type { AbilitiesSchema } from "insite-common";
 import { type Session, type User, Users } from "insite-users-server";
 import { setupHandlers } from "./handlers";
@@ -14,28 +16,28 @@ import {
 import type { OmitRedundant, Options } from "./types";
 import type { WSSCWithUser } from "./WSSCWithUser";
 
-export class UsersServer<AS extends AbilitiesSchema> {
-	constructor(options: Options<AS>) {
+export class UsersServer<Schema extends AbilitiesSchema> {
+	constructor(options: Options<Schema>) {
 		this.#initPromise = this.init!(options);
 	}
 
-	#userWsMap = new WeakMap<User<AS>, Set<WSSCWithUser<AS>>>();
-	#sessionsWsMap = new WeakMap<Session<AS>, Set<WSSCWithUser<AS>>>();
+	#userWsMap = new WeakMap<User<Schema>, Set<WSSCWithUser<Schema>>>();
+	#sessionsWsMap = new WeakMap<Session<Schema>, Set<WSSCWithUser<Schema>>>();
 
-	wss!: Options<AS>["wss"];
-	users!: Users<AS>;
-	incomingTransport!: Options<AS>["incomingTransport"];
+	wss!: Options<Schema>["wss"];
+	users!: Users<Schema>;
+	incomingTransport!: Options<Schema>["incomingTransport"];
 
-	abilitiesPublication!: AbilitiesPublication<AS>;
-	rolesPublication!: RolesPublication<AS>;
-	usersPublication!: UsersPublication<AS>;
-	usersExtendedPublication!: UsersExtendedPublication<AS>;
-	userPublication!: UserPublication<AS>;
-	orgsPublication!: OrgsPublication<AS>;
-	orgsExtendedPublication!: OrgsExtendedPublication<AS>;
-	sessionsPublication!: SessionsPublication<AS>;
+	abilitiesPublication!: AbilitiesPublication<Schema>;
+	rolesPublication!: RolesPublication<Schema>;
+	usersPublication!: UsersPublication<Schema>;
+	usersExtendedPublication!: UsersExtendedPublication<Schema>;
+	userPublication!: UserPublication<Schema>;
+	orgsPublication!: OrgsPublication<Schema>;
+	orgsExtendedPublication!: OrgsExtendedPublication<Schema>;
+	sessionsPublication!: SessionsPublication<Schema>;
 
-	init? = async (options: Options<AS>) => {
+	init? = async (options: Options<Schema>) => {
 		const {
 			wss,
 			collections,
@@ -64,39 +66,39 @@ export class UsersServer<AS extends AbilitiesSchema> {
 		for (const user of this.users.values()) this.#handleUserCreate(user);
 
 		if (!isPublic) {
-			this.abilitiesPublication = new AbilitiesPublication<AS>(
+			this.abilitiesPublication = new AbilitiesPublication<Schema>(
 				this.users.abilities,
 			);
-			this.rolesPublication = new RolesPublication<AS>(
+			this.rolesPublication = new RolesPublication<Schema>(
 				this.users.roles,
 				rolesPublicationOptions,
 			);
-			this.usersPublication = new UsersPublication<AS>(
+			this.usersPublication = new UsersPublication<Schema>(
 				this.users,
 				publicationOptions,
 			);
-			this.usersExtendedPublication = new UsersExtendedPublication<AS>(
+			this.usersExtendedPublication = new UsersExtendedPublication<Schema>(
 				this.users,
 				extendedPublicationOptions,
 			);
-			this.orgsPublication = new OrgsPublication<AS>(
+			this.orgsPublication = new OrgsPublication<Schema>(
 				this.users.orgs,
 				orgsPublicationOptions,
 			);
-			this.orgsExtendedPublication = new OrgsExtendedPublication<AS>(
+			this.orgsExtendedPublication = new OrgsExtendedPublication<Schema>(
 				this.users.orgs,
 				orgsExtendedPublicationOptions,
 			);
-			this.sessionsPublication = new SessionsPublication<AS>(
+			this.sessionsPublication = new SessionsPublication<Schema>(
 				this.users.sessions,
 			);
 
 			this.users.on("user-is-online", this.#handleUserIsOnline);
 
-			setupHandlers<AS>(this);
+			setupHandlers<Schema>(this);
 		}
 
-		this.userPublication = new UserPublication<AS>(this.users, {
+		this.userPublication = new UserPublication<Schema>(this.users, {
 			public: isPublic,
 			...userPublicationOptions,
 		});
@@ -122,7 +124,7 @@ export class UsersServer<AS extends AbilitiesSchema> {
 		userAgent,
 		remoteAddress,
 		sessionProps,
-	}: WSSCWithUser<AS>) {
+	}: WSSCWithUser<Schema>) {
 		return {
 			userAgent,
 			remoteAddress,
@@ -132,13 +134,14 @@ export class UsersServer<AS extends AbilitiesSchema> {
 	}
 
 	setSession(
-		wssc: WSSCWithUser<AS>,
-		session: Session<AS> | string | null | undefined,
+		wssc: WSSCWithUser<Schema>,
+		sessionOrId: Session<Schema> | string | null | undefined,
 		shouldProlong?: boolean,
 	) {
-		if (session === null) session = undefined;
-		else if (typeof session == "string")
-			session = this.users.sessions.get(session);
+		const session =
+			typeof sessionOrId === "string"
+				? this.users.sessions.get(sessionOrId)
+				: (sessionOrId ?? undefined);
 
 		if (wssc.session !== session) {
 			if (wssc.session) this.#sessionsWsMap.get(wssc.session)?.delete(wssc);
@@ -151,7 +154,7 @@ export class UsersServer<AS extends AbilitiesSchema> {
 				this.#userWsMap.get(session.user)?.add(wssc);
 
 				const sockets =
-					this.#sessionsWsMap.get(session) ?? new Set<WSSCWithUser<AS>>();
+					this.#sessionsWsMap.get(session) ?? new Set<WSSCWithUser<Schema>>();
 				sockets.add(wssc);
 				this.#sessionsWsMap.set(session, sockets);
 
@@ -169,10 +172,10 @@ export class UsersServer<AS extends AbilitiesSchema> {
 		}
 	}
 
-	#handleUserCreate = (user: User<AS>) =>
-		this.#userWsMap.set(user, new Set<WSSCWithUser<AS>>());
+	#handleUserCreate = (user: User<Schema>) =>
+		this.#userWsMap.set(user, new Set<WSSCWithUser<Schema>>());
 
-	#handleUserIsOnline = ({ _id, isOnline }: User<AS>) => {
+	#handleUserIsOnline = ({ _id, isOnline }: User<Schema>) => {
 		const updates = { _id, isOnline };
 
 		for (const usersSubscription of this.usersPublication.subscriptions) {
@@ -182,13 +185,13 @@ export class UsersServer<AS extends AbilitiesSchema> {
 		}
 	};
 
-	#handleSessionDelete = (session: Session<AS>) => {
+	#handleSessionDelete = (session: Session<Schema>) => {
 		const sockets = this.#sessionsWsMap.get(session);
 
 		if (sockets) for (const wssc of sockets) this.setSession(wssc, null);
 	};
 
-	#handleUserPermissionsChange = (user: User<AS>) => {
+	#handleUserPermissionsChange = (user: User<Schema>) => {
 		const webSockets = this.#userWsMap.get(user);
 
 		if (webSockets)
@@ -196,7 +199,7 @@ export class UsersServer<AS extends AbilitiesSchema> {
 	};
 
 	#handleClientRequestLogin = async (
-		wssc: WSSCWithUser<AS>,
+		wssc: WSSCWithUser<Schema>,
 		email: string,
 		password: string,
 	) => {
@@ -211,7 +214,7 @@ export class UsersServer<AS extends AbilitiesSchema> {
 		}
 	};
 
-	#handleClientRequestLogout = async (wssc: WSSCWithUser<AS>) => {
+	#handleClientRequestLogout = async (wssc: WSSCWithUser<Schema>) => {
 		if (wssc.session) {
 			await this.users.logout(wssc.session);
 
@@ -219,17 +222,19 @@ export class UsersServer<AS extends AbilitiesSchema> {
 		}
 	};
 
-	#handleClientClosed = async (wssc: WSSCWithUser<AS>) => {
+	#handleClientClosed = async (wssc: WSSCWithUser<Schema>) => {
 		await wssc.session?.offline();
 		this.setSession(wssc, null);
 	};
 
 	static init<
-		IAS extends AbilitiesSchema,
-		IO extends Options<IAS>,
-		IUS extends UsersServer<IAS>,
-	>(options: IO): Promise<OmitRedundant<IUS, IO>> {
-		const usersServer = new UsersServer(options) as IUS;
+		InitSchema extends AbilitiesSchema,
+		InitOptions extends Options<InitSchema>,
+		InitUsersServer extends UsersServer<InitSchema>,
+	>(
+		options: InitOptions,
+	): Promise<OmitRedundant<InitUsersServer, InitOptions>> {
+		const usersServer = new UsersServer(options) as InitUsersServer;
 
 		return usersServer.whenReady();
 	}

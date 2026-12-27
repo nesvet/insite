@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the overload that takes a name requires a value
+
 import { ServerResponse } from "node:http";
 import { pipeline, Readable } from "node:stream";
 import { cleanup } from "@nesvet/n";
@@ -30,7 +32,7 @@ export class Response extends ServerResponse<Request> {
 		header: Record<string, string[] | string> | string,
 		value?: string[] | string,
 	) {
-		if (typeof header == "string") return this.setHeader(header, value!);
+		if (typeof header === "string") return this.setHeader(header, value!);
 
 		for (const key in header) this.setHeader(key, header[key]);
 
@@ -76,13 +78,13 @@ export class Response extends ServerResponse<Request> {
 	): this;
 	stream(
 		stream: Readable,
-		headers?: ResponseHeaders | number,
-		statusCode = this.statusCode,
+		headersOrStatusCode?: ResponseHeaders | number,
+		statusCodeAfterHeaders?: number,
 	) {
-		if (typeof headers == "number") {
-			statusCode = headers;
-			headers = undefined;
-		}
+		const [headers, statusCode = this.statusCode] =
+			typeof headersOrStatusCode === "number"
+				? [undefined, headersOrStatusCode]
+				: [headersOrStatusCode, statusCodeAfterHeaders];
 
 		this.writeHead(statusCode, headers);
 
@@ -101,15 +103,15 @@ export class Response extends ServerResponse<Request> {
 	): this;
 	give(
 		body: ResponseBody,
-		headers?: ResponseHeaders | number,
-		statusCode = this.statusCode,
+		headersOrStatusCode?: ResponseHeaders | number,
+		statusCodeAfterHeaders?: number,
 	) {
-		if (typeof headers == "number") {
-			statusCode = headers;
-			headers = undefined;
-		}
+		const [headers, statusCode = this.statusCode] =
+			typeof headersOrStatusCode === "number"
+				? [undefined, headersOrStatusCode]
+				: [headersOrStatusCode, statusCodeAfterHeaders];
 
-		return typeof body == "string"
+		return typeof body === "string"
 			? this.text(body, statusCode)
 			: body instanceof Readable
 				? this.stream(body, headers, statusCode)

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import { noop } from "@nesvet/n";
 import {
 	Subscription,
@@ -5,7 +7,7 @@ import {
 	type SubscriptionGroupOptions,
 	type SubscriptionGroupUnparsedDefinition,
 } from "insite-subscriptions-client";
-import { Component, ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 
 type SubscriptionGroupValues = any[] & Record<string, any>;
 

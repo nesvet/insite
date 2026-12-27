@@ -1,15 +1,17 @@
-import { ChangeStreamDocument, Document, Filter, Sort } from "insite-db";
-import { skippedChangeStreamDocuments } from "./CollectionMapPublication";
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls, which the types do not show
+
+import type { ChangeStreamDocument, Document, Filter, Sort } from "insite-db";
 import { SubscriptionHandle } from "./SubscriptionHandle";
+import { skippedChangeStreamDocuments } from "./skippedChangeStreamDocuments";
 import type { Projection, SubscriptionArgs } from "./types";
 
 export class CollectionMapSubscriptionHandle<
 	D extends Document = Document,
-	SA extends SubscriptionArgs = SubscriptionArgs,
-> extends SubscriptionHandle<SA> {
+	Args extends SubscriptionArgs = SubscriptionArgs,
+> extends SubscriptionHandle<Args> {
 	constructor(
 		publicationName: string,
-		args: SA,
+		args: Args,
 		handler: (fetched: unknown) => void,
 		immediately?: boolean,
 	) {

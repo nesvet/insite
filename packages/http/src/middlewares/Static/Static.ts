@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Readable } from "node:stream";
+import type { Readable } from "node:stream";
 import {
 	brotliPreloadSync,
 	getCompressionStreamByEncoding,
@@ -79,7 +79,7 @@ export class StaticMiddleware extends ClassMiddleware {
 
 	#extensions = new Map();
 
-	#resolved = new Map();
+	#resolved = new Map<string, string>();
 
 	#restricted = new Set();
 
@@ -108,8 +108,8 @@ export class StaticMiddleware extends ClassMiddleware {
 		this.#restricted.add(path.join(this.#src, fileName));
 	}
 
-	#preload(fileName: string) {
-		fileName = this.#resolved.get(fileName) ?? path.join(this.#src, fileName);
+	#preload(name: string) {
+		const fileName = this.#resolved.get(name) ?? path.join(this.#src, name);
 
 		try {
 			const { isText } = this.#getExtensionBy(fileName);
@@ -133,7 +133,7 @@ export class StaticMiddleware extends ClassMiddleware {
 	}
 
 	#handler: Handler = (request, response) => {
-		let relativeKey;
+		let relativeKey: string;
 
 		try {
 			relativeKey = decodeURI(request.path).replace(this.#rootRegExp, "");
@@ -142,7 +142,7 @@ export class StaticMiddleware extends ClassMiddleware {
 		}
 
 		const resolvedFileName = this.#resolved.get(relativeKey);
-		let fileName;
+		let fileName: string;
 
 		if (resolvedFileName) fileName = resolvedFileName;
 		else {
@@ -178,7 +178,7 @@ export class StaticMiddleware extends ClassMiddleware {
 				isText && contentEncoding ? preloaded[contentEncoding] : preloaded,
 			);
 
-		return new Promise<boolean | void>((resolve) => {
+		return new Promise<boolean | undefined>((resolve) => {
 			let settled = false;
 			const fail = () => {
 				if (settled) return;
@@ -196,7 +196,7 @@ export class StaticMiddleware extends ClassMiddleware {
 					.on("error", fail);
 
 			stream.on("end", () => {
-				if (!settled) resolve();
+				if (!settled) resolve(undefined);
 			});
 
 			stream.pipe(response);

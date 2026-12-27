@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import type { AbilitiesSchema } from "insite-common";
 import {
 	Collection,
@@ -12,23 +14,26 @@ import type { CollectionMapPublication } from "./CollectionMapPublication";
 import type { Publication } from "./Publication";
 
 export type WSSubscriptionArgs<
-	AS extends AbilitiesSchema,
-	RA extends any[] = any[],
+	Schema extends AbilitiesSchema,
+	RestArgs extends any[] = any[],
 	U = unknown,
 	S = unknown,
-> = [WSSCWithUser<AS, U, S>, ...RA];
+> = [WSSCWithUser<Schema, U, S>, ...RestArgs];
 
 export type PublicationArgs<
-	AS extends AbilitiesSchema,
-	RA extends any[] = any[],
+	Schema extends AbilitiesSchema,
+	RestArgs extends any[] = any[],
 	U = unknown,
 	S = unknown,
-> = [name: string, props?: PublicationProps<WSSubscriptionArgs<AS, RA, U, S>>];
+> = [
+	name: string,
+	props?: PublicationProps<WSSubscriptionArgs<Schema, RestArgs, U, S>>,
+];
 
-export type WithPublish<T, AS extends AbilitiesSchema> = T & {
-	publish<RA extends any[], U = unknown, S = unknown>(
-		...args: PublicationArgs<AS, RA, U, S>
-	): Publication<AS, RA, U, S>;
+export type WithPublish<T, Schema extends AbilitiesSchema> = T & {
+	publish<RestArgs extends any[], U = unknown, S = unknown>(
+		...args: PublicationArgs<Schema, RestArgs, U, S>
+	): Publication<Schema, RestArgs, U, S>;
 };
 
 type QueryProps<D extends Document> = {
@@ -39,9 +44,9 @@ type QueryProps<D extends Document> = {
 };
 
 export type CollectionMapPublicationArgs<
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 	D extends Document,
-	RA extends any[] = any[],
+	RestArgs extends any[] = any[],
 	U = unknown,
 	S = unknown,
 > = [
@@ -49,48 +54,54 @@ export type CollectionMapPublicationArgs<
 	name: string,
 	queryProps?:
 		| ((
-				...args: WSSubscriptionArgs<AS, RA, U, S>
+				...args: WSSubscriptionArgs<Schema, RestArgs, U, S>
+				// biome-ignore lint/suspicious/noConfusingVoidType: the function may have no `return`
 		  ) => QueryProps<D> | false | null | void)
 		| QueryProps<D>
 		| false
 		| null,
 	transform?: (
 		doc: TransformableDoc<D>,
-		args: WSSubscriptionArgs<AS, RA, U, S>,
+		args: WSSubscriptionArgs<Schema, RestArgs, U, S>,
 	) => void,
 ];
 
-export type WithPublishCollection<T, AS extends AbilitiesSchema> = T &
-	WithPublish<T, AS> & {
-		publish<RA extends any[], D extends Document, U = unknown, S = unknown>(
-			...args: CollectionMapPublicationArgs<AS, D, RA, U, S>
-		): CollectionMapPublication<AS, D, RA, U, S>;
+export type WithPublishCollection<T, Schema extends AbilitiesSchema> = T &
+	WithPublish<T, Schema> & {
+		publish<
+			RestArgs extends any[],
+			D extends Document,
+			U = unknown,
+			S = unknown,
+		>(
+			...args: CollectionMapPublicationArgs<Schema, D, RestArgs, U, S>
+		): CollectionMapPublication<Schema, D, RestArgs, U, S>;
 	};
 
 export function isPublicationCollectionMap<
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 	D extends Document,
-	RA extends any[] = any[],
+	RestArgs extends any[] = any[],
 	U = unknown,
 	S = unknown,
 >(
 	publication:
-		| CollectionMapPublication<AS, D, RA, U, S>
-		| Publication<AS, RA, U, S>,
-): publication is CollectionMapPublication<AS, D, RA, U, S> {
+		| CollectionMapPublication<Schema, D, RestArgs, U, S>
+		| Publication<Schema, RestArgs, U, S>,
+): publication is CollectionMapPublication<Schema, D, RestArgs, U, S> {
 	return publication.type === "map";
 }
 
 export function isCollectionMapPublicationArgs<
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 	D extends Document,
-	RA extends any[] = any[],
+	RestArgs extends any[] = any[],
 	U = unknown,
 	S = unknown,
 >(
 	args:
-		| CollectionMapPublicationArgs<AS, D, RA, U, S>
-		| PublicationArgs<AS, RA, U, S>,
-): args is CollectionMapPublicationArgs<AS, D, RA, U, S> {
+		| CollectionMapPublicationArgs<Schema, D, RestArgs, U, S>
+		| PublicationArgs<Schema, RestArgs, U, S>,
+): args is CollectionMapPublicationArgs<Schema, D, RestArgs, U, S> {
 	return args[0] instanceof Collection;
 }

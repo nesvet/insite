@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the listeners of a client and of a server differ in arguments, and one code calls both
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import type { WS } from "insite-ws/client";
 import type { WSServerClient } from "insite-ws/server";
 import {
@@ -16,9 +19,9 @@ import type {
 	TransferTypes,
 } from "./types";
 
-export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
+export class IncomingTransfer<Socket extends WS | WSServerClient> {
 	constructor(
-		ws: WSORWSSC,
+		ws: Socket,
 		kind: string,
 		id: string,
 		{
@@ -29,7 +32,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 			metadata,
 		}: IncomingTransferProps<TransferTypes>,
 		handles: IncomingTransferHandles,
-		listeners: Set<IncomingTransferListener<WSORWSSC, any>>,
+		listeners: Set<IncomingTransferListener<Socket, any>>,
 	) {
 		this.ws = ws;
 		this.#callArgs = ws.isWebSocket ? ([ws] as const) : ([ws.wss, ws] as const);
@@ -65,7 +68,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 	#setupPromise;
 
 	data?: IncomingData;
-	#methods?: IncomingTransferMethods<IncomingTransfer<WSORWSSC>>;
+	#methods?: IncomingTransferMethods<IncomingTransfer<Socket>>;
 	isAborted = false;
 	isAbortedBySender = false;
 	isAbortedByReceiver = false;
@@ -89,9 +92,9 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 	#lastProgress = 0;
 
 	async #setup() {
-		this.#methods = (
-			this.constructor as typeof IncomingTransfer<WSORWSSC>
-		).types[this.type];
+		this.#methods = (this.constructor as typeof IncomingTransfer<Socket>).types[
+			this.type
+		];
 
 		if (this.#methods) await this.#methods.setup.call(this);
 		else throw new Error(`Unknown type of transfer "${String(this.type)}"`);
@@ -133,7 +136,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 
 		const chunkLength = chunk.length;
 		const counted =
-			typeof length == "number" &&
+			typeof length === "number" &&
 			Number.isFinite(length) &&
 			length >= 0 &&
 			length <= chunkLength
@@ -143,7 +146,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 
 		if (
 			nextSize > this.sizeLimit ||
-			(typeof this.size == "number" &&
+			(typeof this.size === "number" &&
 				Number.isFinite(this.size) &&
 				nextSize > this.size)
 		) {
@@ -284,7 +287,7 @@ export class IncomingTransfer<WSORWSSC extends WS | WSServerClient> {
 	}
 
 	async #callErrorListener(
-		listener: IncomingTransferListener<WSORWSSC, any>,
+		listener: IncomingTransferListener<Socket, any>,
 		error: Error,
 	) {
 		await (listener.error as any)?.call(...this.#callArgs, this, error);

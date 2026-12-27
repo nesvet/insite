@@ -72,7 +72,7 @@ export class CookieMiddleware extends ClassMiddleware {
 
 		if (domain) assertCookiePart(domain);
 
-		if (typeof path == "string") assertCookiePart(path);
+		if (typeof path === "string") assertCookiePart(path);
 
 		const cookie = [`${name}=${value}`];
 

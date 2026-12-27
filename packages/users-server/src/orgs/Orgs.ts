@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls: the options until `init` ends, the fields in every update
+
 import {
 	_ids,
 	deleteProps,
@@ -10,10 +12,10 @@ import {
 } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import {
-	ChangeStreamDocument,
-	CollectionIndexes,
+	type ChangeStreamDocument,
+	type CollectionIndexes,
 	newObjectIdString,
-	WatchedCollection,
+	type WatchedCollection,
 } from "insite-db";
 import type { User, Users } from "../users";
 import { Org } from "./Org";
@@ -28,19 +30,22 @@ function preventDirectDelete() {
 	);
 }
 
-export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
-	constructor(users: Users<AS>, options: OrgsOptions = {}) {
+export class Orgs<Schema extends AbilitiesSchema> extends Map<
+	string,
+	Org<Schema>
+> {
+	constructor(users: Users<Schema>, options: OrgsOptions = {}) {
 		super();
 
 		this.users = users;
 		this.collections = users.collections;
 
-		this.preinitOptions = options;
+		this.#preinitOptions = options;
 	}
 
 	users;
 	collections;
-	private preinitOptions?;
+	#preinitOptions?;
 
 	collection!: WatchedCollection<OrgDoc> & {
 		/** @deprecated Direct usage of roles collection.deleteOne is forbidden. Use orgs.deleteOrg instead. */
@@ -50,7 +55,7 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 		deleteMany: typeof preventDirectDelete;
 	};
 
-	null!: Org<AS> & { _id: null };
+	null!: Org<Schema> & { _id: null };
 
 	#isPreinited = false;
 
@@ -63,7 +68,7 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 				indexes: customIndexes,
 				null: nullProps,
 				collection: collectionOptions,
-			} = this.preinitOptions!;
+			} = this.#preinitOptions!;
 
 			if (customSchema) {
 				if (customSchema.required)
@@ -103,7 +108,7 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 			]);
 
 			this.null = Object.assign(
-				new Org<AS>(this, {
+				new Org<Schema>(this, {
 					...nullProps,
 					_id: "",
 					title: "",
@@ -125,7 +130,7 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 
 			for await (const orgDoc of this.collection.find()) this.load(orgDoc);
 
-			delete this.preinitOptions;
+			this.#preinitOptions = undefined;
 		}
 	}
 
@@ -147,7 +152,7 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 	#handleCollectionChange = (next: ChangeStreamDocument<OrgDoc>) => {
 		switch (next.operationType) {
 			case "insert": {
-				new Org<AS>(this, next.fullDocument);
+				this.load(next.fullDocument);
 				break;
 			}
 
@@ -163,15 +168,20 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 
 			case "delete":
 				void this.get(next.documentKey._id)?.delete();
+				break;
+
+			default:
+			/* No other event of the stream changes one document */
 		}
 	};
 
 	load(orgDoc: OrgDoc) {
-		new Org<AS>(this, orgDoc);
+		// biome-ignore lint/correctness/noUnusedInstantiation: the constructor adds the instance to this map
+		new Org<Schema>(this, orgDoc);
 	}
 
-	#resolve(org: Org<AS>, slaveOrgs: Org<AS>[]) {
-		slaveOrgs = [org, ...slaveOrgs];
+	#resolve(org: Org<Schema>, slaveOrgsOfOrg: Org<Schema>[]) {
+		const slaveOrgs = [org, ...slaveOrgsOfOrg];
 
 		for (const ownerOrg of org.ownerOrgs) {
 			this.#resolve(ownerOrg, slaveOrgs);
@@ -179,11 +189,11 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 		}
 	}
 
-	sorted: Org<AS>[] = [];
+	sorted: Org<Schema>[] = [];
 
 	update() {
 		const array = [...this.values()];
-		const sorted = [];
+		const sorted: Org<Schema>[] = [];
 
 		for (const org of array) {
 			org.ownerOrgs.clear();
@@ -228,7 +238,7 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 		if (this.users.isInited) this.users.update();
 	}
 
-	#sortOrgs(a: Org<AS>, b: Org<AS>) {
+	#sortOrgs(a: Org<Schema>, b: Org<Schema>) {
 		return (
 			b.slaveOrgs.size - a.slaveOrgs.size ||
 			(a.title > b.title ? 1 : a.title < b.title ? -1 : 0)
@@ -253,9 +263,9 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 	async updateOrg(
 		_id: string,
 		updates: Omit<OrgDoc, "_id" | "createdAt">,
-		byUser?: User<AS>,
+		byUser?: User<Schema>,
 	) {
-		const org = this.get(_id)!;
+		const org = this.get(_id);
 
 		if (!org) return false;
 
@@ -272,8 +282,8 @@ export class Orgs<AS extends AbilitiesSchema> extends Map<string, Org<AS>> {
 		return true;
 	}
 
-	deleteOrg(org: Org<AS> | string) {
-		const _id = typeof org == "string" ? org : org._id;
+	deleteOrg(org: Org<Schema> | string) {
+		const _id = typeof org === "string" ? org : org._id;
 
 		return this.collection.bulkWrite([
 			{

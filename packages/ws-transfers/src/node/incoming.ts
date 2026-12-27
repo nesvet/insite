@@ -38,7 +38,8 @@ function pipeTo(
 ) {
 	const stream = new TransferStream(writableStream);
 
-	this.streams?.push(stream) ?? (this.streams = [stream]);
+	if (this.streams) this.streams.push(stream);
+	else this.streams = [stream];
 
 	return writableStream;
 }
@@ -56,10 +57,10 @@ const streamMethod: IncomingTransferMethods<
 		this.pipeTo = pipeTo;
 	},
 
-	transformChunk(chunk) {
-		chunk = this.isBuffer
-			? Buffer.from(chunk as string, "base64")
-			: Buffer.from(chunk as string, "base64").toString(
+	transformChunk(encodedChunk) {
+		const chunk = this.isBuffer
+			? Buffer.from(encodedChunk as string, "base64")
+			: Buffer.from(encodedChunk as string, "base64").toString(
 					this.encoding as Exclude<typeof this.encoding, "buffer">,
 				);
 
@@ -76,7 +77,7 @@ const streamMethod: IncomingTransferMethods<
 
 	async done() {
 		if (this.streams) {
-			const promises = [];
+			const promises: Promise<void>[] = [];
 
 			for (const stream of this.streams) {
 				stream.push(null);
@@ -89,12 +90,12 @@ const streamMethod: IncomingTransferMethods<
 };
 
 export class NodeIncomingTransfer<
-	WSORWSSC extends WS | WSServerClient,
-> extends IncomingTransfer<WSORWSSC> {
+	Socket extends WS | WSServerClient,
+> extends IncomingTransfer<Socket> {
 	streams?: TransferStream[];
 	isBuffer?: boolean = this.isBuffer || false;
 	pipeTo?: (
-		this: NodeIncomingTransfer<WSORWSSC>,
+		this: NodeIncomingTransfer<Socket>,
 		writableStream: Writable,
 	) => void = this.pipeTo;
 
@@ -111,12 +112,13 @@ export class NodeIncomingTransfer<
 }
 
 class NodeIncomingTransport<
-	WSORWSSC extends WS | WSServerClient,
+	Socket extends WS | WSServerClient,
 > extends IncomingTransport<
-	WSORWSSC,
-	NodeIncomingTransfer<WSORWSSC>,
+	Socket,
+	NodeIncomingTransfer<Socket>,
 	NodeTransferTypes
 > {
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = NodeIncomingTransfer;
 }
 

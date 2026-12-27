@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls, which the types do not show
+
 import type {
 	ChangeStreamDocument,
 	Document,
@@ -8,7 +10,8 @@ import type {
 import sift from "sift";
 import { CollectionMapSubscriptionHandle } from "./CollectionMapSubscriptionHandle";
 import { Publication } from "./Publication";
-import { SubscriptionHandle } from "./SubscriptionHandle";
+import type { SubscriptionHandle } from "./SubscriptionHandle";
+import { skippedChangeStreamDocuments } from "./skippedChangeStreamDocuments";
 import type {
 	PartialWithId,
 	Projection,
@@ -50,8 +53,8 @@ function projectDocument<D extends Document>(
 
 				projected[key] =
 					subdocument &&
-					typeof subprojection == "object" &&
-					typeof subdocument == "object"
+					typeof subprojection === "object" &&
+					typeof subdocument === "object"
 						? Array.isArray(subdocument)
 							? subdocument.map((item: Document) =>
 									projectDocument(item, subprojection, true, false),
@@ -67,7 +70,7 @@ function projectDocument<D extends Document>(
 			const projected = { ...document } as Record<string, unknown>;
 			for (const key in projection) {
 				const subprojection = projection[key];
-				if (typeof subprojection == "object")
+				if (typeof subprojection === "object")
 					projected[key] = Array.isArray(document[key])
 						? document[key].map((item: Document) =>
 								projectDocument(item, subprojection, false, false),
@@ -82,8 +85,6 @@ function projectDocument<D extends Document>(
 	return document;
 }
 
-export const skippedChangeStreamDocuments = new WeakSet<ChangeStreamDocument>();
-
 type QueryProps<D extends Document> = {
 	query?: Filter<D>;
 	projection?: Projection;
@@ -93,17 +94,17 @@ type QueryProps<D extends Document> = {
 
 export class CollectionMapPublication<
 	D extends Document = Document,
-	SA extends SubscriptionArgs = SubscriptionArgs,
-> extends Publication<SA> {
+	Args extends SubscriptionArgs = SubscriptionArgs,
+> extends Publication<Args> {
 	constructor(
 		collection: WatchedCollection<D>,
 		name: string,
-		queryProps?:
-			| ((...args: SA) => QueryProps<D> | false | null | void)
+		queryProps?: // biome-ignore lint/suspicious/noConfusingVoidType: the function may have no `return`
+			| ((...args: Args) => QueryProps<D> | false | null | void)
 			| QueryProps<D>
 			| false
 			| null,
-		transform?: (doc: TransformableDoc<D>, args: SA) => void,
+		transform?: (doc: TransformableDoc<D>, args: Args) => void,
 	) {
 		super(name);
 
@@ -115,7 +116,7 @@ export class CollectionMapPublication<
 	type = "map";
 
 	collection;
-	declare subscriptions: Set<CollectionMapSubscriptionHandle<D, SA>>;
+	declare subscriptions: Set<CollectionMapSubscriptionHandle<D, Args>>;
 	queryProps;
 	transform;
 
@@ -123,18 +124,18 @@ export class CollectionMapPublication<
 		skippedChangeStreamDocuments.add(next);
 	}
 
-	makeQueryProps(args: SA) {
+	makeQueryProps(args: Args) {
 		const {
 			query = null,
 			projection = null,
 			sort = null,
 			triggers,
-		} = (typeof this.queryProps == "function"
+		} = (typeof this.queryProps === "function"
 			? this.queryProps(...args)
 			: this.queryProps) || {};
 
 		let isProjectionInclusive = false;
-		let fields = null;
+		let fields: Set<string> | null = null;
 		if (projection) {
 			for (const key in projection) {
 				isProjectionInclusive = !!projection[key];
@@ -155,7 +156,7 @@ export class CollectionMapPublication<
 	}
 
 	async fetchSubscription(
-		subscription: SubscriptionHandle<SA>,
+		subscription: SubscriptionHandle<Args>,
 		next: ChangeStreamDocument<D> | null,
 	) {
 		if (
@@ -168,7 +169,7 @@ export class CollectionMapPublication<
 				if (
 					next.operationType === "insert" ||
 					(next.operationType !== "delete" &&
-						subscription.match!(next.fullDocument!))
+						subscription.match!(next.fullDocument))
 				) {
 					const doc = projectDocument(
 						next.fullDocument!,
@@ -237,7 +238,7 @@ export class CollectionMapPublication<
 		);
 	}
 
-	onSubscribe = (subscription: SubscriptionHandle<SA>) => {
+	onSubscribe = (subscription: SubscriptionHandle<Args>) => {
 		if (subscription instanceof CollectionMapSubscriptionHandle) {
 			Object.assign(subscription, this.makeQueryProps(subscription.args));
 
@@ -267,7 +268,7 @@ export class CollectionMapPublication<
 		);
 	}
 
-	onUnsubscribe = (subscription: SubscriptionHandle<SA>) => {
+	onUnsubscribe = (subscription: SubscriptionHandle<Args>) => {
 		if (
 			subscription instanceof CollectionMapSubscriptionHandle &&
 			subscription.query

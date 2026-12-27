@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import type {
 	Updated as SubscriptionArrayUpdated,
 	Updates as SubscriptionArrayUpdates,
@@ -93,7 +95,7 @@ type ResolveObjectValue<T> = T extends { value: infer V }
 				? SubscriptionObjectWithSubscription
 				: SubscriptionObjectWithSubscription;
 
-type ResolveArrayValue<T extends any[]> = T[1] extends object
+type ResolveArrayValue<T extends unknown[]> = T[1] extends object
 	? T[1]
 	: T[1] extends "array"
 		? SubscriptionArrayWithSubscription<any>
@@ -105,17 +107,17 @@ type ResolveArrayValue<T extends any[]> = T[1] extends object
 
 type ResolveValue<U> = U extends object
 	? ResolveObjectValue<U>
-	: U extends any[]
+	: U extends unknown[]
 		? ResolveArrayValue<U>
 		: never;
 
-export type ParseValues<T extends Array<any[] | object>> =
+export type ParseValues<T extends Array<unknown[] | object>> =
 	T & {
 		[K in keyof T as T[K] extends { name: infer N }
 			? N extends string
 				? N
 				: never
-			: T[K] extends [infer F, any]
+			: T[K] extends [infer F, unknown]
 				? F extends string
 					? F
 					: never

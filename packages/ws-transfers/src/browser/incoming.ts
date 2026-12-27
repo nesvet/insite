@@ -8,8 +8,8 @@ import type { BrowserTransferTypes } from "./types";
 export type { IncomingTransportOptions } from "../types";
 
 class BrowserIncomingTransfer<
-	WSORWSSC extends WS | WSServerClient = WS,
-> extends IncomingTransfer<WSORWSSC> {
+	Socket extends WS | WSServerClient = WS,
+> extends IncomingTransfer<Socket> {
 	static types: IncomingTransferTypes<
 		BrowserIncomingTransfer<WS>,
 		BrowserTransferTypes
@@ -34,12 +34,13 @@ class BrowserIncomingTransfer<
 }
 
 class BrowserIncomingTransport<
-	WSORWSSC extends WS = WS,
+	Socket extends WS = WS,
 > extends IncomingTransport<
-	WSORWSSC,
-	BrowserIncomingTransfer<WSORWSSC>,
+	Socket,
+	BrowserIncomingTransfer<Socket>,
 	BrowserTransferTypes
 > {
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = BrowserIncomingTransfer;
 }
 

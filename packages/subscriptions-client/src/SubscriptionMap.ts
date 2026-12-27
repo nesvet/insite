@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls, which the types do not show
+
 import { removeOne, unique } from "@nesvet/n";
 import { Subscription } from "./Subscription";
 import {
@@ -110,11 +113,15 @@ export class SubscriptionMap<I extends Item = Item> extends Map<string, I> {
 	}
 
 	[setHandleUpdateSymbol](handleUpdate: UpdateHandler<I>) {
-		return (this.handleUpdate = handleUpdate);
+		this.handleUpdate = handleUpdate;
+
+		return handleUpdate;
 	}
 
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	#Item!: { new (map: SubscriptionMap<I>, updates: GenericItem): I };
 
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	set Item(TheItem: {
 		new (map: SubscriptionMap<I>, updates: GenericItem): I;
 	}) {
@@ -124,6 +131,7 @@ export class SubscriptionMap<I extends Item = Item> extends Map<string, I> {
 			for (const [_id, item] of this) this.set(_id, new TheItem(this, item));
 	}
 
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	get Item() {
 		return this.#Item;
 	}
@@ -337,7 +345,9 @@ export class SubscriptionMap<I extends Item = Item> extends Map<string, I> {
 	static getAsUpdatesSymbol = getAsUpdatesSymbol;
 	static getAsInitialUpdatedSymbol = getAsInitialUpdatedSymbol;
 	static clearSymbol = clearSymbol;
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static WithSubscription: typeof SubscriptionMapWithSubscription;
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Item: typeof SubscriptionMapItem;
 }
 
@@ -392,11 +402,11 @@ export class SubscriptionMapWithSubscription<
 		if (this.subscription) {
 			this.unsubscribe();
 
-			if (publicationName)
-				if (Array.isArray(publicationName)) params = publicationName;
-				else this.publicationName = publicationName;
-
-			if (params) this.params = params;
+			if (Array.isArray(publicationName)) this.params = publicationName;
+			else {
+				if (publicationName) this.publicationName = publicationName;
+				if (params) this.params = params;
+			}
 
 			this.subscribe();
 		}

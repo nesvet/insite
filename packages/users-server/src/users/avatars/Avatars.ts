@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the abilities are known to the app only
+// biome-ignore-all lint/style/noNonNullAssertion: `init` runs after the constructor has set the options
+
 import { Err } from "@nesvet/n";
 import { Binary, type WatchedCollection } from "insite-db";
 import type { Users } from "../Users";
@@ -9,10 +12,12 @@ export class Avatars {
 		this.#users = users;
 		this.collections = users.collections;
 
-		this.initOptions = options;
+		this.#initOptions = options;
 	}
 
+	// biome-ignore lint/style/useNamingConvention: a public name of the package
 	readonly TYPES_ACCEPTED = ["image/webp"];
+	// biome-ignore lint/style/useNamingConvention: a public name of the package
 	readonly MAX_SIZE = 1024 * 512;
 
 	#users;
@@ -20,11 +25,11 @@ export class Avatars {
 
 	collection!: WatchedCollection<AvatarDoc>;
 
-	private initOptions?;
+	#initOptions?;
 
 	async init() {
 		if (!this.#users.isInited) {
-			const { collection: collectionOptions } = this.initOptions!;
+			const { collection: collectionOptions } = this.#initOptions!;
 
 			this.collection = await this.collections.ensure<AvatarDoc>(
 				"users.avatars",

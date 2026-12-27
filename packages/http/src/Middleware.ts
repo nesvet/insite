@@ -1,4 +1,4 @@
-import { HTTPServer } from "./Server";
+import type { HTTPServer } from "./Server";
 import type { Handler, Method, Priority, RegExpOrString } from "./types";
 
 export class ClassMiddleware {

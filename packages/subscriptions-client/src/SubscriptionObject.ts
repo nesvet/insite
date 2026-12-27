@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls, which the types do not show
+
 import { Subscription } from "./Subscription";
 import {
 	clearSymbol,
@@ -39,7 +41,9 @@ export class SubscriptionObject {
 	}
 
 	[setHandleUpdateSymbol](handleUpdate: UpdateHandler) {
-		return (this[handleUpdateSymbol] = handleUpdate);
+		this[handleUpdateSymbol] = handleUpdate;
+
+		return handleUpdate;
 	}
 
 	[updateSymbol](updates: Updates) {
@@ -83,6 +87,7 @@ export class SubscriptionObject {
 	static getAsUpdatesSymbol = getAsUpdatesSymbol;
 	static getAsInitialUpdatedSymbol = getAsInitialUpdatedSymbol;
 	static clearSymbol = clearSymbol;
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static WithSubscription: typeof SubscriptionObjectWithSubscription;
 }
 
@@ -126,11 +131,11 @@ export class SubscriptionObjectWithSubscription extends SubscriptionObject {
 		if (this.#subscription) {
 			this[unsubscribeSymbol]();
 
-			if (publicationName)
-				if (Array.isArray(publicationName)) params = publicationName;
-				else this.#publicationName = publicationName;
-
-			if (params) this.#params = params;
+			if (Array.isArray(publicationName)) this.#params = publicationName;
+			else {
+				if (publicationName) this.#publicationName = publicationName;
+				if (params) this.#params = params;
+			}
 
 			this[subscribeSymbol]();
 		}

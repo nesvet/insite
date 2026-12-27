@@ -1,10 +1,10 @@
-import { Publication, publications } from "./Publication";
+import { type Publication, publications } from "./Publication";
 import type { SubscriptionArgs, SubscriptionHandler } from "./types";
 
-export class SubscriptionHandle<SA extends SubscriptionArgs> {
+export class SubscriptionHandle<Args extends SubscriptionArgs> {
 	constructor(
 		publicationName: string,
-		args: SA,
+		args: Args,
 		handler: SubscriptionHandler,
 		immediately?: boolean,
 		prevent?: boolean,
@@ -12,7 +12,7 @@ export class SubscriptionHandle<SA extends SubscriptionArgs> {
 		const publication = publications.get(publicationName);
 
 		if (publication) {
-			this.publication = publication as Publication<SA>;
+			this.publication = publication as Publication<Args>;
 			this.args = args;
 			this.handler = handler;
 
@@ -25,8 +25,8 @@ export class SubscriptionHandle<SA extends SubscriptionArgs> {
 			console.error("Unknown publication", publicationName);
 	}
 
-	publication!: Publication<SA>;
-	args!: SA;
+	publication!: Publication<Args>;
+	args!: Args;
 	handler!: SubscriptionHandler;
 
 	/** Fetches and calls `handler`. Never rejects: a failure goes to the publication's `onError` */

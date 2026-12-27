@@ -1,4 +1,4 @@
-import type { CurrentUser } from "./types";
+import type { CurrentUser, Org, User } from "./types";
 import type { UsersSubscriptionGroup } from "./UsersSubscriptionGroup";
 
 /** @this UsersSubscriptionGroup */
@@ -9,9 +9,9 @@ export function handleUser(this: UsersSubscriptionGroup, user: CurrentUser) {
 		if (user.slavesSnapshot !== slavesSnapshot) {
 			user.slavesSnapshot = slavesSnapshot;
 
-			const slaves = [];
-			const slaveUsers = [];
-			const slaveOrgs = [];
+			const slaves: (Org | User)[] = [];
+			const slaveUsers: User[] = [];
+			const slaveOrgs: Org[] = [];
 
 			const { users, orgs } = this.values;
 

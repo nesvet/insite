@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import { removeOne } from "@nesvet/n";
 import { Subscription } from "./Subscription";
 import {
@@ -60,7 +62,9 @@ export class SubscriptionArray<I extends Item = Item> extends Array<I> {
 	}
 
 	[setHandleUpdateSymbol](handleUpdate: UpdateHandler<I>) {
-		return (this.handleUpdate = handleUpdate);
+		this.handleUpdate = handleUpdate;
+
+		return handleUpdate;
 	}
 
 	update(updates: Updates<I>) {
@@ -176,6 +180,7 @@ export class SubscriptionArray<I extends Item = Item> extends Array<I> {
 	static getAsUpdatesSymbol = getAsUpdatesSymbol;
 	static getAsInitialUpdatedSymbol = getAsInitialUpdatedSymbol;
 	static clearSymbol = clearSymbol;
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static WithSubscription: typeof SubscriptionArrayWithSubscription;
 }
 
@@ -229,11 +234,11 @@ export class SubscriptionArrayWithSubscription<
 		if (this.subscription) {
 			this.unsubscribe();
 
-			if (publicationName)
-				if (Array.isArray(publicationName)) params = publicationName;
-				else this.publicationName = publicationName;
-
-			if (params) this.params = params;
+			if (Array.isArray(publicationName)) this.params = publicationName;
+			else {
+				if (publicationName) this.publicationName = publicationName;
+				if (params) this.params = params;
+			}
 
 			this.subscribe();
 		}

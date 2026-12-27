@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the condition below checks both
+
 import { readFileSync } from "node:fs";
 
 export function resolveSSL(
@@ -11,10 +13,10 @@ export function resolveSSL(
 ) {
 	if (ssl.cert && ssl.key)
 		try {
-			if (typeof ssl.cert == "string" && !/^-{3,}BEGIN/.test(ssl.cert))
+			if (typeof ssl.cert === "string" && !/^-{3,}BEGIN/.test(ssl.cert))
 				ssl.cert = readFileSync(ssl.cert);
 
-			if (typeof ssl.key == "string" && !/^-{3,}BEGIN/.test(ssl.key))
+			if (typeof ssl.key === "string" && !/^-{3,}BEGIN/.test(ssl.key))
 				ssl.key = readFileSync(ssl.key);
 
 			return ssl;

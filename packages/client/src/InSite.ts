@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the options of any app fit here, whatever its schema of abilities
+
 import { StatefulPromise } from "@nesvet/n";
 import { EventEmitter } from "eventemitter3";
 import type { AbilitiesSchema } from "insite-common";
@@ -35,7 +37,7 @@ function logout<O extends Options<any>>(this: InSite<O>) {
 
 export class InSite<
 	O extends Options<any>,
-	AS extends AbilitiesSchema = O extends Options<infer A> ? A : never,
+	Schema extends AbilitiesSchema = O extends Options<infer A> ? A : never,
 > extends EventEmitter {
 	constructor(options?: O) {
 		super();
@@ -48,7 +50,7 @@ export class InSite<
 	outgoingTransport!: OutgoingTransport;
 	cookie!: CookieSetter;
 	usersSubscriptionGroup!: UsersSubscriptionGroup;
-	user!: CurrentUser<AS> | null;
+	user!: CurrentUser<Schema> | null;
 	users!: Users | UsersExtended;
 	orgs!: Orgs | OrgsExtended;
 	roles!: Roles;
@@ -82,7 +84,7 @@ export class InSite<
 			if (incomingTransport)
 				this.incomingTransport = new IncomingTransport(
 					this.ws,
-					typeof incomingTransport == "object" ? incomingTransport : {},
+					typeof incomingTransport === "object" ? incomingTransport : {},
 				);
 
 			if (outgoingTransport)
@@ -98,6 +100,7 @@ export class InSite<
 
 				if (isPublic)
 					await new Promise<void>((resolve) => {
+						// biome-ignore lint/correctness/noUnusedInstantiation: the constructor subscribes, and the subscription lives as long as the connection
 						new Subscription("object", "user", [true], (user) => {
 							this.user = user;
 
@@ -159,19 +162,25 @@ export class InSite<
 		return this.#initPromise;
 	}
 
-	static init<IO extends Options<any>, IS extends InSite<IO>>(
-		options: IO,
+	static init<
+		InitOptions extends Options<any>,
+		InitInSite extends InSite<InitOptions>,
+	>(
+		options: InitOptions,
 		asPromise: true,
-	): Promise<OmitRedundant<IS, IO>>;
-	static init<IO extends Options<any>, IS extends InSite<IO>>(
-		options?: IO,
+	): Promise<OmitRedundant<InitInSite, InitOptions>>;
+	static init<
+		InitOptions extends Options<any>,
+		InitInSite extends InSite<InitOptions>,
+	>(
+		options?: InitOptions,
 		asPromise?: false,
-	): OmitRedundant<IS, IO>;
-	static init<IO extends Options<any>, IS extends InSite<IO>>(
-		options?: IO,
-		asPromise = false,
-	) {
-		const inSite = new InSite(options) as IS;
+	): OmitRedundant<InitInSite, InitOptions>;
+	static init<
+		InitOptions extends Options<any>,
+		InitInSite extends InSite<InitOptions>,
+	>(options?: InitOptions, asPromise = false) {
+		const inSite = new InSite(options) as InitInSite;
 
 		return asPromise ? inSite.whenReady() : inSite;
 	}

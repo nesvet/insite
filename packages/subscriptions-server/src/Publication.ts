@@ -5,10 +5,12 @@ declare global {
 	var __insite_publications: Map<string, Publication>;
 }
 
-export const publications = (globalThis.__insite_publications ??= new Map());
+globalThis.__insite_publications ??= new Map();
 
-export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
-	constructor(name: string, props?: PublicationProps<SA>) {
+export const publications = globalThis.__insite_publications;
+
+export class Publication<Args extends SubscriptionArgs = SubscriptionArgs> {
+	constructor(name: string, props?: PublicationProps<Args>) {
 		this.name = name;
 
 		if (props) Object.assign(this, props);
@@ -17,21 +19,21 @@ export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
 	}
 
 	readonly name;
-	onSubscribe?: PublicationProps<SA>["onSubscribe"];
-	onUnsubscribe?: PublicationProps<SA>["onUnsubscribe"];
-	onError?: PublicationProps<SA>["onError"];
+	onSubscribe?: PublicationProps<Args>["onSubscribe"];
+	onUnsubscribe?: PublicationProps<Args>["onUnsubscribe"];
+	onError?: PublicationProps<Args>["onError"];
 
 	type = "object";
 
-	subscriptions = new Set<SubscriptionHandle<SA>>();
+	subscriptions = new Set<SubscriptionHandle<Args>>();
 
-	fetch?(...args: SA): unknown;
+	fetch?(...args: Args): unknown;
 
-	fetchSubscription(subscription: SubscriptionHandle<SA>, _reason?: any) {
+	fetchSubscription(subscription: SubscriptionHandle<Args>, _reason?: unknown) {
 		return this.fetch?.(...subscription.args);
 	}
 
-	subscribe(subscription: SubscriptionHandle<SA>) {
+	subscribe(subscription: SubscriptionHandle<Args>) {
 		this.subscriptions.add(subscription);
 
 		try {
@@ -48,7 +50,7 @@ export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
 			void subscription.changed(reason);
 	}
 
-	unsubscribe(subscription: SubscriptionHandle<SA>) {
+	unsubscribe(subscription: SubscriptionHandle<Args>) {
 		this.onUnsubscribe?.(subscription);
 		this.subscriptions.delete(subscription);
 	}
@@ -59,7 +61,7 @@ export class Publication<SA extends SubscriptionArgs = SubscriptionArgs> {
 	 */
 	handleError(
 		error: unknown,
-		subscription: SubscriptionHandle<SA>,
+		subscription: SubscriptionHandle<Args>,
 		reason?: unknown,
 	) {
 		const { onError } = this;

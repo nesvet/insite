@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import type { WS } from "insite-ws/client";
 import type { WSServer, WSServerClient } from "insite-ws/server";
 import { sizeLimit as defaultSizeLimit, headers } from "./common";
@@ -9,17 +11,24 @@ import type {
 	IncomingTransferListenerOptions,
 	IncomingTransferProps,
 	IncomingTransportOptions,
-	ParametersWithoutFirst,
 	TransferTypes,
 } from "./types";
 
+type RequestArgs<Types extends TransferTypes> = [
+	kind: string,
+	id: string,
+	props: IncomingTransferProps<Types>,
+];
+type ChunkArgs = [id: string, chunk: IncomingChunk, length?: number];
+type TransferArgs = [id: string];
+
 export class IncomingTransport<
-	WSORWSSC extends WS | WSServerClient,
-	T extends IncomingTransfer<WSORWSSC>,
+	Socket extends WS | WSServerClient,
+	T extends IncomingTransfer<Socket>,
 	Types extends TransferTypes = TransferTypes,
 > {
 	constructor(
-		ws: WS | WSServer<Exclude<WSORWSSC, WS>>,
+		ws: WS | WSServer<Exclude<Socket, WS>>,
 		options: IncomingTransportOptions = {},
 	) {
 		const { sizeLimit = defaultSizeLimit } = options;
@@ -29,64 +38,48 @@ export class IncomingTransport<
 		if (ws.isWebSocketServer) {
 			ws.on(
 				`client-message:${headers.request}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleRequest>
-				) => this.handleRequest(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: RequestArgs<Types>) =>
+					this.#handleRequest(wssc, ...args),
 			);
 			ws.on(
 				`client-message:${headers.chunk}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleChunk>
-				) => this.handleChunk(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: ChunkArgs) =>
+					this.#handleChunk(wssc, ...args),
 			);
 			ws.on(
 				`client-message:${headers.sent}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleSent>
-				) => this.handleSent(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: TransferArgs) =>
+					this.#handleSent(wssc, ...args),
 			);
 			ws.on(
 				`client-message:${headers.abort}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleAbort>
-				) => this.handleAbort(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: TransferArgs) =>
+					this.#handleAbort(wssc, ...args),
 			);
 		} else {
-			ws.on(
-				`message:${headers.request}`,
-				(...args: ParametersWithoutFirst<typeof this.handleRequest>) =>
-					this.handleRequest(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.request}`, (...args: RequestArgs<Types>) =>
+				this.#handleRequest(ws as Socket, ...args),
 			);
-			ws.on(
-				`message:${headers.chunk}`,
-				(...args: ParametersWithoutFirst<typeof this.handleChunk>) =>
-					this.handleChunk(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.chunk}`, (...args: ChunkArgs) =>
+				this.#handleChunk(ws as Socket, ...args),
 			);
-			ws.on(
-				`message:${headers.sent}`,
-				(...args: ParametersWithoutFirst<typeof this.handleSent>) =>
-					this.handleSent(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.sent}`, (...args: TransferArgs) =>
+				this.#handleSent(ws as Socket, ...args),
 			);
-			ws.on(
-				`message:${headers.abort}`,
-				(...args: ParametersWithoutFirst<typeof this.handleAbort>) =>
-					this.handleAbort(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.abort}`, (...args: TransferArgs) =>
+				this.#handleAbort(ws as Socket, ...args),
 			);
 		}
 
 		Object.assign(ws, {
 			onTransfer: (
 				kind: string,
-				listener: IncomingTransferListener<WSORWSSC, T>,
+				listener: IncomingTransferListener<Socket, T>,
 				listenerOptions?: IncomingTransferListenerOptions,
 			) => this.on(kind, listener, listenerOptions),
 			onceTransfer: (
 				kind: string,
-				listener: IncomingTransferListener<WSORWSSC, T>,
+				listener: IncomingTransferListener<Socket, T>,
 				listenerOptions?: Omit<IncomingTransferListenerOptions, "once">,
 			) => this.once(kind, listener, listenerOptions),
 		});
@@ -94,17 +87,19 @@ export class IncomingTransport<
 
 	sizeLimit;
 
-	#listeners = new Map<string, Set<IncomingTransferListener<WSORWSSC, T>>>();
+	#listeners = new Map<string, Set<IncomingTransferListener<Socket, T>>>();
 
 	addTransferListener(
 		kind: string,
-		listener: IncomingTransferListener<WSORWSSC, T>,
+		listener: IncomingTransferListener<Socket, T>,
 		options?: IncomingTransferListenerOptions,
 	) {
 		if (options?.once) listener.once = true;
 
-		this.#listeners.get(kind)?.add(listener) ??
-			this.#listeners.set(kind, new Set([listener]));
+		const listeners = this.#listeners.get(kind);
+
+		if (listeners) listeners.add(listener);
+		else this.#listeners.set(kind, new Set([listener]));
 
 		return this;
 	}
@@ -113,7 +108,7 @@ export class IncomingTransport<
 
 	once(
 		kind: string,
-		listener: IncomingTransferListener<WSORWSSC, T>,
+		listener: IncomingTransferListener<Socket, T>,
 		options?: Omit<IncomingTransferListenerOptions, "once">,
 	) {
 		return this.addTransferListener(kind, listener, { ...options, once: true });
@@ -121,7 +116,7 @@ export class IncomingTransport<
 
 	removeTransferListener(
 		kind: string,
-		listener?: IncomingTransferListener<WSORWSSC, T>,
+		listener?: IncomingTransferListener<Socket, T>,
 	) {
 		if (listener) {
 			const listeners = this.#listeners.get(kind);
@@ -145,12 +140,12 @@ export class IncomingTransport<
 
 		removeListener: (
 			kind: string,
-			listener: IncomingTransferListener<WSORWSSC, T>,
+			listener: IncomingTransferListener<Socket, T>,
 		) => this.removeTransferListener(kind, listener),
 	};
 
-	private handleRequest(
-		ws: WSORWSSC,
+	#handleRequest(
+		ws: Socket,
 		kind: string,
 		id: string,
 		props: IncomingTransferProps<Types>,
@@ -163,10 +158,10 @@ export class IncomingTransport<
 		else if (this.#transfers.has(id)) {
 			if (this.#transfers.get(id)?.ws === ws)
 				ws.sendMessage(headers.error, id, "Transfer already exists");
-		} else if (typeof type != "string" || !Object.hasOwn(Transfer.types, type))
+		} else if (typeof type !== "string" || !Object.hasOwn(Transfer.types, type))
 			ws.sendMessage(headers.error, id, "Unknown type of transfer");
 		else if (
-			typeof size == "number" &&
+			typeof size === "number" &&
 			Number.isFinite(size) &&
 			size > this.sizeLimit
 		)
@@ -195,8 +190,8 @@ export class IncomingTransport<
 		}
 	}
 
-	private async handleChunk(
-		ws: WSORWSSC,
+	async #handleChunk(
+		ws: Socket,
 		id: string,
 		chunk: IncomingChunk,
 		length?: number,
@@ -205,11 +200,11 @@ export class IncomingTransport<
 
 		if (!transfer || transfer.ws !== ws) return;
 
-		if (typeof chunk == "string") await transfer.handleChunk(chunk, length);
+		if (typeof chunk === "string") await transfer.handleChunk(chunk, length);
 		else transfer.throw("Chunk is not a string");
 	}
 
-	private async handleSent(ws: WSORWSSC, id: string) {
+	async #handleSent(ws: Socket, id: string) {
 		const transfer = this.#transfers.get(id);
 
 		if (!transfer || transfer.ws !== ws) return;
@@ -217,7 +212,7 @@ export class IncomingTransport<
 		await transfer.handleSent();
 	}
 
-	private handleAbort(ws: WSORWSSC, id: string) {
+	#handleAbort(ws: Socket, id: string) {
 		const transfer = this.#transfers.get(id);
 
 		if (!transfer || transfer.ws !== ws) return;
@@ -225,5 +220,6 @@ export class IncomingTransport<
 		transfer.abort(true);
 	}
 
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = IncomingTransfer;
 }

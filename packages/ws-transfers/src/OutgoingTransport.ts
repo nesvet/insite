@@ -5,80 +5,68 @@ import { OutgoingTransfer } from "./OutgoingTransfer";
 import type {
 	OutgoingTransferHandles,
 	OutgoingTransferProps,
-	ParametersWithoutFirst,
 	TransferTypes,
 } from "./types";
 
+type ConfirmArgs = [id: string, confirmResponse: string];
+type ProgressArgs = [id: string, progress: number];
+type CompletedArgs = [id: string];
+type ErrorArgs = [id: string, errorMessage: string];
+
 export class OutgoingTransport<
-	WSORWSSC extends WS | WSServerClient,
-	T extends OutgoingTransfer<WSORWSSC>,
+	Socket extends WS | WSServerClient,
+	T extends OutgoingTransfer<Socket>,
 	Types extends TransferTypes = TransferTypes,
 > {
-	constructor(ws: WS | WSServer<Exclude<WSORWSSC, WS>>) {
+	constructor(ws: WS | WSServer<Exclude<Socket, WS>>) {
 		if (ws.isWebSocketServer) {
 			ws.on(
 				`client-message:${headers.confirm}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleConfirm>
-				) => this.handleConfirm(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: ConfirmArgs) =>
+					this.#handleConfirm(wssc, ...args),
 			);
 			ws.on(
 				`client-message:${headers.progress}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleProgress>
-				) => this.handleProgress(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: ProgressArgs) =>
+					this.#handleProgress(wssc, ...args),
 			);
 			ws.on(
 				`client-message:${headers.completed}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleCompleted>
-				) => this.handleCompleted(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: CompletedArgs) =>
+					this.#handleCompleted(wssc, ...args),
 			);
 			ws.on(
 				`client-message:${headers.error}`,
-				(
-					wssc: Exclude<WSORWSSC, WS>,
-					...args: ParametersWithoutFirst<typeof this.handleError>
-				) => this.handleError(wssc, ...args),
+				(wssc: Exclude<Socket, WS>, ...args: ErrorArgs) =>
+					this.#handleError(wssc, ...args),
 			);
 
 			Object.assign(ws, {
 				transfer: (
-					wssc: Exclude<WSORWSSC, WS>,
+					wssc: Exclude<Socket, WS>,
 					kind: string,
-					props: OutgoingTransferProps<WSORWSSC, T, Types>,
+					props: OutgoingTransferProps<Socket, T, Types>,
 				) => this.transfer(wssc, kind, props),
 			});
 		} else {
-			ws.on(
-				`message:${headers.confirm}`,
-				(...args: ParametersWithoutFirst<typeof this.handleConfirm>) =>
-					this.handleConfirm(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.confirm}`, (...args: ConfirmArgs) =>
+				this.#handleConfirm(ws as Socket, ...args),
 			);
-			ws.on(
-				`message:${headers.progress}`,
-				(...args: ParametersWithoutFirst<typeof this.handleProgress>) =>
-					this.handleProgress(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.progress}`, (...args: ProgressArgs) =>
+				this.#handleProgress(ws as Socket, ...args),
 			);
-			ws.on(
-				`message:${headers.completed}`,
-				(...args: ParametersWithoutFirst<typeof this.handleCompleted>) =>
-					this.handleCompleted(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.completed}`, (...args: CompletedArgs) =>
+				this.#handleCompleted(ws as Socket, ...args),
 			);
-			ws.on(
-				`message:${headers.error}`,
-				(...args: ParametersWithoutFirst<typeof this.handleError>) =>
-					this.handleError(ws as WSORWSSC, ...args),
+			ws.on(`message:${headers.error}`, (...args: ErrorArgs) =>
+				this.#handleError(ws as Socket, ...args),
 			);
 
 			Object.assign(ws, {
 				transfer: (
 					kind: string,
-					props: OutgoingTransferProps<WSORWSSC, T, Types>,
-				) => this.transfer(ws as WSORWSSC, kind, props),
+					props: OutgoingTransferProps<Socket, T, Types>,
+				) => this.transfer(ws as Socket, kind, props),
 			});
 		}
 	}
@@ -90,9 +78,9 @@ export class OutgoingTransport<
 	};
 
 	transfer(
-		ws: WSORWSSC,
+		ws: Socket,
 		kind: string,
-		props: OutgoingTransferProps<WSORWSSC, T, Types>,
+		props: OutgoingTransferProps<Socket, T, Types>,
 	) {
 		const { Transfer } = this.constructor as typeof OutgoingTransport;
 
@@ -103,11 +91,7 @@ export class OutgoingTransport<
 		return transfer;
 	}
 
-	private async handleConfirm(
-		ws: WSORWSSC,
-		id: string,
-		confirmResponse: string,
-	) {
+	async #handleConfirm(ws: Socket, id: string, confirmResponse: string) {
 		const transfer = this.#transfers.get(id);
 
 		if (!transfer || transfer.ws !== ws) return;
@@ -115,7 +99,7 @@ export class OutgoingTransport<
 		await transfer.handleConfirm(confirmResponse);
 	}
 
-	private handleProgress(ws: WSORWSSC, id: string, progress: number) {
+	#handleProgress(ws: Socket, id: string, progress: number) {
 		const transfer = this.#transfers.get(id);
 
 		if (!transfer || transfer.ws !== ws) return;
@@ -123,7 +107,7 @@ export class OutgoingTransport<
 		transfer.handleProgress(progress);
 	}
 
-	private async handleCompleted(ws: WSORWSSC, id: string) {
+	async #handleCompleted(ws: Socket, id: string) {
 		const transfer = this.#transfers.get(id);
 
 		if (!transfer || transfer.ws !== ws) return;
@@ -131,7 +115,7 @@ export class OutgoingTransport<
 		await transfer.handleCompleted();
 	}
 
-	private handleError(ws: WSORWSSC, id: string, errorMessage: string) {
+	#handleError(ws: Socket, id: string, errorMessage: string) {
 		const transfer = this.#transfers.get(id);
 
 		if (!transfer || transfer.ws !== ws) return;
@@ -139,5 +123,6 @@ export class OutgoingTransport<
 		transfer.throw(errorMessage);
 	}
 
+	// biome-ignore lint/style/useNamingConvention: it holds a class
 	static Transfer = OutgoingTransfer;
 }

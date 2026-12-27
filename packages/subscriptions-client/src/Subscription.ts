@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import type { WS } from "insite-ws/client";
 
 declare global {
@@ -78,7 +80,7 @@ export class Subscription {
 
 		ws.on(
 			"message:s-c" /* subscription changed */,
-			(si: number, updates: any) => {
+			(si: number, updates: unknown) => {
 				const subscription = subscriptions.get(si);
 				if (subscription) {
 					subscription.isActive = true;

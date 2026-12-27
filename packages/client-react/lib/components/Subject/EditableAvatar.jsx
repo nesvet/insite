@@ -79,9 +79,12 @@ export class EditableAvatar extends Component {
 			person,
 		} = this.props;
 
-		confirm(
-			`${self ? deletePhotoConfirmMessage : deleteUsersPhotoConfirmMessage}?`,
-		) && (await ws.sendRequest("users.avatars.delete", person._id));
+		if (
+			confirm(
+				`${self ? deletePhotoConfirmMessage : deleteUsersPhotoConfirmMessage}?`,
+			)
+		)
+			await ws.sendRequest("users.avatars.delete", person._id);
 	};
 
 	render() {

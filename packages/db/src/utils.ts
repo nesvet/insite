@@ -13,11 +13,11 @@ export function newObjectIdString() {
 /** @this ChangeStream */
 export function printChangeStreamChangeDetails(
 	this: ChangeStream,
-	next: ChangeStreamDocument,
+	unmaskedNext: ChangeStreamDocument,
 ) {
-	next = maskChangeStreamDocument(next);
+	const next = maskChangeStreamDocument(unmaskedNext);
 
-	const messages = [];
+	const messages: unknown[] = [];
 
 	switch (next.operationType) {
 		case "insert":

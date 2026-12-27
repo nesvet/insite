@@ -18,34 +18,29 @@ export type ConfigItemID<S extends Schema> = NonNullable<
 	>
 >;
 
-export type Listener<CI extends Config<Schema>[ConfigItemID<Schema>]> = (
-	this: CI,
-	updatedFields: Partial<CI>,
-	prevFields: Partial<CI>,
+export type Listener<Item extends Config<Schema>[ConfigItemID<Schema>]> = (
+	this: Item,
+	updatedFields: Partial<Item>,
+	prevFields: Partial<Item>,
 ) => Promise<void> | void;
 
-export type Updates<CI extends Config<Schema>[ConfigItemID<Schema>]> = Partial<
-	Omit<CI, typeof updatedAtKey> & { [updatedAtSymbol]: number }
->;
+export type Updates<Item extends Config<Schema>[ConfigItemID<Schema>]> =
+	Partial<Omit<Item, typeof updatedAtKey> & { [updatedAtSymbol]: number }>;
 
-type AddListener<S extends Schema> = {
-	<ID extends ConfigItemID<S>>(
-		_id: ID,
-		listener: Listener<Config<S>[ID]>,
-		immediately?: boolean,
-	): void;
-};
+type AddListener<S extends Schema> = <ItemID extends ConfigItemID<S>>(
+	_id: ItemID,
+	listener: Listener<Config<S>[ItemID]>,
+	immediately?: boolean,
+) => void;
 
-type RemoveListener<S extends Schema> = {
-	<ID extends ConfigItemID<S>>(
-		_id: ID,
-		listener: Listener<Config<S>[ID]>,
-	): void;
-};
+type RemoveListener<S extends Schema> = <ItemID extends ConfigItemID<S>>(
+	_id: ItemID,
+	listener: Listener<Config<S>[ItemID]>,
+) => void;
 
 export type Config<S extends Schema> = {
-	[ID in ConfigItemID<S>]: Readonly<
-		S[ID] & {
+	[ItemID in ConfigItemID<S>]: Readonly<
+		S[ItemID] & {
 			[updatedAtKey]: number;
 		}
 	>;
@@ -56,8 +51,8 @@ export type Config<S extends Schema> = {
 	removeListener: RemoveListener<S>;
 	off: RemoveListener<S>;
 
-	update<ID extends ConfigItemID<S>>(
-		_id: ID,
-		updates: Updates<Config<S>[ID]>,
-	): Promise<Config<S>[ID]>;
+	update<ItemID extends ConfigItemID<S>>(
+		_id: ItemID,
+		updates: Updates<Config<S>[ItemID]>,
+	): Promise<Config<S>[ItemID]>;
 };

@@ -1,8 +1,8 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import type { ArrayBufferWithLength, StreamerOptions } from "../types";
 
-type Listener = {
-	(arrayBuffer: ArrayBufferWithLength): Promise<void> | void;
-};
+type Listener = (arrayBuffer: ArrayBufferWithLength) => Promise<void> | void;
 
 export class FileStreamer {
 	constructor(file: File, options: StreamerOptions = {}) {

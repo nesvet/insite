@@ -81,6 +81,7 @@
 		}
 
 		@media (prefers-reduced-motion: reduce) {
+			/* biome-ignore lint/complexity/noImportantStyles: it must win over the durations set by a more specific selector */
 			transition-duration: 0s !important;
 		}
 	}

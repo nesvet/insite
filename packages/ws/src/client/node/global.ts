@@ -1,7 +1,5 @@
-import WebSocket from "ws";
+// biome-ignore-all lint/suspicious/noExplicitAny: the class of `ws` differs from the one of the browser in types only
 
-declare global {
-	var WebSocket: typeof WebSocket;
-}
+import { WebSocket as NodeWebSocket } from "ws";
 
-globalThis.WebSocket = WebSocket as any;
+globalThis.WebSocket = NodeWebSocket as any;

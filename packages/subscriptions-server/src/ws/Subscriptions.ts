@@ -1,12 +1,14 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+
 import type { AbilitiesSchema } from "insite-common";
 import type { Document } from "insite-db";
 import type { CollectionMapSubscriptionHandle } from "./CollectionMapSubscriptionHandle";
 import type { SubscriptionHandle } from "./SubscriptionHandle";
 
-export class Subscriptions<AS extends AbilitiesSchema> extends Map<
+export class Subscriptions<Schema extends AbilitiesSchema> extends Map<
 	number | string,
-	| CollectionMapSubscriptionHandle<AS, Document, any[], any, any>
-	| SubscriptionHandle<AS, any[], any, any>
+	| CollectionMapSubscriptionHandle<Schema, Document, any[], any, any>
+	| SubscriptionHandle<Schema, any[], any, any>
 > {
 	subscribe = this.set;
 

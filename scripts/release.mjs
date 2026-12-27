@@ -73,7 +73,7 @@ for (const pkg of order) {
 	const published = view.stdout.trim();
 
 	if (view.status === 0 && published === pkg.version) {
-		console.log(`skip ${pkg.name}@${pkg.version}`);
+		console.info(`skip ${pkg.name}@${pkg.version}`);
 		continue;
 	}
 
@@ -120,7 +120,7 @@ if (remoteTag.status !== 0) {
 }
 
 if (remoteTag.stdout.trim()) {
-	console.log(`skip tag ${tag}`);
+	console.info(`skip tag ${tag}`);
 } else {
 	const created = spawnSync("git", ["tag", tag], { stdio: "inherit" });
 

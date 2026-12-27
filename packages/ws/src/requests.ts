@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the arguments of a message are known to the app only
+
 import { Err } from "@nesvet/n";
 import { REQUEST_COUNTER_LIMIT, REQUEST_HEADERS } from "./common";
 
@@ -84,7 +86,7 @@ function serializeError(error: unknown): {
 	message: string;
 	tag: string | null;
 } {
-	if (typeof error != "object" || !error || !Object.hasOwn(error, "tag"))
+	if (typeof error !== "object" || !error || !Object.hasOwn(error, "tag"))
 		return { message: "Internal error", tag: "internal" };
 
 	const {
@@ -96,8 +98,8 @@ function serializeError(error: unknown): {
 
 	return {
 		...restProps,
-		message: typeof message == "string" ? message : "Unknown error",
-		tag: typeof tag == "string" ? tag : null,
+		message: typeof message === "string" ? message : "Unknown error",
+		tag: typeof tag === "string" ? tag : null,
 	};
 }
 

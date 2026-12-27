@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: a stand-in for a server that the test does not need whole
+
 import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import type { AddressInfo } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -90,6 +92,7 @@ test("a transfer goes through, to the listener and back", async () => {
 		end: (_, transfer) => data.push(transfer.data),
 	});
 
+	// biome-ignore lint/correctness/noUnusedInstantiation: the constructor adds the listeners to the socket
 	new OutgoingTransport(ws);
 
 	await new Promise<void>(

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: an extended user comes only after the user, and the list has its order by then
+
 import { getAll, removeOne } from "@nesvet/n";
 import type { SubscriptionMapUpdated } from "insite-subscriptions-client";
 import type {
@@ -43,7 +45,7 @@ export function handleUsers(
 
 		for (const user of updated.added) user.isUser = true;
 
-		let shouldUpdateUser;
+		let shouldUpdateUser = false;
 		const orgsToSortUsers = new Set<NullOrg | Org>();
 
 		for (const user of updated) {

@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the arguments of a message are known to the app only
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import { noop, StatefulPromise } from "@nesvet/n";
 import { EventEmitter } from "eventemitter3";
 import {
@@ -19,6 +22,7 @@ import type { ConnectionQuality, Options, RequestListener } from "./types";
 
 let i = 0;
 
+// biome-ignore lint/style/useNamingConvention: a public name of the package
 export class WS extends EventEmitter {
 	constructor(options: Options = {}) {
 		super();
@@ -259,8 +263,8 @@ export class WS extends EventEmitter {
 		} else this.webSocket!.send("");
 	};
 
-	#handleWebSocketError = (error: Error | Event | undefined) => {
-		if (error instanceof Event) error = undefined;
+	#handleWebSocketError = (errorOrEvent: Error | Event | undefined) => {
+		const error = errorOrEvent instanceof Event ? undefined : errorOrEvent;
 
 		if (this.#openPromise?.isPending) this.#openPromise.reject(error as Error);
 
@@ -500,7 +504,7 @@ export class WS extends EventEmitter {
 	sendRequest<T>(...args: unknown[]) {
 		const lastArg = args.at(-1);
 
-		if (typeof lastArg == "function") {
+		if (typeof lastArg === "function") {
 			this.#sendRequest(
 				args.slice(0, -1),
 				lastArg as (error: Error | null, result?: T) => void,

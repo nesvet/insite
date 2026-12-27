@@ -10,6 +10,7 @@ import type {
 } from "mongodb";
 import type { Collections } from "./Collections";
 
+// biome-ignore lint/style/useNamingConvention: a public name of the package
 export type DB = Db;
 
 export type CollectionSchema = JSONSchema4;

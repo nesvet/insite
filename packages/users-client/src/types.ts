@@ -58,9 +58,9 @@ export type Role = {
 
 export type Roles = SubscriptionMapWithSubscription<Role>;
 
-export type CurrentUser<AS extends AbilitiesSchema = AbilitiesSchema> =
+export type CurrentUser<Schema extends AbilitiesSchema = AbilitiesSchema> =
 	UserExtended & {
-		abilities: Abilities<AS>;
+		abilities: Abilities<Schema>;
 		sessionId?: string;
 		slaveIds: string[];
 		slavesSnapshot: string;

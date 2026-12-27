@@ -7,7 +7,7 @@ type MaskConfig = {
 	readonly depth?: number;
 };
 
-const enum FieldType {
+enum FieldType {
 	Unknown = -1,
 	Skip = 0,
 	Sensitive = 1,

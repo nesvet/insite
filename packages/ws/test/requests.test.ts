@@ -204,6 +204,7 @@ for (const [name, listener, expected, inLog] of [
 	[
 		"throws a string",
 		() => {
+			// biome-ignore lint/style/useThrowOnlyError: the test is about such a throw
 			throw "refused";
 		},
 		internal,
@@ -212,6 +213,7 @@ for (const [name, listener, expected, inLog] of [
 	[
 		"throws nothing",
 		() => {
+			// biome-ignore lint/style/useThrowOnlyError: the test is about such a throw
 			throw undefined;
 		},
 		internal,
@@ -220,6 +222,7 @@ for (const [name, listener, expected, inLog] of [
 	[
 		"throws an object",
 		() => {
+			// biome-ignore lint/style/useThrowOnlyError: the test is about such a throw
 			throw { code: 7 };
 		},
 		internal,

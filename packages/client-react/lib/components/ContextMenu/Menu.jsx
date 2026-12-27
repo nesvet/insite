@@ -8,6 +8,7 @@ import { classes } from "./classes";
 import { ContextMenuContext } from "./context";
 import { ContextMenuDivider } from "./Divider";
 import { ContextMenuItem } from "./Item";
+// biome-ignore lint/suspicious/noImportCycles: a menu holds submenus, and a submenu is a menu
 import { ContextMenuSubMenuItem } from "./SubMenuItem";
 import { ContextMenuTitle } from "./Title";
 
@@ -57,10 +58,11 @@ export class ContextMenu extends Component {
 
 			if (prepend)
 				this.#prepended =
-					typeof prepend == "function" ? prepend(context) : prepend;
+					typeof prepend === "function" ? prepend(context) : prepend;
 
 			if (append)
-				this.#appended = typeof append == "function" ? append(context) : append;
+				this.#appended =
+					typeof append === "function" ? append(context) : append;
 
 			this.#event = event;
 			this.#anchor = anchor;
@@ -120,14 +122,14 @@ export class ContextMenu extends Component {
 		this.props.onClose?.();
 	};
 
-	#PaperProps = { variant: "outlined" };
+	#paperProps = { variant: "outlined" };
 
 	#transitionDurationProp = {
 		enter: 0,
 		exit: theme.transitions.duration.leavingScreen,
 	};
 
-	#TransitionProps = {
+	#transitionProps = {
 		onEntered: this.focus,
 	};
 
@@ -141,9 +143,10 @@ export class ContextMenu extends Component {
 		}
 	};
 
-	#handlePointerMove = ({ movementX, movementY }) =>
-		this.#cursorDistance < distanceForUpClick &&
-		(this.#cursorDistance += Math.abs(movementX) + Math.abs(movementY));
+	#handlePointerMove = ({ movementX, movementY }) => {
+		if (this.#cursorDistance < distanceForUpClick)
+			this.#cursorDistance += Math.abs(movementX) + Math.abs(movementY);
+	};
 
 	#handlePointerUp = (event) => {
 		if (
@@ -197,7 +200,7 @@ export class ContextMenu extends Component {
 
 		if (isOpened)
 			this.#children =
-				typeof children == "function"
+				typeof children === "function"
 					? children(this.#context, this)
 					: children;
 
@@ -212,11 +215,11 @@ export class ContextMenu extends Component {
 				getContentAnchorEl={null}
 				marginThreshold={4}
 				open={isOpened}
-				PaperProps={this.#PaperProps}
+				PaperProps={this.#paperProps}
 				PopoverClasses={PopoverClasses}
 				TransitionComponent={Fade}
 				transitionDuration={this.#transitionDurationProp}
-				TransitionProps={this.#TransitionProps}
+				TransitionProps={this.#transitionProps}
 				onClick={this.#handleClick}
 				onClose={this.close}
 				onKeyDown={this.#handleKeyDown}
@@ -245,6 +248,7 @@ export class ContextMenu extends Component {
 			} else this.props.onOpen?.();
 	}
 
+	// biome-ignore-start lint/style/useNamingConvention: the parts of the menu are components
 	static Title = ContextMenuTitle;
 
 	static Item = ContextMenuItem;
@@ -252,4 +256,5 @@ export class ContextMenu extends Component {
 	static Divider = ContextMenuDivider;
 
 	static SubMenuItem = ContextMenuSubMenuItem;
+	// biome-ignore-end lint/style/useNamingConvention: the parts of the menu are components
 }

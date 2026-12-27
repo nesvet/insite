@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the arguments of a message are known to the app only
+
 import type http from "node:http";
 import type https from "node:https";
 import {
@@ -13,9 +15,9 @@ import type { Options, RequestListener } from "./types";
 import { WSServerClient } from "./WSServerClient";
 
 export class WSServer<
-	WSSC extends WSServerClient = WSServerClient,
+	Client extends WSServerClient = WSServerClient,
 > extends WebSocketServer<typeof WSServerClient> {
-	constructor(options: Options<WSSC>) {
+	constructor(options: Options<Client>) {
 		const {
 			icon = "🔌",
 			name = "WS",
@@ -44,8 +46,8 @@ export class WSServer<
 			).then(() => showServerListeningMessage(this));
 		else
 			this.server.listen(
-				typeof port == "string"
-					? Number.parseInt(port)
+				typeof port === "string"
+					? Number.parseInt(port, 10)
 					: (port ?? (this.isS ? 443 : 80)),
 				() => showServerListeningMessage(this),
 			);
@@ -65,7 +67,11 @@ export class WSServer<
 
 	on(
 		event: "connection",
-		callback: (this: this, socket: WSSC, request: http.IncomingMessage) => void,
+		callback: (
+			this: this,
+			socket: Client,
+			request: http.IncomingMessage,
+		) => void,
 	): this;
 	on(event: "error", callback: (this: this, error: Error) => void): this;
 	on(
@@ -80,17 +86,17 @@ export class WSServer<
 
 	on(
 		event: "client-connect",
-		listener: (this: this, wscc: WSSC, request: http.IncomingMessage) => void,
+		listener: (this: this, wscc: Client, request: http.IncomingMessage) => void,
 	): this;
 	on(
 		event: "client-error",
-		listener: (this: this, wscc: WSSC, error: Error | undefined) => void,
+		listener: (this: this, wscc: Client, error: Error | undefined) => void,
 	): this;
 	on(
 		event: `client-${string}`,
-		listener: (this: this, wscc: WSSC, ...args: any[]) => void,
+		listener: (this: this, wscc: Client, ...args: any[]) => void,
 	): this;
-	on(event: "client-close", listener: (this: this, wscc: WSSC) => void): this;
+	on(event: "client-close", listener: (this: this, wscc: Client) => void): this;
 
 	on(
 		event: string | symbol,
@@ -102,7 +108,7 @@ export class WSServer<
 	): this {
 		return super.on(
 			event,
-			listener as (this: WebSocketServer, ...args: any[]) => void,
+			listener as (this: WebSocketServer, ...args: unknown[]) => void,
 		);
 	}
 
@@ -124,9 +130,9 @@ export class WSServer<
 
 	[isQuietSymbol]: boolean;
 
-	[requestListenersSymbol] = new Map<string, RequestListener<WSSC>>();
+	[requestListenersSymbol] = new Map<string, RequestListener<Client>>();
 
-	addRequestListener(kind: string, listener: RequestListener<WSSC>) {
+	addRequestListener(kind: string, listener: RequestListener<Client>) {
 		this[requestListenersSymbol].set(kind, listener);
 
 		return this;
@@ -148,7 +154,7 @@ export class WSServer<
 	 */
 	offRequest = this.removeRequestListener;
 
-	#handleConnection(wssc: WSSC, request: http.IncomingMessage) {
+	#handleConnection(wssc: Client, request: http.IncomingMessage) {
 		Object.assign(wssc, {
 			wss: this,
 			userAgent: request.headers["user-agent"] ?? "",
@@ -169,9 +175,9 @@ export class WSServer<
 			);
 	}
 
-	static makeProps<SWSSC extends WSServerClient>({
+	static makeProps<PropsClient extends WSServerClient>({
 		ssl,
-	}: Options<SWSSC>): http.ServerOptions | https.ServerOptions {
+	}: Options<PropsClient>): http.ServerOptions | https.ServerOptions {
 		return {
 			...resolveSSL(ssl),
 		};

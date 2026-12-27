@@ -1,12 +1,12 @@
 import type { AbilitiesSchema } from "insite-common";
-import { User } from "../users/User";
+import type { User } from "../users/User";
 import type { Orgs } from "./Orgs";
 import type { OrgDoc } from "./types";
 
 const snapshots = new WeakMap();
 
-export class Org<AS extends AbilitiesSchema> {
-	constructor(orgs: Orgs<AS>, orgDoc: OrgDoc) {
+export class Org<Schema extends AbilitiesSchema> {
+	constructor(orgs: Orgs<Schema>, orgDoc: OrgDoc) {
 		this.orgs = orgs;
 
 		this._id = orgDoc._id;
@@ -26,12 +26,12 @@ export class Org<AS extends AbilitiesSchema> {
 
 	isOrg = true;
 
-	ownerOrgs = new Set<Org<AS>>();
-	ownerUsers = new Set<User<AS>>();
+	ownerOrgs = new Set<Org<Schema>>();
+	ownerUsers = new Set<User<Schema>>();
 
-	users = new Set<User<AS>>();
+	users = new Set<User<Schema>>();
 
-	slaveOrgs = new Set<Org<AS>>();
+	slaveOrgs = new Set<Org<Schema>>();
 
 	ownerIds: string[] = [];
 

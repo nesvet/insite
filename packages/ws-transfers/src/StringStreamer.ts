@@ -1,8 +1,8 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the state of the connection or of the transfer, which the types do not show
+
 import type { StreamerOptions } from "./types";
 
-type Listener = {
-	(chunk: string): Promise<void> | void;
-};
+type Listener = (chunk: string) => Promise<void> | void;
 
 export class StringStreamer {
 	constructor(string: string, options: StreamerOptions = {}) {

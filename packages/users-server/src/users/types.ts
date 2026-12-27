@@ -26,8 +26,8 @@ export type UserDoc = {
 	createdAt: number;
 };
 
-export type Options<AS> = {
-	abilities: AS;
+export type Options<Schema> = {
+	abilities: Schema;
 	indexes?: CollectionIndexes;
 	schema?: CollectionSchema;
 	initialRoot?: Partial<UserDoc>;

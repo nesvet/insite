@@ -1,10 +1,13 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: a stand-in for a server that the test does not need whole
+// biome-ignore-all lint/style/noNonNullAssertion: the test itself puts the value there
+
 import { beforeEach, expect, mock, test } from "bun:test";
 import { setupHandlers } from "../src/handlers";
 import type { UsersServer } from "../src/UsersServer";
 
 /* The rights of a client are checked by the names of fields and by lists of ids: nothing that these checks do not see may reach the database */
 
-type Listener = (wssc: unknown, ...args: any[]) => unknown;
+type Listener = (wssc: unknown, ...args: unknown[]) => unknown;
 
 /** A manager: may set the role `editor`, and is above the user `slave` and the organisation `company` */
 const manager = {

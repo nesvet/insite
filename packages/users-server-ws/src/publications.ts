@@ -1,9 +1,11 @@
+// biome-ignore-all lint/style/noNonNullAssertion: a query runs only for a user, and every document sent is in the maps of the server
+
 import { _ids, includesAny, intersection, pick } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
-import { ChangeStreamDocument, Sort } from "insite-db";
+import type { ChangeStreamDocument, Sort } from "insite-db";
 import {
 	CollectionMapPublication,
-	Projection,
+	type Projection,
 	Publication,
 } from "insite-subscriptions-server/ws";
 import type {
@@ -21,9 +23,9 @@ import type {
 } from "insite-users-server";
 
 export class AbilitiesPublication<
-	AS extends AbilitiesSchema,
-> extends Publication<AS, [], User<AS>, Session<AS>> {
-	constructor(abilities: AbilitiesMap<AS>) {
+	Schema extends AbilitiesSchema,
+> extends Publication<Schema, [], User<Schema>, Session<Schema>> {
+	constructor(abilities: AbilitiesMap<Schema>) {
 		super("abilities", {
 			fetch({ user }) {
 				if (user?.abilities.inSite?.users?.roles)
@@ -42,9 +44,15 @@ export type RolesPublicationOptions = {
 };
 
 export class RolesPublication<
-	AS extends AbilitiesSchema,
-> extends CollectionMapPublication<AS, RoleDoc, [], User<AS>, Session<AS>> {
-	constructor(roles: Roles<AS>, options: RolesPublicationOptions = {}) {
+	Schema extends AbilitiesSchema,
+> extends CollectionMapPublication<
+	Schema,
+	RoleDoc,
+	[],
+	User<Schema>,
+	Session<Schema>
+> {
+	constructor(roles: Roles<Schema>, options: RolesPublicationOptions = {}) {
 		const {
 			projection = { title: 1, description: 1 },
 			sort = { _o: 1 },
@@ -97,13 +105,10 @@ export type UserPublicationOptions = {
 	public?: boolean;
 };
 
-export class UserPublication<AS extends AbilitiesSchema> extends Publication<
-	AS,
-	[boolean],
-	User<AS>,
-	Session<AS>
-> {
-	constructor(users: Users<AS>, options: UserPublicationOptions = {}) {
+export class UserPublication<
+	Schema extends AbilitiesSchema,
+> extends Publication<Schema, [boolean], User<Schema>, Session<Schema>> {
+	constructor(users: Users<Schema>, options: UserPublicationOptions = {}) {
 		const {
 			fieldsToUpdate = [],
 			projection,
@@ -123,7 +128,7 @@ export class UserPublication<AS extends AbilitiesSchema> extends Publication<
 		] as const)
 			if (!projection || projection[key] !== 0) fieldsToUpdate.push(key);
 
-		const fieldsToPick: (keyof User<AS>)[] = [
+		const fieldsToPick: (keyof User<Schema>)[] = [
 			"_id",
 			"email",
 			"name",
@@ -144,21 +149,19 @@ export class UserPublication<AS extends AbilitiesSchema> extends Publication<
 					const { _id } = user;
 
 					const changeListener = (next: ChangeStreamDocument<UserDoc>) => {
-						if ("documentKey" in next && next.documentKey._id === _id)
-							switch (next.operationType) {
-								case "update":
-									if (
-										!includesAny(
-											Object.keys(next.updateDescription.updatedFields!),
-											fieldsToUpdate,
-										)
-									)
-										break;
+						if (!("documentKey" in next) || next.documentKey._id !== _id)
+							return;
 
-								case "replace":
-								case "delete":
-									void subscription.changed(next);
-							}
+						const isChanged =
+							next.operationType === "update"
+								? includesAny(
+										Object.keys(next.updateDescription.updatedFields!),
+										fieldsToUpdate,
+									)
+								: next.operationType === "replace" ||
+									next.operationType === "delete";
+
+						if (isChanged) void subscription.changed(next);
 					};
 
 					users.collection.onChange(changeListener);
@@ -212,9 +215,15 @@ export type UsersPublicationOptions = {
 };
 
 export class UsersPublication<
-	AS extends AbilitiesSchema,
-> extends CollectionMapPublication<AS, UserDoc, [], User<AS>, Session<AS>> {
-	constructor(users: Users<AS>, options: UsersPublicationOptions = {}) {
+	Schema extends AbilitiesSchema,
+> extends CollectionMapPublication<
+	Schema,
+	UserDoc,
+	[],
+	User<Schema>,
+	Session<Schema>
+> {
+	constructor(users: Users<Schema>, options: UsersPublicationOptions = {}) {
 		const {
 			projection = { email: 1, name: 1, org: 1, job: 1, avatar: 1 },
 			sort = { "name.last": 1 },
@@ -256,9 +265,18 @@ export type UsersExtendedPublicationOptions = {
 };
 
 export class UsersExtendedPublication<
-	AS extends AbilitiesSchema,
-> extends CollectionMapPublication<AS, UserDoc, [], User<AS>, Session<AS>> {
-	constructor(users: Users<AS>, options: UsersExtendedPublicationOptions = {}) {
+	Schema extends AbilitiesSchema,
+> extends CollectionMapPublication<
+	Schema,
+	UserDoc,
+	[],
+	User<Schema>,
+	Session<Schema>
+> {
+	constructor(
+		users: Users<Schema>,
+		options: UsersExtendedPublicationOptions = {},
+	) {
 		const { projection = { _id: 1 }, sort, triggers = [], transform } = options;
 
 		if (!triggers.includes("roles")) triggers.push("roles");
@@ -287,15 +305,15 @@ export class UsersExtendedPublication<
 }
 
 export class SessionsPublication<
-	AS extends AbilitiesSchema,
+	Schema extends AbilitiesSchema,
 > extends CollectionMapPublication<
-	AS,
+	Schema,
 	SessionDoc,
 	[string],
-	User<AS>,
-	Session<AS>
+	User<Schema>,
+	Session<Schema>
 > {
-	constructor(sessions: Sessions<AS>) {
+	constructor(sessions: Sessions<Schema>) {
 		super(
 			sessions.collection,
 			"users.people.sessions",
@@ -317,9 +335,15 @@ export type OrgsPublicationOptions = {
 };
 
 export class OrgsPublication<
-	AS extends AbilitiesSchema,
-> extends CollectionMapPublication<AS, OrgDoc, [], User<AS>, Session<AS>> {
-	constructor(orgs: Orgs<AS>, options: OrgsPublicationOptions = {}) {
+	Schema extends AbilitiesSchema,
+> extends CollectionMapPublication<
+	Schema,
+	OrgDoc,
+	[],
+	User<Schema>,
+	Session<Schema>
+> {
+	constructor(orgs: Orgs<Schema>, options: OrgsPublicationOptions = {}) {
 		const {
 			projection = { title: 1 },
 			sort = { title: 1 },
@@ -354,9 +378,18 @@ export type OrgsExtendedPublicationOptions = {
 };
 
 export class OrgsExtendedPublication<
-	AS extends AbilitiesSchema,
-> extends CollectionMapPublication<AS, OrgDoc, [], User<AS>, Session<AS>> {
-	constructor(orgs: Orgs<AS>, options: OrgsExtendedPublicationOptions = {}) {
+	Schema extends AbilitiesSchema,
+> extends CollectionMapPublication<
+	Schema,
+	OrgDoc,
+	[],
+	User<Schema>,
+	Session<Schema>
+> {
+	constructor(
+		orgs: Orgs<Schema>,
+		options: OrgsExtendedPublicationOptions = {},
+	) {
 		const {
 			projection = { note: 1 },
 			sort = { _o: 1 },

@@ -1,17 +1,19 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls: the options until `init` ends, the fields in every update
+
 import { randomBytes } from "node:crypto";
 import { deleteProps, removeAll } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import {
-	ChangeStreamDocument,
-	CollectionIndexes,
+	type ChangeStreamDocument,
+	type CollectionIndexes,
 	newObjectIdString,
-	WatchedCollection,
+	type WatchedCollection,
 } from "insite-db";
 import type { Users } from "../users";
-import { User } from "../users/User";
+import type { User } from "../users/User";
 import { Session } from "./Session";
 import { basisSchema } from "./schema";
-import { SessionDoc, SessionsOptions } from "./types";
+import type { SessionDoc, SessionsOptions } from "./types";
 
 const expireAfterSeconds = 3600 * 24 * 7;
 
@@ -20,23 +22,23 @@ const indexes: CollectionIndexes = [
 	[{ expiresAt: 1 }, { expireAfterSeconds }],
 ];
 
-export class Sessions<AS extends AbilitiesSchema> extends Map<
+export class Sessions<Schema extends AbilitiesSchema> extends Map<
 	string,
-	Session<AS>
+	Session<Schema>
 > {
-	constructor(users: Users<AS>, options: SessionsOptions = {}) {
+	constructor(users: Users<Schema>, options: SessionsOptions = {}) {
 		super();
 
 		this.users = users;
 		this.collections = users.collections;
 
-		this.initOptions = options;
+		this.#initOptions = options;
 	}
 
 	users;
 	collections;
 
-	private initOptions?;
+	#initOptions?;
 
 	collection!: WatchedCollection<SessionDoc> & {
 		expireAfterSeconds: number;
@@ -48,7 +50,7 @@ export class Sessions<AS extends AbilitiesSchema> extends Map<
 				schema: customSchema,
 				indexes: customIndexes,
 				collection: collectionOptions,
-			} = this.initOptions!;
+			} = this.#initOptions!;
 
 			if (customSchema) {
 				if (customSchema.required)
@@ -92,7 +94,7 @@ export class Sessions<AS extends AbilitiesSchema> extends Map<
 
 			this.collection.onChange(this.#handleCollectionChange);
 
-			delete this.initOptions;
+			this.#initOptions = undefined;
 		}
 	}
 
@@ -116,8 +118,7 @@ export class Sessions<AS extends AbilitiesSchema> extends Map<
 	#handleCollectionChange = (next: ChangeStreamDocument<SessionDoc>) => {
 		switch (next.operationType) {
 			case "insert":
-				if (!this.has(next.documentKey._id))
-					new Session<AS>(this, next.fullDocument);
+				if (!this.has(next.documentKey._id)) this.load(next.fullDocument);
 
 				void this.users.get(next.fullDocument.user)?.trimSessions();
 
@@ -135,6 +136,10 @@ export class Sessions<AS extends AbilitiesSchema> extends Map<
 
 			case "delete":
 				this.get(next.documentKey._id)?.delete();
+				break;
+
+			default:
+			/* No other event of the stream changes one document */
 		}
 	};
 
@@ -143,10 +148,11 @@ export class Sessions<AS extends AbilitiesSchema> extends Map<
 	}
 
 	load(sessionDoc: SessionDoc) {
-		new Session<AS>(this, sessionDoc);
+		// biome-ignore lint/correctness/noUnusedInstantiation: the constructor adds the instance to this map
+		new Session<Schema>(this, sessionDoc);
 	}
 
-	async create(user: User<AS>, props: Partial<SessionDoc>) {
+	async create(user: User<Schema>, props: Partial<SessionDoc>) {
 		const ts = Date.now();
 
 		const sessionDoc: SessionDoc = {
@@ -163,7 +169,7 @@ export class Sessions<AS extends AbilitiesSchema> extends Map<
 		};
 
 		/* new Session(…) before await insertOne(…) for avoid changeStream insert event to come earlier and create the session duplicate */
-		const session = new Session<AS>(this, sessionDoc);
+		const session = new Session<Schema>(this, sessionDoc);
 
 		await this.collection.insertOne(sessionDoc);
 

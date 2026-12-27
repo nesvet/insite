@@ -1,3 +1,5 @@
+// biome-ignore-all lint/correctness/noUnusedInstantiation: a publication and a subscription register themselves in the constructor
+
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";

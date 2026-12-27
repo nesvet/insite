@@ -1,8 +1,11 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls, which the types do not show
+
 import { debounce, StatefulPromise } from "@nesvet/n";
 import { EventEmitter } from "eventemitter3";
 import { privates } from "./common";
 import { SubscriptionGroupItem } from "./SubscriptionGroupItem";
-import {
+import type {
 	Definition,
 	ParseValues,
 	SubscriptionHandle,
@@ -35,7 +38,7 @@ function parseDefinition<T extends SubscriptionType>(
 		const parsed: Partial<Definition<T>> = {};
 
 		parsed.name = args.shift() as Definition<T>["name"];
-		if (typeof args[0] == "object" && !Array.isArray(args[0])) {
+		if (typeof args[0] === "object" && !Array.isArray(args[0])) {
 			parsed.value = args.shift() as Definition<T>["value"];
 			parsed.type = parsed
 				.value!.toString()
@@ -43,22 +46,22 @@ function parseDefinition<T extends SubscriptionType>(
 				.toLowerCase() as Definition<T>["type"];
 			if (!parsed.type) throw new Error("Unknown value type");
 		} else {
-			if (typeof args[0] == "string")
+			if (typeof args[0] === "string")
 				parsed.type = args.shift() as Definition<T>["type"];
-			if (typeof args[0] == "string")
+			if (typeof args[0] === "string")
 				parsed.publicationName =
 					args.shift() as Definition<T>["publicationName"];
 			if (Array.isArray(args[0]))
 				parsed.params = args.shift() as Definition<T>["params"];
 		}
 
-		if (typeof args[0] == "function")
+		if (typeof args[0] === "function")
 			parsed.handle = args.shift() as SubscriptionHandle<T>;
-		if (typeof args[0] == "function")
+		if (typeof args[0] === "function")
 			parsed.onBeforeInit = args.shift() as SubscriptionOnBeforeInit<T>;
-		if (typeof args[0] == "number")
+		if (typeof args[0] === "number")
 			parsed.debounce = args.shift() as Definition<T>["debounce"];
-		if (typeof args[0] == "boolean")
+		if (typeof args[0] === "boolean")
 			parsed.preventBind = args.shift() as Definition<T>["preventBind"];
 
 		return parsed as Definition<T>;
@@ -70,10 +73,10 @@ function parseDefinition<T extends SubscriptionType>(
 }
 
 export class SubscriptionGroup<
-	DS extends UnparsedDefinition[] = any[],
+	Definitions extends UnparsedDefinition[] = any[],
 > extends EventEmitter {
 	constructor(
-		definitions: DS,
+		definitions: Definitions,
 		{
 			target,
 			debounce: debounceLimit = SubscriptionGroup.debounceLimit,
@@ -94,7 +97,9 @@ export class SubscriptionGroup<
 
 	items = [] as unknown as Record<string, SubscriptionGroupItem> &
 		SubscriptionGroupItem[];
-	values = [] as DS extends any ? any[] & Record<string, any> : ParseValues<DS>;
+	values = [] as Definitions extends unknown
+		? any[] & Record<string, any>
+		: ParseValues<Definitions>;
 
 	isLoaded = false;
 	isInited = false;
@@ -127,7 +132,7 @@ export class SubscriptionGroup<
 
 		if (this.#debounceLimit !== debounceLimit) {
 			this.#debounceLimit = debounceLimit;
-			if (typeof this.#debounceLimit == "number") {
+			if (typeof this.#debounceLimit === "number") {
 				const emitUpdateDebounced = debounce(
 					() => this.emit("update", this.values),
 					this.#debounceLimit,
@@ -137,7 +142,11 @@ export class SubscriptionGroup<
 		}
 	}
 
-	attach(definitions: DS, shouldReload = this.isLoaded, immediately = true) {
+	attach(
+		definitions: Definitions,
+		shouldReload = this.isLoaded,
+		immediately = true,
+	) {
 		if (shouldReload) this.isLoaded = false;
 
 		if (!this.#loadPromise || this.#loadPromise.isFulfilled)
@@ -169,10 +178,10 @@ export class SubscriptionGroup<
 		}
 	}
 
-	redefine(definitions: DS) {
+	redefine(definitions: Definitions) {
 		const itemsToDetach = new Map(this.items.map((item) => [item.name, item]));
-		const definitionsToRedefine = [];
-		const definitionsToAttach = [] as unknown as DS;
+		const definitionsToRedefine: Definition[] = [];
+		const definitionsToAttach = [] as unknown as Definitions;
 
 		for (let definition of definitions) {
 			definition = parseDefinition(definition);

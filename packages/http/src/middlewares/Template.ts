@@ -1,7 +1,7 @@
 import { isEmpty } from "@nesvet/n";
 import { handleRequestCompressed } from "../compression";
 import { ClassMiddleware } from "../Middleware";
-import { Handler } from "../types";
+import type { Handler } from "../types";
 
 const { INSITE_STATIC_ROOT = "", INSITE_TITLE } = process.env;
 

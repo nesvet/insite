@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: `split` always gives at least one part
+
 import {
 	add,
 	assignPath,
@@ -28,11 +30,11 @@ import {
 
 const schemaParentMap = new Map<AbilitySchema, AbilitySchema | null>();
 
-export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
+export class AbilitiesMap<Schema extends AbilitiesSchema> extends Map<
 	string,
 	AbilitySchema
 > {
-	constructor(abilitiesSchema: AS) {
+	constructor(abilitiesSchema: Schema) {
 		super();
 
 		for (const subSchema of abilitiesSchema) {
@@ -42,7 +44,7 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 		}
 
 		(function parse(
-			this: AbilitiesMap<AS>,
+			this: AbilitiesMap<Schema>,
 			schemas: AbilitiesSchema,
 			parent: AbilitySchema | null,
 			level: number,
@@ -102,13 +104,13 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 	getDefaultParam(
 		schemaOrLongId: AbilityParamSchema | string,
 		paramIdOrMax?: boolean | string,
-		max?: boolean,
+		maxAfterParamId?: boolean,
 	) {
-		if (paramIdOrMax === undefined || typeof paramIdOrMax == "boolean")
-			max = paramIdOrMax;
+		const max =
+			typeof paramIdOrMax === "string" ? maxAfterParamId : paramIdOrMax;
 
 		const schema =
-			typeof schemaOrLongId == "string"
+			typeof schemaOrLongId === "string"
 				? this.getParamSchema(schemaOrLongId, paramIdOrMax as string)
 				: schemaOrLongId;
 
@@ -127,10 +129,13 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 	getDefaultAbility(schema: string, max?: boolean): Ability | undefined;
 	getDefaultAbility(schema: AbilitySchema, max?: boolean): Ability;
 	getDefaultAbility(
-		schema: AbilitySchema | string,
-		max: boolean = !schema,
+		schemaOrLongId: AbilitySchema | string,
+		max: boolean = !schemaOrLongId,
 	): Ability | undefined {
-		if (typeof schema == "string") schema = this.get(schema)!;
+		const schema =
+			typeof schemaOrLongId === "string"
+				? this.get(schemaOrLongId)
+				: schemaOrLongId;
 
 		if (schema) {
 			if (schema.abilities || schema.params) {
@@ -154,11 +159,14 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 		return undefined;
 	}
 
-	getDefaultAbilities(): Abilities<AS>;
-	getDefaultAbilities(schemas: AbilitySchema[], max?: boolean): Abilities<AS>;
-	getDefaultAbilities(schema: AbilitySchema, max?: boolean): Abilities<AS>;
-	getDefaultAbilities(longIds: string[], max?: boolean): Abilities<AS>;
-	getDefaultAbilities(longId: string, max?: boolean): Abilities<AS>;
+	getDefaultAbilities(): Abilities<Schema>;
+	getDefaultAbilities(
+		schemas: AbilitySchema[],
+		max?: boolean,
+	): Abilities<Schema>;
+	getDefaultAbilities(schema: AbilitySchema, max?: boolean): Abilities<Schema>;
+	getDefaultAbilities(longIds: string[], max?: boolean): Abilities<Schema>;
+	getDefaultAbilities(longId: string, max?: boolean): Abilities<Schema>;
 	getDefaultAbilities(
 		schemasOrIds?: (AbilitySchema | string)[] | AbilitySchema | string,
 		max: boolean = !schemasOrIds,
@@ -167,7 +175,7 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 			schemasOrIds
 				? ((Array.isArray(schemasOrIds) ? schemasOrIds : [schemasOrIds])
 						.map((schema) =>
-							typeof schema == "string" ? this.get(schema) : schema,
+							typeof schema === "string" ? this.get(schema) : schema,
 						)
 						.filter(Boolean) as AbilitySchema[])
 				: [...this.values()]
@@ -209,8 +217,10 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 		);
 	}
 
-	getSchemeFor(abilities: GenericAbilities) {
-		abilities = this.adjust(structuredClone(abilities));
+	getSchemeFor(ownAbilities: GenericAbilities) {
+		const abilities = this.adjust(
+			structuredClone(ownAbilities),
+		) as GenericAbilities;
 
 		return (function resolve(
 			subSchemas: AbilitySchema[],
@@ -257,7 +267,7 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 
 			if (this.isParamFits(longId, paramId, value)) return value;
 
-			return this.getDefaultParam(longId, paramId)!;
+			return this.getDefaultParam(longId, paramId);
 		}
 
 		return undefined;
@@ -268,14 +278,14 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 		longId: string,
 		paramId: string,
 		value: AbilityParam,
-	): Abilities<AS> {
+	): Abilities<Schema> {
 		const schema = this.getParamSchema(longId, paramId);
 
 		if (!schema) throw new Error(`No such ability param: ${longId}.${paramId}`);
 
 		setPath(abilities, `${longId}.${paramId}`, this.adjustParam(schema, value));
 
-		return abilities as Abilities<AS>;
+		return abilities as Abilities<Schema>;
 	}
 
 	isParamFits(
@@ -341,7 +351,7 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 	adjust(
 		abilities: GenericAbilities,
 		parent?: AbilitySchema | null,
-	): Abilities<AS> {
+	): Abilities<Schema> {
 		const adjustedAbilities: GenericAbilities = {};
 
 		for (const [_id, ability] of Object.entries(abilities)) {
@@ -381,18 +391,22 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 				} else adjustedAbilities[_id] = true;
 		}
 
-		return Object.assign(empty(abilities), adjustedAbilities) as Abilities<AS>;
+		return Object.assign(
+			empty(abilities),
+			adjustedAbilities,
+		) as Abilities<Schema>;
 	}
 
 	merge(
 		target: GenericAbilities,
-		source: GenericAbilities,
+		unadjustedSource: GenericAbilities,
 		parent?: AbilitySchema | null,
-	): Abilities<AS> {
-		if (!parent) {
-			this.adjust(target);
-			source = this.adjust(structuredClone(source));
-		}
+	): Abilities<Schema> {
+		if (!parent) this.adjust(target);
+
+		const source = parent
+			? unadjustedSource
+			: this.adjust(structuredClone(unadjustedSource));
 
 		for (const [_id, ability] of Object.entries(source)) {
 			const schema = this.get(_id, parent);
@@ -429,18 +443,21 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 				} else target[_id] = ability;
 		}
 
-		return target as Abilities<AS>;
+		return target as Abilities<Schema>;
 	}
 
 	hasAbility(abilities: GenericAbilities, longId: string) {
 		return Boolean(getPath(abilities, longId));
 	}
 
-	setAbility(target: GenericAbilities, schema: AbilitySchema): Abilities<AS>;
-	setAbility(target: GenericAbilities, longId: string): Abilities<AS>;
+	setAbility(
+		target: GenericAbilities,
+		schema: AbilitySchema,
+	): Abilities<Schema>;
+	setAbility(target: GenericAbilities, longId: string): Abilities<Schema>;
 	setAbility(target: GenericAbilities, schemaOrLongId: AbilitySchema | string) {
 		const schema =
-			typeof schemaOrLongId == "string"
+			typeof schemaOrLongId === "string"
 				? this.get(schemaOrLongId)
 				: schemaOrLongId;
 
@@ -449,17 +466,20 @@ export class AbilitiesMap<AS extends AbilitiesSchema> extends Map<
 
 		this.merge(target, this.getDefaultAbilities(schema));
 
-		return target as Abilities<AS>;
+		return target as Abilities<Schema>;
 	}
 
-	unsetAbility(target: GenericAbilities, schema: AbilitySchema): Abilities<AS>;
-	unsetAbility(target: GenericAbilities, longId: string): Abilities<AS>;
+	unsetAbility(
+		target: GenericAbilities,
+		schema: AbilitySchema,
+	): Abilities<Schema>;
+	unsetAbility(target: GenericAbilities, longId: string): Abilities<Schema>;
 	unsetAbility(
 		target: GenericAbilities,
 		schemaOrLongId: AbilitySchema | string,
 	) {
 		const schema =
-			typeof schemaOrLongId == "string"
+			typeof schemaOrLongId === "string"
 				? this.get(schemaOrLongId)
 				: schemaOrLongId;
 

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: every update event has the updated fields
+
 import {
 	isEmpty,
 	pick,
@@ -31,30 +33,32 @@ export async function init<S extends Schema>(
 	collectionOptions?: CollectionOptions,
 ) {
 	if (!initedConfig) {
-		type ID = ConfigItemID<S>;
-		type CI = Config<S>[ID];
+		type ItemID = ConfigItemID<S>;
+		type Item = Config<S>[ItemID];
 
-		const updateListeners = new Map<CI, Set<Listener<CI>>>();
+		const updateListeners = new Map<Item, Set<Listener<Item>>>();
 
-		type CIDoc = CI & { _id: ID };
-		const collection = await collections.ensure<CIDoc>(
+		type ItemDoc = Item & { _id: ItemID };
+		const collection = await collections.ensure<ItemDoc>(
 			"config",
 			collectionOptions,
 		);
 
 		const config: Config<S> = {
-			addListener(_id, listener: Listener<CI>, immediately) {
+			addListener(_id, listener: Listener<Item>, immediately) {
 				const item = this[_id];
 
 				if (item) {
 					if (immediately) void listener.call(item, item, { ...item });
 
-					updateListeners.get(item)?.add(listener) ??
-						updateListeners.set(item, new Set([listener]));
+					const itemListeners = updateListeners.get(item);
+
+					if (itemListeners) itemListeners.add(listener);
+					else updateListeners.set(item, new Set([listener]));
 				} else throw new UnknownConfigItemError(_id);
 			},
 
-			removeListener(_id, listener: Listener<CI>) {
+			removeListener(_id, listener: Listener<Item>) {
 				const item = this[_id];
 
 				if (item) updateListeners.get(item)?.delete(listener);
@@ -62,7 +66,7 @@ export async function init<S extends Schema>(
 			},
 
 			async update(_id, { [updatedAtSymbol]: updatedAt, ...updates }) {
-				const item = this[_id] as CI;
+				const item = this[_id] as Item;
 
 				if (updatedAtKey in updates) delete updates[updatedAtKey];
 
@@ -71,11 +75,11 @@ export async function init<S extends Schema>(
 						!isEmpty(updates) &&
 						(!updatedAt || item[updatedAtKey] < updatedAt)
 					) {
-						const updatedFields: Partial<CI> = {};
+						const updatedFields: Partial<Item> = {};
 
 						for (const [key, value] of Object.entries(updates) as [
-							keyof CI,
-							CI[keyof CI],
+							keyof Item,
+							Item[keyof Item],
 						][])
 							if (key in item && item[key] !== value)
 								updatedFields[key] = value;
@@ -85,14 +89,14 @@ export async function init<S extends Schema>(
 								Object.assign(updatedFields, { [updatedAtKey]: Date.now() });
 								void collection.updateOne(
 									{ _id },
-									{ $set: updatedFields as Partial<CIDoc> },
+									{ $set: updatedFields as Partial<ItemDoc> },
 								);
 							}
 
 							const prevFields = pick(
 								item,
 								Object.keys(updatedFields),
-							) as Partial<CI>;
+							) as Partial<Item>;
 
 							Object.assign(item, updatedFields);
 
@@ -115,16 +119,19 @@ export async function init<S extends Schema>(
 
 		const collectionMap = new Map(
 			(await collection.find().toArray()).map(({ _id, ...props }) => [
-				_id as ID,
-				props as CI,
+				_id as ItemID,
+				props as Item,
 			]),
 		);
 
-		const itemsMap = new Map<ID, CI>();
+		const itemsMap = new Map<ItemID, Item>();
 
 		const initialUpdatedAt = Date.now();
 
-		for (const [_id, props] of Object.entries(schema) as [ID, S[keyof S]][]) {
+		for (const [_id, props] of Object.entries(schema) as [
+			ItemID,
+			S[keyof S],
+		][]) {
 			const collectionItem = collectionMap.get(_id);
 
 			const item = {
@@ -135,7 +142,7 @@ export async function init<S extends Schema>(
 					]),
 				),
 				[updatedAtKey]: collectionItem?.[updatedAtKey] ?? initialUpdatedAt,
-			} as CI;
+			} as Item;
 
 			config[_id] = item;
 
@@ -168,11 +175,11 @@ export async function init<S extends Schema>(
 						: next.updateDescription.updatedFields!;
 
 					void config.update(
-						next.documentKey._id as unknown as ID,
+						next.documentKey._id as unknown as ItemID,
 						{
 							...restProps,
 							[updatedAtSymbol]: updatedAt,
-						} as Updates<CI>,
+						} as Updates<Item>,
 					);
 				}
 			}

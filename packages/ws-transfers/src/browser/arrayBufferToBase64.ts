@@ -4,7 +4,7 @@ export function arrayBufferToBase64(arrayBuffer: ArrayBuffer): Promise<string> {
 
 		fileReader.onload = () =>
 			resolve(
-				typeof fileReader?.result == "string"
+				typeof fileReader?.result === "string"
 					? fileReader.result.slice(
 							Math.max(0, fileReader.result.indexOf(",") + 1),
 						)

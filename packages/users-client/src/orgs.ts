@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: an extended item comes only after the item itself
+
 import { getAll } from "@nesvet/n";
 import type { SubscriptionMapUpdated } from "insite-subscriptions-client";
 import type { Org, OrgExtension, Orgs, OrgsExtended, User } from "./types";
@@ -52,7 +54,7 @@ export function handleExtendedOrgs(
 			org._l = 0;
 		}
 
-		const sortedHierarchically = [];
+		const sortedHierarchically: Org[] = [];
 
 		for (const orgExtension of extendedOrgs.sorted) {
 			const org = orgs.get(orgExtension._id)!;

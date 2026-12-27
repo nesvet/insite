@@ -21,20 +21,15 @@ export class SubordinationError extends Err {
 		payload?: Payload,
 	);
 	constructor(
-		type?: Payload | SubordinationType,
-		ids?: Payload | string[] | string,
-		payload?: Payload,
+		...args:
+			| []
+			| [payload?: Payload]
+			| [type: SubordinationType, payload?: Payload]
+			| [type: SubordinationType, ids: string[] | string, payload?: Payload]
 	) {
-		switch (arguments.length) {
-			case 1:
-				payload = type as Payload;
-				type = undefined;
-				break;
-
-			case 2:
-				payload = ids as Payload;
-				ids = undefined;
-		}
+		const payload = args.at(-1) as Payload | undefined;
+		const type = args.length > 1 ? (args[0] as SubordinationType) : undefined;
+		const ids = args.length > 2 ? (args[1] as string[] | string) : undefined;
 
 		super("Insubordination attempt", "subordination", {
 			...(type && { type }),

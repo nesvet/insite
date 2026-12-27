@@ -1,11 +1,11 @@
 import type { Abilities, AbilitiesSchema } from "insite-common";
-import { Roles } from "./Roles";
-import { RoleDoc } from "./types";
+import type { Roles } from "./Roles";
+import type { RoleDoc } from "./types";
 
 const snapshots = new WeakMap();
 
-export class Role<AS extends AbilitiesSchema> {
-	constructor(roles: Roles<AS>, roleDoc: RoleDoc) {
+export class Role<Schema extends AbilitiesSchema> {
+	constructor(roles: Roles<Schema>, roleDoc: RoleDoc) {
 		this.#roles = roles;
 
 		this._id = roleDoc._id;
@@ -18,15 +18,15 @@ export class Role<AS extends AbilitiesSchema> {
 
 	_id;
 	ownInvolveIds!: string[];
-	ownAbilities!: Abilities<AS>;
+	ownAbilities!: Abilities<Schema>;
 	title = "";
 	displayTitle = "";
 	_o = 0;
 
-	ownInvolves: Role<AS>[] = [];
-	involves = new Set<Role<AS>>();
-	abilities: Abilities<AS> = {};
-	inheritedAbilities: Abilities<AS> = {};
+	ownInvolves: Role<Schema>[] = [];
+	involves = new Set<Role<Schema>>();
+	abilities: Abilities<Schema> = {};
+	inheritedAbilities: Abilities<Schema> = {};
 
 	update({
 		_id,
@@ -41,9 +41,9 @@ export class Role<AS extends AbilitiesSchema> {
 
 		if (ownAbilities)
 			this.ownAbilities =
-				typeof ownAbilities == "object"
+				typeof ownAbilities === "object"
 					? this.#roles.abilities.adjust(ownAbilities)
-					: (ownAbilities as Abilities<AS>);
+					: (ownAbilities as Abilities<Schema>);
 
 		if (title !== undefined) {
 			this.title = title;

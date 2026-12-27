@@ -1,7 +1,9 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the arguments of a message are known to the app only
+
 import type { ServerOptions } from "ws";
 import type { WSServerClient } from "./WSServerClient";
 
-export type Options<WSSC extends WSServerClient> = Omit<
+export type Options<Client extends WSServerClient> = Omit<
 	ServerOptions<typeof WSServerClient>,
 	"port"
 > & {
@@ -23,13 +25,13 @@ export type Options<WSSC extends WSServerClient> = Omit<
 	};
 	port?: number | string;
 	WebSocket?: typeof WSServerClient & {
-		new (...args: any[]): WSSC;
+		new (...args: any[]): Client;
 	};
 	quiet?: boolean;
 };
 
-export type RequestListener<WSSC extends WSServerClient> = (
-	wscc: WSSC,
+export type RequestListener<Client extends WSServerClient> = (
+	wscc: Client,
 	...args: any[]
 ) => any;
 

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the options of any app fit here, whatever its schema of abilities
+
 import { StatefulPromise } from "@nesvet/n";
 import { type AbilitiesSchema, createServer } from "insite-common/backend";
 import { init as initConfig } from "insite-config";
@@ -9,7 +11,7 @@ import {
 	type MongoClient,
 } from "insite-db";
 import {
-	ClassMiddleware,
+	type ClassMiddleware,
 	HTTPServer,
 	StaticMiddleware,
 	TemplateMiddleware,
@@ -29,7 +31,7 @@ import type {
 
 export class InSite<
 	O extends Options<any>,
-	AS extends AbilitiesSchema = O extends Options<infer A> ? A : never,
+	Schema extends AbilitiesSchema = O extends Options<infer A> ? A : never,
 > {
 	constructor(options?: O) {
 		if (options) void this.init(options);
@@ -39,13 +41,13 @@ export class InSite<
 	db!: DB;
 	config!: ServerConfig<O>;
 	collections!: Collections;
-	wss!: WSServerWithActualProps<AS, O>;
-	incomingTransport!: IncomingTransport<WSSCWithUser<AS>>;
-	outgoingTransport!: OutgoingTransport<WSSCWithUser<AS>>;
-	subscriptionHandler!: SubscriptionHandler<AS>;
-	usersServer!: UsersServerWithActualProps<AS, O>;
-	users!: Users<AS>;
-	cookie!: CookieSetter<AS>;
+	wss!: WSServerWithActualProps<Schema, O>;
+	incomingTransport!: IncomingTransport<WSSCWithUser<Schema>>;
+	outgoingTransport!: OutgoingTransport<WSSCWithUser<Schema>>;
+	subscriptionHandler!: SubscriptionHandler<Schema>;
+	usersServer!: UsersServerWithActualProps<Schema, O>;
+	users!: Users<Schema>;
+	cookie!: CookieSetter<Schema>;
 	http!: HTTPServer;
 
 	#isInited = false;
@@ -87,7 +89,7 @@ export class InSite<
 									WSServer.makeProps({ ...wssWithOtherOptions, ssl })),
 								...(httpWithMiddlewareOptions &&
 									HTTPServer.makeProps({
-										...(typeof httpWithMiddlewareOptions == "object"
+										...(typeof httpWithMiddlewareOptions === "object"
 											? httpWithMiddlewareOptions
 											: {}),
 										ssl,
@@ -105,10 +107,10 @@ export class InSite<
 					...wssOptions
 				} = wssWithOtherOptions;
 
-				this.wss = new WSServer<WSSCWithUser<AS>>({
+				this.wss = new WSServer<WSSCWithUser<Schema>>({
 					server,
 					...wssOptions,
-				}) as WSServerWithActualProps<AS, O>;
+				}) as WSServerWithActualProps<Schema, O>;
 
 				if (subscriptions !== null)
 					this.subscriptionHandler = new SubscriptionHandler(
@@ -144,7 +146,7 @@ export class InSite<
 						wss: this.wss,
 						collections: this.collections,
 						incomingTransport: this.incomingTransport,
-					})) as NonNullable<UsersServerWithActualProps<AS, O>>;
+					})) as NonNullable<UsersServerWithActualProps<Schema, O>>;
 
 					this.users = this.usersServer.users;
 				} else this.users = await Users.init(this.collections, usersOptions);
@@ -156,7 +158,7 @@ export class InSite<
 					middlewares = undefined,
 					template: templateMiddlewareOptions = undefined,
 					...httpOptions
-				} = typeof httpWithMiddlewareOptions == "object"
+				} = typeof httpWithMiddlewareOptions === "object"
 					? httpWithMiddlewareOptions
 					: {};
 
@@ -187,9 +189,9 @@ export class InSite<
 				const { middleware: _, ...cookieOptions } =
 					cookieWithMiddlewareOptions ?? {};
 
-				this.cookie = new CookieSetter<AS>({
+				this.cookie = new CookieSetter<Schema>({
 					...cookieOptions,
-					usersServer: this.usersServer as UsersServer<AS>,
+					usersServer: this.usersServer as UsersServer<Schema>,
 				});
 			}
 
@@ -203,19 +205,25 @@ export class InSite<
 		return this.#initPromise;
 	}
 
-	static init<IO extends Options<any>, IS extends InSite<IO>>(
-		options: IO,
+	static init<
+		InitOptions extends Options<any>,
+		InitInSite extends InSite<InitOptions>,
+	>(
+		options: InitOptions,
 		asPromise?: true,
-	): Promise<OmitRedundant<IS, IO>>;
-	static init<IO extends Options<any>, IS extends InSite<IO>>(
-		options: IO,
+	): Promise<OmitRedundant<InitInSite, InitOptions>>;
+	static init<
+		InitOptions extends Options<any>,
+		InitInSite extends InSite<InitOptions>,
+	>(
+		options: InitOptions,
 		asPromise: false,
-	): OmitRedundant<IS, IO>;
-	static init<IO extends Options<any>, IS extends InSite<IO>>(
-		options: IO,
-		asPromise = true,
-	) {
-		const inSite = new InSite(options) as IS;
+	): OmitRedundant<InitInSite, InitOptions>;
+	static init<
+		InitOptions extends Options<any>,
+		InitInSite extends InSite<InitOptions>,
+	>(options: InitOptions, asPromise = true) {
+		const inSite = new InSite(options) as InitInSite;
 
 		return asPromise ? inSite.whenReady() : inSite;
 	}

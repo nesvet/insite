@@ -1,3 +1,5 @@
+// biome-ignore-all lint/nursery/noDuplicateExports: a name exported here by hand wins over the same name from a star, and that is intended
+
 export type { AbilitiesSchema } from "insite-common";
 export {
 	createServer,

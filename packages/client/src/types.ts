@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the options of any app fit here, whatever its schema of abilities
+
 import type { AnyProp, ExtendsOrOmit } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import type { Options as CookieOptions } from "insite-cookie/client";
@@ -8,20 +10,20 @@ import type { WithOnTransfer, WithTransfer } from "insite-ws-transfers/browser";
 type WSSubscriptions = true;
 type WSIncomingTransport = IncomingTransportOptions | true;
 type WSOutgoingTransport = true;
-type WSO = WSOptions & {
+type Ws = WSOptions & {
 	subscriptions?: WSSubscriptions | null;
 	incomingTransport?: WSIncomingTransport | null;
 	outgoingTransport?: WSOutgoingTransport | null;
 };
 type Cookie = CookieOptions;
-type Users<AS extends AbilitiesSchema> = {
-	abilities?: AS;
+type Users<Schema extends AbilitiesSchema> = {
+	abilities?: Schema;
 };
 
-export type Options<AS extends AbilitiesSchema> = {
-	ws?: WSO;
+export type Options<Schema extends AbilitiesSchema> = {
+	ws?: Ws;
 	cookie?: Cookie | null;
-	users?: Users<AS> | null;
+	users?: Users<Schema> | null;
 	public?: boolean;
 };
 

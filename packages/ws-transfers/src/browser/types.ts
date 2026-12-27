@@ -11,10 +11,10 @@ import type { OutgoingTransfer } from "./outgoing";
 export type BrowserTransferTypes = Exclude<TransferTypes, "stream">;
 
 type Transfer<W extends WS> = {
-	transfer: <T extends OutgoingTransfer<W>, TP extends BrowserTransferTypes>(
+	transfer: <T extends OutgoingTransfer<W>, Types extends BrowserTransferTypes>(
 		ws: W,
 		kind: string,
-		props: OutgoingTransferProps<W, T, TP>,
+		props: OutgoingTransferProps<W, T, Types>,
 	) => T;
 };
 

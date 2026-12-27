@@ -13,8 +13,8 @@ const cookieTokenTimeout = 2000;
 /** Auth.js default: rewrite the session cookie at most once a day. */
 const defaultUpdateAge = 86_400;
 
-export type Options<AS extends AbilitiesSchema> = {
-	usersServer: UsersServer<AS>;
+export type Options<Schema extends AbilitiesSchema> = {
+	usersServer: UsersServer<Schema>;
 	domain?: string;
 	/** Cookie `Max-Age` in seconds. Defaults to the session TTL. */
 	maxAge?: number;
@@ -26,8 +26,8 @@ export type Options<AS extends AbilitiesSchema> = {
 	updateAge?: number;
 };
 
-export class CookieSetter<AS extends AbilitiesSchema> {
-	constructor({ usersServer, domain, maxAge, updateAge }: Options<AS>) {
+export class CookieSetter<Schema extends AbilitiesSchema> {
+	constructor({ usersServer, domain, maxAge, updateAge }: Options<Schema>) {
 		this.usersServer = usersServer;
 		this.domain = domain ?? process.env.INSITE_HOST;
 		this.maxAge =
@@ -40,7 +40,7 @@ export class CookieSetter<AS extends AbilitiesSchema> {
 		this.usersServer.users.on("session-delete", this.#handleSessionDelete);
 	}
 
-	#wsSessionIdMap = new WeakMap<WSSCWithUser<AS>, string | null>();
+	#wsSessionIdMap = new WeakMap<WSSCWithUser<Schema>, string | null>();
 
 	/** When the cookie handoff last completed. Absent entries fall back to `createdAt`. `0` means the last attempt expired. */
 	#cookieSetAtBySessionId = new Map<string, number>();
@@ -56,7 +56,7 @@ export class CookieSetter<AS extends AbilitiesSchema> {
 	updateAge;
 
 	set(
-		wssc: WSSCWithUser<AS>,
+		wssc: WSSCWithUser<Schema>,
 		cookie: Cookie,
 		options: CookieOptions,
 		onSet?: () => void,
@@ -73,7 +73,7 @@ export class CookieSetter<AS extends AbilitiesSchema> {
 		wssc.sendMessage(headers.set, token);
 	}
 
-	unset(wssc: WSSCWithUser<AS>, names: string[]) {
+	unset(wssc: WSSCWithUser<Schema>, names: string[]) {
 		this.set(
 			wssc,
 			names.reduce((cookie, name) => {
@@ -85,7 +85,10 @@ export class CookieSetter<AS extends AbilitiesSchema> {
 		);
 	}
 
-	#handleClientConnect = (wssc: WSSCWithUser<AS>, request: IncomingMessage) => {
+	#handleClientConnect = (
+		wssc: WSSCWithUser<Schema>,
+		request: IncomingMessage,
+	) => {
 		this.#wsSessionIdMap.set(wssc, null);
 
 		if (request.headers.cookie) {
@@ -99,7 +102,10 @@ export class CookieSetter<AS extends AbilitiesSchema> {
 		}
 	};
 
-	#handleClientSession = (wssc: WSSCWithUser<AS>, shouldProlong?: boolean) => {
+	#handleClientSession = (
+		wssc: WSSCWithUser<Schema>,
+		shouldProlong?: boolean,
+	) => {
 		const sessionId = wssc.session?._id ?? null;
 
 		if (this.#wsSessionIdMap.get(wssc) !== sessionId) {
@@ -121,7 +127,7 @@ export class CookieSetter<AS extends AbilitiesSchema> {
 		this.#cookieWritePending.delete(session._id);
 	};
 
-	#writeSessionCookie(wssc: WSSCWithUser<AS>) {
+	#writeSessionCookie(wssc: WSSCWithUser<Schema>) {
 		const { session } = wssc;
 
 		if (!session || this.#cookieWritePending.has(session._id)) return;

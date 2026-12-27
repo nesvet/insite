@@ -46,7 +46,7 @@ export function getRemoteAddress(request: IncomingMessage) {
 	for (const headerName of headersThatMayContainRemoteAddress) {
 		const header = request.headers[headerName];
 
-		if (typeof header == "string") {
+		if (typeof header === "string") {
 			const address = addressFrom(header);
 
 			if (address) return address;

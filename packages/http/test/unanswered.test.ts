@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the test itself puts the value there
+
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
@@ -90,6 +92,7 @@ for (const [name, handler, expected] of [
 	[
 		"throws something other than an error",
 		() => {
+			// biome-ignore lint/style/useThrowOnlyError: the test is about such a throw
 			throw "refused";
 		},
 		"refused",

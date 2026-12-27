@@ -10,38 +10,44 @@ import type { OutgoingTransfer } from "./outgoing";
 
 export type NodeTransferTypes = TransferTypes;
 
-type Transfer<WSSC extends WSServerClient> = {
-	transfer: <T extends OutgoingTransfer<WSSC>, TP extends NodeTransferTypes>(
-		wssc: WSSC,
+type Transfer<Client extends WSServerClient> = {
+	transfer: <
+		T extends OutgoingTransfer<Client>,
+		Types extends NodeTransferTypes,
+	>(
+		wssc: Client,
 		kind: string,
-		props: OutgoingTransferProps<WSSC, T, TP>,
+		props: OutgoingTransferProps<Client, T, Types>,
 	) => T;
 };
 
-export type WithTransfer<W, WSSC extends WSServerClient> = Transfer<WSSC> & W;
+export type WithTransfer<W, Client extends WSServerClient> = Transfer<Client> &
+	W;
 
-export type WithOptionalTransfer<W, WSSC extends WSServerClient> = Partial<
-	Transfer<WSSC>
+export type WithOptionalTransfer<W, Client extends WSServerClient> = Partial<
+	Transfer<Client>
 > &
 	W;
 
-type OnTransfer<WSSC extends WSServerClient> = {
-	onTransfer: <T extends IncomingTransfer<WSSC>>(
+type OnTransfer<Client extends WSServerClient> = {
+	onTransfer: <T extends IncomingTransfer<Client>>(
 		kind: string,
-		listener: IncomingTransferListener<WSSC, T>,
+		listener: IncomingTransferListener<Client, T>,
 		options?: IncomingTransferListenerOptions,
-	) => IncomingTransport<WSSC>;
-	onceTransfer: <T extends IncomingTransfer<WSSC>>(
+	) => IncomingTransport<Client>;
+	onceTransfer: <T extends IncomingTransfer<Client>>(
 		kind: string,
-		listener: IncomingTransferListener<WSSC, T>,
+		listener: IncomingTransferListener<Client, T>,
 		listenerOptions?: Omit<IncomingTransferListenerOptions, "once">,
-	) => IncomingTransport<WSSC>;
+	) => IncomingTransport<Client>;
 };
 
-export type WithOnTransfer<W, WSSC extends WSServerClient> = OnTransfer<WSSC> &
-	W;
+export type WithOnTransfer<
+	W,
+	Client extends WSServerClient,
+> = OnTransfer<Client> & W;
 
-export type WithOptionalOnTransfer<W, WSSC extends WSServerClient> = Partial<
-	OnTransfer<WSSC>
+export type WithOptionalOnTransfer<W, Client extends WSServerClient> = Partial<
+	OnTransfer<Client>
 > &
 	W;

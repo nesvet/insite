@@ -1,3 +1,5 @@
+// biome-ignore-all lint/style/noNonNullAssertion: the filter leaves only the indexes that have a name
+
 import { isDeepStrictEqual } from "node:util";
 import { omit } from "@nesvet/n";
 import { type ChangeStream, Collection, type Document } from "mongodb";
@@ -27,6 +29,7 @@ function getChangeStream<Doc extends Document>({
 }
 
 declare module "mongodb" {
+	// biome-ignore lint/style/useConsistentTypeDefinitions: only an interface merges with the class of the driver
 	export interface Collection<TSchema> {
 		/** Ensures the presence of `indexes`. */
 		ensureIndexes(indexes: CollectionIndexes): Promise<void>;

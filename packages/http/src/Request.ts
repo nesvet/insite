@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the shape of the body and of the params is known to the app only
+
 import { IncomingMessage } from "node:http";
 import querystring from "node:querystring";
 import { getRemoteAddress } from "insite-common/backend";
@@ -46,7 +48,8 @@ export class RequestBody {
 					text += chunk;
 				});
 				this.#request.on("end", () => {
-					resolve((this.#text = text));
+					this.#text = text;
+					resolve(text);
 				});
 
 				this.#request.on("error", reject);
@@ -105,7 +108,9 @@ export class Request<P = RequestParams> extends IncomingMessage {
 
 	/** Client address */
 	get ip() {
-		return (this.#ip ??= getRemoteAddress(this));
+		this.#ip ??= getRemoteAddress(this);
+
+		return this.#ip;
 	}
 
 	[matchSymbol]?: RegExpExecArray;
@@ -114,27 +119,35 @@ export class Request<P = RequestParams> extends IncomingMessage {
 
 	/** Params parsed from the URL string */
 	get params() {
-		return (this.#params ??= extractUrlParams(this) as P);
+		this.#params ??= extractUrlParams(this) as P;
+
+		return this.#params;
 	}
 
 	#query?: RequestQueryParams;
 
 	/** Params parsed from the query string part of the URL string */
 	get query() {
-		return (this.#query ??= extractQueryParams(this));
+		this.#query ??= extractQueryParams(this);
+
+		return this.#query;
 	}
 
 	#bearer?: string | null;
 
 	/** Authorization: Bearer token */
 	get bearer() {
-		return (this.#bearer ??= extractBearerToken(this));
+		this.#bearer ??= extractBearerToken(this);
+
+		return this.#bearer;
 	}
 
 	#body?: RequestBody;
 
 	/** Object with async methods to get the request body */
 	get body() {
-		return (this.#body ??= new RequestBody(this));
+		this.#body ??= new RequestBody(this);
+
+		return this.#body;
 	}
 }

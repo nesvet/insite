@@ -1,3 +1,6 @@
+// biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the abilities are known to the app only
+// biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls: the options until `init` ends, the fields in every update
+
 import {
 	_ids,
 	deleteProps,
@@ -10,11 +13,11 @@ import { hash, verify } from "@node-rs/argon2";
 import { EventEmitter } from "eventemitter3";
 import type { AbilitiesSchema } from "insite-common";
 import {
-	ChangeStreamDocument,
-	CollectionIndexes,
-	Collections,
+	type ChangeStreamDocument,
+	type CollectionIndexes,
+	type Collections,
 	newObjectIdString,
-	WatchedCollection,
+	type WatchedCollection,
 } from "insite-db";
 import { AbilitiesMap } from "../abilities";
 import { regexps } from "../lib";
@@ -22,7 +25,7 @@ import { Orgs } from "../orgs";
 import { Org } from "../orgs/Org";
 import { Roles } from "../roles";
 import { Sessions } from "../sessions";
-import { Session } from "../sessions/Session";
+import type { Session } from "../sessions/Session";
 import type { SessionDoc } from "../sessions/types";
 import { Avatars } from "./avatars";
 import { basisSchema } from "./schema";
@@ -36,8 +39,11 @@ const indexes: CollectionIndexes = [
 
 let unknownUserPasswordHash: Promise<string> | undefined;
 
-export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
-	constructor(collections: Collections, options: Options<AS>) {
+export class Users<Schema extends AbilitiesSchema> extends Map<
+	string,
+	User<Schema>
+> {
+	constructor(collections: Collections, options: Options<Schema>) {
 		super();
 
 		const eventEmitter = new EventEmitter() as EventEmitter & {
@@ -48,7 +54,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 		this._events = eventEmitter._events;
 		this._eventsCount = eventEmitter._eventsCount;
 		this.emit = eventEmitter.emit;
-		this.on = eventEmitter.on as unknown as (...args: any[]) => this;
+		this.on = eventEmitter.on as unknown as (...args: unknown[]) => this;
 		this.once = eventEmitter.once;
 		this.addListener = eventEmitter.addListener;
 		this.off = eventEmitter.off;
@@ -56,9 +62,9 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 
 		this.collections = collections;
 
-		this.abilities = new AbilitiesMap<AS>(options.abilities);
+		this.abilities = new AbilitiesMap<Schema>(options.abilities);
 
-		this.initOptions = options;
+		this.#initOptions = options;
 
 		void this.init();
 	}
@@ -70,13 +76,16 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 
 	on(
 		event: "user-create" | "user-is-online" | "user-permissions-change",
-		callback: (user: User<AS>) => void,
+		callback: (user: User<Schema>) => void,
 	): this;
-	on(event: "session-delete", callback: (session: Session<AS>) => void): this;
+	on(
+		event: "session-delete",
+		callback: (session: Session<Schema>) => void,
+	): this;
 	on<T extends string | symbol>(
 		event: T,
 		callback: (...args: any[]) => void,
-		context?: any,
+		context?: unknown,
 	) {
 		this.#eventEmitter.on(event, callback, context);
 
@@ -88,20 +97,20 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 	off;
 	removeListener;
 
-	private initOptions?;
+	#initOptions?;
 
 	collections;
 	abilities;
 
 	collection!: WatchedCollection<UserDoc>;
-	roles!: Roles<AS>;
-	sessions!: Sessions<AS>;
-	orgs!: Orgs<AS>;
+	roles!: Roles<Schema>;
+	sessions!: Sessions<Schema>;
+	orgs!: Orgs<Schema>;
 	avatars!: Avatars;
 
 	byEmail = new Map();
 	bySessionId = new Map();
-	sorted: User<AS>[] = [];
+	sorted: User<Schema>[] = [];
 
 	isSortRequired = true;
 
@@ -116,7 +125,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 				schema: customSchema,
 				initialRoot: initialRootProps,
 				collection: collectionOptions,
-			} = this.initOptions!;
+			} = this.#initOptions!;
 
 			if (customSchema) {
 				if (customSchema.required)
@@ -183,17 +192,17 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 				sessions: sessionsOptions,
 				avatars: avatarsOptions,
 				collection: { quiet } = {},
-			} = this.initOptions!;
+			} = this.#initOptions!;
 
-			this.roles = new Roles<AS>(this, {
+			this.roles = new Roles<Schema>(this, {
 				...rolesOptions,
 				collection: { quiet, ...rolesOptions?.collection },
 			});
-			this.orgs = new Orgs<AS>(this, {
+			this.orgs = new Orgs<Schema>(this, {
 				...orgsOptions,
 				collection: { quiet, ...orgsOptions?.collection },
 			});
-			this.sessions = new Sessions<AS>(this, {
+			this.sessions = new Sessions<Schema>(this, {
 				...sessionsOptions,
 				collection: { quiet, ...sessionsOptions?.collection },
 			});
@@ -214,7 +223,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 
 			await this.sessions.init();
 
-			delete this.initOptions;
+			this.#initOptions = undefined;
 
 			this.isInited = true;
 
@@ -225,7 +234,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 	#handleCollectionChange = (next: ChangeStreamDocument<UserDoc>) => {
 		switch (next.operationType) {
 			case "insert":
-				new User<AS>(this, next.fullDocument);
+				this.load(next.fullDocument);
 				break;
 
 			case "replace":
@@ -240,11 +249,16 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 
 			case "delete":
 				void this.get(next.documentKey._id)?.delete();
+				break;
+
+			default:
+			/* No other event of the stream changes one document */
 		}
 	};
 
 	load(userDoc: UserDoc) {
-		new User<AS>(this, userDoc);
+		// biome-ignore lint/correctness/noUnusedInstantiation: the constructor adds the instance to this map
+		new User<Schema>(this, userDoc);
 	}
 
 	sort() {
@@ -305,9 +319,9 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 	async updateUser(
 		_id: string,
 		updates: Omit<UserDoc, "_id" | "createdAt">,
-		byUser?: User<AS>,
+		byUser?: User<Schema>,
 	) {
-		const user = this.get(_id)!;
+		const user = this.get(_id);
 
 		if (!user) return false;
 
@@ -323,19 +337,20 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 					);
 
 		let nextPassword: string | undefined;
+		let nextUpdates = updates;
 
 		if (updates.password !== undefined) {
-			if (typeof updates.password != "string" || updates.password === "")
+			if (typeof updates.password !== "string" || updates.password === "")
 				throw new Err("emptypasswordisnotallowed", "emptypasswordisnotallowed");
 
 			nextPassword = regexps.argon2.test(updates.password)
 				? updates.password
 				: await hash(updates.password);
-			updates = { ...updates, password: nextPassword };
+			nextUpdates = { ...updates, password: nextPassword };
 		}
 
 		const writes: Promise<unknown>[] = [
-			this.collection.updateOne({ _id }, { $set: updates }),
+			this.collection.updateOne({ _id }, { $set: nextUpdates }),
 		];
 
 		if (
@@ -355,11 +370,10 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 		if (!newPassword)
 			throw new Err("emptypasswordisnotallowed", "emptypasswordisnotallowed");
 
+		const password = await hash(newPassword);
+
 		await Promise.all([
-			this.collection.updateOne(
-				{ _id },
-				{ $set: { password: await hash(newPassword) } },
-			),
+			this.collection.updateOne({ _id }, { $set: { password } }),
 			this.sessions.collection.deleteMany({ user: _id }),
 		]);
 	}
@@ -373,10 +387,9 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 
 		if (!user) {
 			try {
-				await verify(
-					await (unknownUserPasswordHash ??= hash("insite-unknown-user")),
-					password,
-				);
+				unknownUserPasswordHash ??= hash("insite-unknown-user");
+
+				await verify(await unknownUserPasswordHash, password);
 			} catch {
 				// verify may reject; the response is still usernotfound
 			}
@@ -393,13 +406,16 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 		return this.sessions.create(user, sessionProps);
 	}
 
-	logout(session: Session<AS>) {
+	logout(session: Session<Schema>) {
 		session.delete();
 
 		return this.sessions.collection.deleteOne({ _id: session._id });
 	}
 
-	#sortUsersAndOrgs(a: Org<AS> | User<AS>, b: Org<AS> | User<AS>) {
+	#sortUsersAndOrgs(
+		a: Org<Schema> | User<Schema>,
+		b: Org<Schema> | User<Schema>,
+	) {
 		return a instanceof User && b instanceof User
 			? a.name.last && b.name.last
 				? a.name.last > b.name.last
@@ -432,7 +448,7 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 			(
 				ids
 					.map((_id) => this.get(_id) || this.orgs.get(_id))
-					.filter(Boolean) as (Org<AS> | User<AS>)[]
+					.filter(Boolean) as (Org<Schema> | User<Schema>)[]
 			).sort(this.#sortUsersAndOrgs),
 		);
 	}
@@ -456,9 +472,9 @@ export class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>> {
 		return Boolean(deletedCount);
 	}
 
-	static init<IAS extends AbilitiesSchema>(
+	static init<InitSchema extends AbilitiesSchema>(
 		collections: Collections,
-		options: Options<IAS>,
+		options: Options<InitSchema>,
 	) {
 		const users = new Users(collections, options);
 

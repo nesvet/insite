@@ -23,13 +23,13 @@ export type AbilitySchema = Prettify<
 export type GenericAbilities = Record<string, Ability>;
 
 export function isAbilityObject(value: Ability): value is AbilityObject {
-	return typeof value == "object";
+	return typeof value === "object";
 }
 
 export function isAbilityParamNumber(
 	value: AbilityParam,
 ): value is AbilityParamNumber {
-	return typeof value == "number";
+	return typeof value === "number";
 }
 
 export function isAbilityParamItems(
