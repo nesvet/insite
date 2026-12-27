@@ -121,18 +121,18 @@ Creates an instance. If `options` is provided, calls `init` asynchronously.
 
 ### Options
 
-| Option   | Type                            | Description                                                                                               |
-| -------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `db`     | `DBOptions`                     | MongoDB connection (`url`, `name`, `onConnect`)                                                           |
-| `config` | `ConfigSchema \| null`          | Schema for config collection                                                                              |
-| `ssl`    | `{ cert: string; key: string }` | TLS certificate for HTTP and WS. A server with a port of its own takes the `ssl` in `wss` or `http` first |
-| `port`   | `number \| string`              | Port for HTTP and WS server                                                                               |
-| `wss`    | `WSS<AS>`                       | WebSocket server options (subscriptions, transports)                                                      |
-| `users`  | `Users<AS>`                     | Users, roles, orgs, sessions                                                                              |
-| `cookie` | `Cookie<AS> \| null`            | Cookie middleware and setter options                                                                      |
-| `http`   | `HTTP`                          | HTTP server (static, template, middlewares)                                                               |
-| `public` | `boolean`                       | Whether the server is public                                                                              |
-| `listen` | `boolean`                       | Open the port at the end of `init`. Default `true`                                                        |
+| Option   | Type                            | Description                                                                                                                                                          |
+| -------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db`     | `DBOptions`                     | MongoDB connection (`url`, `name`, `onConnect`)                                                                                                                      |
+| `config` | `ConfigSchema \| null`          | Schema for config collection                                                                                                                                         |
+| `ssl`    | `{ cert: string; key: string }` | TLS certificate for HTTP and WS, as PEMs or paths. One that cannot be used stops the start. A server with a port of its own takes the `ssl` in `wss` or `http` first |
+| `port`   | `number \| string`              | Port for HTTP and WS server                                                                                                                                          |
+| `wss`    | `WSS<AS>`                       | WebSocket server options (subscriptions, transports)                                                                                                                 |
+| `users`  | `Users<AS>`                     | Users, roles, orgs, sessions                                                                                                                                         |
+| `cookie` | `Cookie<AS> \| null`            | Cookie middleware and setter options                                                                                                                                 |
+| `http`   | `HTTP`                          | HTTP server (static, template, middlewares)                                                                                                                          |
+| `public` | `boolean`                       | Whether the server is public                                                                                                                                         |
+| `listen` | `boolean`                       | Open the port at the end of `init`. Default `true`                                                                                                                   |
 
 ## Related
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- A certificate that cannot be used stops the start. A server used to start without encryption when `ssl`, or `INSITE_SSL_CERT` and `INSITE_SSL_KEY`, had only one of the two, or named a file that cannot be read. `ssl` with neither is an error too: leave it out for a server without encryption.
+- `insite-common`: `createServer` never answers in plain text when it gets any of `cert`, `key`, `pfx`, and `SNICallback`. It used to unless it had both `cert` and `key`.
+- `insite-http`: the option `https` is gone from the types. It never did anything, so `https: true` promised encryption that was not there.
+
+### Fixed
+
+- A PEM with a blank line or a comment before it is no longer taken for a path.
+
 ## [2.10.0] - 2026-12-28
 
 ### Security

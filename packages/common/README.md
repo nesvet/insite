@@ -53,12 +53,12 @@ const abilities: AbilitiesSchema = [
 
 **Backend** (from `insite-common` or `insite-common/backend`):
 
-| Export                       | Signature                                                         | Description                                                          |
-| ---------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `createServer`               | `(options, port?) => http.Server \| https.Server \| Promise<...>` | Creates HTTP/HTTPS server. HTTPS when `key` and `cert` present       |
-| `showServerListeningMessage` | `(server: { icon, name, protocol, server }) => void`              | Logs server address to console                                       |
-| `resolveSSL`                 | `(ssl?: { cert, key }) => { cert, key } \| undefined`             | Resolves SSL from paths or env (`INSITE_SSL_CERT`, `INSITE_SSL_KEY`) |
-| `getRemoteAddress`           | `(request: IncomingMessage) => string`                            | Client IP from proxy headers or `socket.remoteAddress`               |
+| Export                       | Signature                                                         | Description                                                                             |
+| ---------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `createServer`               | `(options, port?) => http.Server \| https.Server \| Promise<...>` | Creates HTTP/HTTPS server. HTTPS when `cert`, `key`, `pfx`, or `SNICallback` is present |
+| `showServerListeningMessage` | `(server: { icon, name, protocol, server }) => void`              | Logs server address to console                                                          |
+| `resolveSSL`                 | `(ssl?: { cert, key }) => { cert, key } \| undefined`             | Resolves SSL from PEMs, paths, or env (`INSITE_SSL_CERT`, `INSITE_SSL_KEY`)             |
+| `getRemoteAddress`           | `(request: IncomingMessage) => string`                            | Client IP from proxy headers or `socket.remoteAddress`                                  |
 
 ### createServer
 
@@ -69,9 +69,11 @@ const abilities: AbilitiesSchema = [
 
 ### resolveSSL
 
-| Parameter | Type                                                | Description                                                           |
-| --------- | --------------------------------------------------- | --------------------------------------------------------------------- |
-| `ssl`     | `{ cert: Buffer \| string; key: Buffer \| string }` | Optional. Defaults to `INSITE_SSL_CERT` and `INSITE_SSL_KEY` env vars |
+| Parameter | Type                                                | Description                                                                        |
+| --------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `ssl`     | `{ cert: Buffer \| string; key: Buffer \| string }` | PEMs or paths to them. Defaults to `INSITE_SSL_CERT` and `INSITE_SSL_KEY` env vars |
+
+Returns `undefined`, for a server without encryption, only when `ssl` is not given and neither variable is set. Throws when one of the two is missing or a file cannot be read.
 
 ### getRemoteAddress
 

@@ -120,7 +120,7 @@ Options: path, globals, title, css, rootId, lang (default `en`), head
 
 ## SSL / HTTPS
 
-Pass `ssl: { cert, key }` or use `server` from [insite-common](../common/README.md) `createServer`. `resolveSSL` for auto certs in dev.
+Pass `ssl: { cert, key }` or use `server` from [insite-common](../common/README.md) `createServer`. Without either, the certificate comes from `INSITE_SSL_CERT` and `INSITE_SSL_KEY`, if they are set. A certificate that cannot be used stops the start.
 
 ## Related
 

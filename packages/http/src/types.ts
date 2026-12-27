@@ -43,7 +43,6 @@ export type Options = {
 		key: Buffer | string;
 	};
 	port?: number | string;
-	https?: boolean;
 	listeners?: Partial<Record<Method | "ALL", Listener[]>>;
 	errors?: Record<"default" | number, ErrorParams>;
 	server?:

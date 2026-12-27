@@ -16,6 +16,7 @@
 		{ "path": "./packages/ws-transfers/test" },
 		{ "path": "./packages/users-client" },
 		{ "path": "./packages/common" },
+		{ "path": "./packages/common/test" },
 		{ "path": "./packages/http" },
 		{ "path": "./packages/http/test" },
 		{ "path": "./packages/db" },

@@ -1,28 +1,39 @@
-// biome-ignore-all lint/style/noNonNullAssertion: the condition below checks both
-
 import { readFileSync } from "node:fs";
 
-export function resolveSSL(
-	ssl: {
-		cert: Buffer<ArrayBufferLike> | string;
-		key: Buffer<ArrayBufferLike> | string;
-	} = {
-		cert: process.env.INSITE_SSL_CERT!,
-		key: process.env.INSITE_SSL_KEY!,
-	},
-) {
-	if (ssl.cert && ssl.key)
-		try {
-			if (typeof ssl.cert === "string" && !/^-{3,}BEGIN/.test(ssl.cert))
-				ssl.cert = readFileSync(ssl.cert);
+type Ssl = {
+	cert: Buffer | string;
+	key: Buffer | string;
+};
 
-			if (typeof ssl.key === "string" && !/^-{3,}BEGIN/.test(ssl.key))
-				ssl.key = readFileSync(ssl.key);
+/** Takes a PEM as it is, and reads the file when it gets a path */
+function readPEM(name: keyof Ssl, pemOrPath: Buffer | string) {
+	if (typeof pemOrPath !== "string" || /-{5}BEGIN /.test(pemOrPath))
+		return pemOrPath;
 
-			return ssl;
-		} catch (error) {
-			console.error("SSL resolve error:", error);
-		}
+	try {
+		return readFileSync(pemOrPath);
+	} catch (error) {
+		// biome-ignore lint/style/useErrorCause: a damaged key is taken for a path, and the error of the file system would print it
+		throw new Error(
+			`\`${name}\` of SSL is neither a PEM nor a path to a file that can be read (${(error as NodeJS.ErrnoException).code})`,
+		);
+	}
+}
 
-	return undefined;
+/**
+ * The certificate given, or the one named in the environment. Whoever gives one expects encryption, so anything that
+ * makes it unusable is an error: a server that starts without encryption would hide it.
+ */
+export function resolveSSL(ssl?: Ssl) {
+	const { cert, key } = ssl ?? {
+		cert: process.env.INSITE_SSL_CERT,
+		key: process.env.INSITE_SSL_KEY,
+	};
+
+	if (!ssl && !cert && !key) return undefined;
+
+	if (!cert || !key)
+		throw new Error(`SSL has no \`${cert ? "key" : "cert"}\`: it needs both`);
+
+	return { ...ssl, cert: readPEM("cert", cert), key: readPEM("key", key) };
 }
