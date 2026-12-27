@@ -1,5 +1,6 @@
 export * from "./SubscriptionGroup";
-export {
+export type { SubscriptionGroupItem } from "./SubscriptionGroupItem";
+export type {
 	Definition as SubscriptionGroupDefinition,
 	ParseValues as ParseSubscriptionGroupValues,
 	SubscriptionHandle as SubscriptionGroupSubscriptionHandle,

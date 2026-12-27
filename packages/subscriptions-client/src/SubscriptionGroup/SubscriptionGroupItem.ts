@@ -1,4 +1,4 @@
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import { debounce, removeOne, StatefulPromise } from "@nesvet/n";
 import {
 	SubscriptionArrayWithSubscription,

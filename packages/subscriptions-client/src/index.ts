@@ -1,8 +1,8 @@
 export * from "./Subscription.js";
-export { SubscriptionArray, SubscriptionArrayWithSubscription, Updated as SubscriptionArrayUpdated } from "./SubscriptionArray";
+export { SubscriptionArray, SubscriptionArrayWithSubscription, type Updated as SubscriptionArrayUpdated } from "./SubscriptionArray";
 export * from "./SubscriptionGroup";
-export { SubscriptionMap, SubscriptionMapWithSubscription, Updated as SubscriptionMapUpdated } from "./SubscriptionMap";
-export { SubscriptionObject, SubscriptionObjectWithSubscription, Updated as SubscriptionObjectUpdated } from "./SubscriptionObject";
+export { SubscriptionMap, SubscriptionMapWithSubscription, type SubscriptionMapItem, type Updated as SubscriptionMapUpdated } from "./SubscriptionMap";
+export { SubscriptionObject, SubscriptionObjectWithSubscription, type Updated as SubscriptionObjectUpdated } from "./SubscriptionObject";
 export {
 	clearSymbol,
 	getAsInitialUpdatedSymbol,

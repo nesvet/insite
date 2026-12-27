@@ -1,4 +1,4 @@
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import { noop, StatefulPromise } from "@nesvet/n";
 import {
 	CODES,

@@ -1,4 +1,4 @@
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import { StatefulPromise } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import { CookieSetter } from "insite-cookie/client";

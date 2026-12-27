@@ -1,4 +1,4 @@
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import { debounce, StatefulPromise } from "@nesvet/n";
 import { privates } from "./common";
 import { SubscriptionGroupItem } from "./SubscriptionGroupItem";
@@ -316,4 +316,4 @@ export class SubscriptionGroup<DS extends UnparsedDefinition[] = any[]> extends 
 	
 }
 
-export { Options as SubscriptionGroupOptions, Target as SubscriptionGroupTarget };
+export type { Options as SubscriptionGroupOptions, Target as SubscriptionGroupTarget };

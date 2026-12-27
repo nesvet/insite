@@ -1,5 +1,5 @@
 import { hash, verify } from "@node-rs/argon2";
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import {
 	_ids,
 	deleteProps,
