@@ -38,7 +38,7 @@ export class InSite<
 	Schema extends AbilitiesSchema = O extends Options<infer A> ? A : never,
 > {
 	constructor(options?: O) {
-		if (options) void this.init(options);
+		if (options) this.init(options).catch(this.#initPromise.reject);
 	}
 
 	mongoClient!: MongoClient;

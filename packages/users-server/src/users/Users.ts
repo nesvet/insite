@@ -66,7 +66,7 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 
 		this.#initOptions = options;
 
-		void this.init();
+		this.init().catch(this.#initPromise.reject);
 	}
 
 	#eventEmitter;

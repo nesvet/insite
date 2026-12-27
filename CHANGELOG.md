@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `insite-server`: `InSite.init()` and `whenReady()` reject when the start fails, such as without a database or on a port that is taken. They never settled, and under Bun an app that awaited them printed the error and stayed, neither working nor stopped. `Users` of `insite-users-server` do the same.
+
 ## [2.10.1] - 2026-12-28
 
 Only `insite-common`, `insite-http`, `insite-ws`, and `insite-server` are released. The other packages stay at 2.10.0.

@@ -211,11 +211,45 @@ for (const [way, makeOptions] of Object.entries(WAYS_TO_LISTEN)) {
 			await expect(inSite.listen()).rejects.toMatchObject({
 				code: "EADDRINUSE",
 			});
+			await expect(InSite.init(makeOptions(port))).rejects.toMatchObject({
+				code: "EADDRINUSE",
+			});
 		} finally {
 			occupant.close();
 		}
 	});
 }
+
+/** An app that awaits a promise which never settles neither works nor stops */
+test("a start without a database fails for the one who awaits it", async () => {
+	spyOn(MongoClient.prototype, "connect").mockRejectedValue(
+		new Error("no database"),
+	);
+
+	await expect(
+		InSite.init({ db: { url: "mongodb://127.0.0.1:1", name: "test" } }),
+	).rejects.toThrow("no database");
+});
+
+test("a start whose users cannot be read fails for the one who awaits it", async () => {
+	const { onConnect } = makeDatabase();
+
+	await expect(
+		InSite.init({
+			db: {
+				url: "mongodb://127.0.0.1:1",
+				name: "test",
+				onConnect: async (collections: Collections) => {
+					await onConnect(collections);
+					spyOn(collections, "ensure").mockRejectedValue(
+						new Error("no collection"),
+					);
+				},
+			},
+			users: { abilities: [] },
+		}),
+	).rejects.toThrow("no collection");
+});
 
 test("the first client gets the data of a publication registered before `listen()`", async () => {
 	const port = await findFreePort();

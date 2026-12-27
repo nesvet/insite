@@ -110,7 +110,7 @@ Creates an instance. If `options` is provided, calls `init` asynchronously.
 
 | Method        | Returns         | Description                                                                             |
 | ------------- | --------------- | --------------------------------------------------------------------------------------- |
-| `whenReady()` | `Promise<this>` | Resolves when `init` completes                                                          |
+| `whenReady()` | `Promise<this>` | Resolves when `init` completes, rejects when it fails                                   |
 | `listen()`    | `Promise<void>` | Opens the port of an instance made with `listen: false`. Rejects if it cannot be opened |
 
 **Static methods**
