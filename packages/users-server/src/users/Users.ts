@@ -31,6 +31,7 @@ import { Avatars } from "./avatars";
 import { basisSchema } from "./schema";
 import type { NewUser, Options, UserDoc } from "./types";
 import { User } from "./User";
+import { UsersByEmail } from "./UsersByEmail";
 
 const indexes: CollectionIndexes = [
 	[{ email: 1 }, { unique: true }],
@@ -108,7 +109,7 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 	orgs!: Orgs<Schema>;
 	avatars!: Avatars;
 
-	byEmail = new Map();
+	byEmail = new UsersByEmail<Schema>();
 	bySessionId = new Map();
 	sorted: User<Schema>[] = [];
 
@@ -318,12 +319,18 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 
 	async updateUser(
 		_id: string,
-		updates: Omit<UserDoc, "_id" | "createdAt">,
+		updates: Partial<Omit<UserDoc, "_id" | "createdAt">>,
 		byUser?: User<Schema>,
 	) {
 		const user = this.get(_id);
 
 		if (!user) return false;
+
+		if (
+			updates.email !== undefined &&
+			(this.byEmail.get(updates.email) ?? user) !== user
+		)
+			throw new Err("User exists", "userexists");
 
 		if (updates.roles)
 			updates.roles = user.isRoot
@@ -364,7 +371,19 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 		return true;
 	}
 
-	async changePassword(_id: string, newPassword: string) {
+	/** Whether this is the password of the user. `false` for an unknown user too */
+	async verifyPassword(_id: string, password: string) {
+		const user = this.get(_id) as { password?: string } | undefined;
+
+		return !!user?.password && (await verify(user.password, password));
+	}
+
+	/** Ends every session of the user, except `keepSessionId`: the one in which the password is changed */
+	async changePassword(
+		_id: string,
+		newPassword: string,
+		{ keepSessionId }: { keepSessionId?: string } = {},
+	) {
 		if (!this.has(_id)) throw new Err("usernotfound", "usernotfound");
 
 		if (!newPassword)
@@ -374,7 +393,10 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 
 		await Promise.all([
 			this.collection.updateOne({ _id }, { $set: { password } }),
-			this.sessions.collection.deleteMany({ user: _id }),
+			this.sessions.collection.deleteMany({
+				user: _id,
+				...(keepSessionId !== undefined && { _id: { $ne: keepSessionId } }),
+			}),
 		]);
 	}
 
@@ -397,7 +419,7 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 			throw new Err("usernotfound", "usernotfound");
 		}
 
-		if (!(await verify(user.password, password)))
+		if (!(await verify((user as unknown as UserDoc).password, password)))
 			throw new Err("incorrectpassword", "incorrectpassword");
 
 		if (!user.abilities.login)

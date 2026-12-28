@@ -3,6 +3,7 @@
 	"references": [
 		{ "path": "./scripts" },
 		{ "path": "./packages/users-server" },
+		{ "path": "./packages/users-server/test" },
 		{ "path": "./packages/client-react" },
 		{ "path": "./packages/config" },
 		{ "path": "./packages/users-server-ws" },

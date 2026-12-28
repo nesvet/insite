@@ -84,20 +84,21 @@ await usersInstance.whenReady();
 class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>>
 ```
 
-| Method                                 | Description                                                                                                                                                                                |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `constructor(collections, options)`    | Creates instance, starts async init                                                                                                                                                        |
-| `static init(collections, options)`    | Factory, returns `Promise<Users>`                                                                                                                                                          |
-| `whenReady()`                          | Returns `Promise<Users>` for init completion                                                                                                                                               |
-| `load(userDoc)`                        | Loads user from doc into map                                                                                                                                                               |
-| `create(newUser)`                      | Creates user, returns `_id`                                                                                                                                                                |
-| `updateUser(_id, updates, byUser?)`    | Updates user; `byUser` restricts role changes by subordination. A non-argon2 `password` is hashed in the same `$set`. Sessions are deleted only when that hash differs from the stored one |
-| `changePassword(_id, newPassword)`     | Hashes and updates password, invalidates sessions                                                                                                                                          |
-| `login(email, password, sessionProps)` | Verifies credentials, creates session                                                                                                                                                      |
-| `logout(session)`                      | Deletes session                                                                                                                                                                            |
-| `deleteUser(_id)`                      | Deletes user from collection                                                                                                                                                               |
-| `sortIds(ids)`                         | Sorts ids by user/org display order                                                                                                                                                        |
-| `replace(fromId)`                      | Runs replace handlers (e.g. merge user)                                                                                                                                                    |
+| Method                                                 | Description                                                                                                                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `constructor(collections, options)`                    | Creates instance, starts async init                                                                                                                                                        |
+| `static init(collections, options)`                    | Factory, returns `Promise<Users>`                                                                                                                                                          |
+| `whenReady()`                                          | Returns `Promise<Users>` for init completion                                                                                                                                               |
+| `load(userDoc)`                                        | Loads user from doc into map                                                                                                                                                               |
+| `create(newUser)`                                      | Creates user, returns `_id`                                                                                                                                                                |
+| `updateUser(_id, updates, byUser?)`                    | Updates user; `byUser` restricts role changes by subordination. A non-argon2 `password` is hashed in the same `$set`. Sessions are deleted only when that hash differs from the stored one |
+| `changePassword(_id, newPassword, { keepSessionId? })` | Hashes and updates password, ends every session but `keepSessionId`                                                                                                                        |
+| `verifyPassword(_id, password)`                        | Whether this is the password of the user                                                                                                                                                   |
+| `login(email, password, sessionProps)`                 | Verifies credentials, creates session                                                                                                                                                      |
+| `logout(session)`                                      | Deletes session                                                                                                                                                                            |
+| `deleteUser(_id)`                                      | Deletes user from collection                                                                                                                                                               |
+| `sortIds(ids)`                                         | Sorts ids by user/org display order                                                                                                                                                        |
+| `replace(fromId)`                                      | Runs replace handlers (e.g. merge user)                                                                                                                                                    |
 
 | Property          | Type                                           | Description                   |
 | ----------------- | ---------------------------------------------- | ----------------------------- |
@@ -107,7 +108,7 @@ class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>>
 | `orgs`            | `Orgs<AS>`                                     | Orgs manager                  |
 | `avatars`         | `Avatars`                                      | Avatars manager               |
 | `abilities`       | `AbilitiesMap<AS>`                             | Abilities schema map          |
-| `byEmail`         | `Map<string, User<AS>>`                        | Lookup by email               |
+| `byEmail`         | `Map<string, User<AS>>`                        | Lookup by email in any case   |
 | `bySessionId`     | `Map<string, User<AS>>`                        | Lookup by session id          |
 | `sorted`          | `User<AS>[]`                                   | Users sorted by last name     |
 | `replaceMap`      | `Map<string, string>`                          | Map fromId → toId for replace |

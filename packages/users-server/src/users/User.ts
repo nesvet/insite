@@ -75,7 +75,7 @@ export class User<Schema extends AbilitiesSchema> {
 
 		let isEmailUpdated = false;
 		if (email && this.email !== email) {
-			this.#users.byEmail.delete(this.email);
+			if (this.email) this.#users.byEmail.deleteOf(this);
 			this.email = email;
 			this.#users.byEmail.set(email, this);
 			isEmailUpdated = true;
@@ -95,17 +95,19 @@ export class User<Schema extends AbilitiesSchema> {
 				middle: name.middle ?? "",
 				last: name.last ?? "",
 			};
-			this.initials = (
-				(name.first?.[0] ?? "") + (name.last?.[0] ?? "") || this.email[0]
-			).toUpperCase();
 			isNameUpdated = true;
 		}
 
-		if (isEmailUpdated || isNameUpdated)
+		if (isEmailUpdated || isNameUpdated) {
+			this.initials = (
+				(this.name.first[0] ?? "") + (this.name.last[0] ?? "") ||
+				(this.email[0] ?? "")
+			).toUpperCase();
 			this.displayLabel =
 				`${this.name.first} ${this.name.last}`.trim() ||
 				this.name.middle ||
 				this.email;
+		}
 
 		let isRolesUpdated = false;
 		if (ownRoleIds) {
@@ -276,7 +278,7 @@ export class User<Schema extends AbilitiesSchema> {
 		this.org.users.delete(this);
 
 		this.#users.delete(this._id);
-		this.#users.byEmail.delete(this.email);
+		this.#users.byEmail.deleteOf(this);
 		removeOne(this.#users.sorted, this);
 
 		rolesSnapshots.delete(this);
