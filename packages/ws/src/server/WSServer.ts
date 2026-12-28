@@ -25,6 +25,7 @@ export class WSServer<
 			port,
 			server = createServer(WSServer.makeProps(options)),
 			quiet = false,
+			remoteAddressHeader,
 			...wssOptions
 		} = options;
 
@@ -53,6 +54,7 @@ export class WSServer<
 			);
 
 		this[isQuietSymbol] = quiet;
+		this.#remoteAddressHeader = remoteAddressHeader;
 
 		this.on("connection", this.#handleConnection);
 
@@ -130,6 +132,8 @@ export class WSServer<
 
 	[isQuietSymbol]: boolean;
 
+	#remoteAddressHeader;
+
 	[requestListenersSymbol] = new Map<string, RequestListener<Client>>();
 
 	addRequestListener(kind: string, listener: RequestListener<Client>) {
@@ -158,7 +162,7 @@ export class WSServer<
 		Object.assign(wssc, {
 			wss: this,
 			userAgent: request.headers["user-agent"] ?? "",
-			remoteAddress: getRemoteAddress(request),
+			remoteAddress: getRemoteAddress(request, this.#remoteAddressHeader),
 		});
 
 		WSServerClient.handleConnect.call(wssc);

@@ -58,7 +58,7 @@ const abilities: AbilitiesSchema = [
 | `createServer`               | `(options, port?) => http.Server \| https.Server \| Promise<...>` | Creates HTTP/HTTPS server. HTTPS when `cert`, `key`, `pfx`, or `SNICallback` is present |
 | `showServerListeningMessage` | `(server: { icon, name, protocol, server }) => void`              | Logs server address to console                                                          |
 | `resolveSSL`                 | `(ssl?: { cert, key }) => { cert, key } \| undefined`             | Resolves SSL from PEMs, paths, or env (`INSITE_SSL_CERT`, `INSITE_SSL_KEY`)             |
-| `getRemoteAddress`           | `(request: IncomingMessage) => string`                            | Client IP from proxy headers or `socket.remoteAddress`                                  |
+| `getRemoteAddress`           | `(request: IncomingMessage, trustedHeader?: string) => string`    | Client IP from proxy headers or `socket.remoteAddress`                                  |
 
 ### createServer
 
@@ -76,6 +76,10 @@ const abilities: AbilitiesSchema = [
 Returns `undefined`, for a server without encryption, only when `ssl` is not given and neither variable is set. Throws when one of the two is missing or a file cannot be read.
 
 ### getRemoteAddress
+
+With `trustedHeader`, the one header that your proxy writes, it takes the last address in it, and without the header the one of the socket.
+
+Without `trustedHeader` it is the first address in any of the known headers. A client can send those itself, so do not limit or block anyone by it.
 
 Checks forwarding headers before `socket.remoteAddress`. A later request with the same `Host` and no forwarding header does not throw. An IPv4 value, including an IPv4 embedded in `::ffff:x.x.x.x`, is returned as four octets. A pure IPv6 address is returned as IPv6 without a zone id, not as `127.0.0.1`.
 

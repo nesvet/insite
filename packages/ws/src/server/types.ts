@@ -28,6 +28,12 @@ export type Options<Client extends WSServerClient> = Omit<
 		new (...args: any[]): Client;
 	};
 	quiet?: boolean;
+
+	/**
+	 * The header in which the proxy in front of the server writes the address of the client, such as `x-forwarded-for`.
+	 * Without it `remoteAddress` comes from any of the known headers, and a client can send those itself
+	 */
+	remoteAddressHeader?: string;
 };
 
 export type RequestListener<Client extends WSServerClient> = (

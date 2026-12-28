@@ -42,7 +42,30 @@ function addressFrom(value: string | undefined) {
 	return ipv4From(value) ?? ipv6From(value);
 }
 
-export function getRemoteAddress(request: IncomingMessage) {
+/**
+ * The address of the client.
+ *
+ * `trustedHeader` is the one header that the proxy in front of the server writes, and its last value is taken: a proxy
+ * adds the address it sees to the end. Without the header the address of the connection is taken.
+ *
+ * With no `trustedHeader` it is the first address in any of the known headers. A client can send those itself, so that
+ * address is good for a note about the client, and not for a limit.
+ */
+export function getRemoteAddress(
+	request: IncomingMessage,
+	trustedHeader?: string,
+) {
+	if (trustedHeader) {
+		const header = request.headers[trustedHeader.toLowerCase()];
+		const lastValue = header?.toString().split(",").at(-1);
+
+		return (
+			addressFrom(lastValue) ??
+			addressFrom(request.socket?.remoteAddress) ??
+			"127.0.0.1"
+		);
+	}
+
 	for (const headerName of headersThatMayContainRemoteAddress) {
 		const header = request.headers[headerName];
 

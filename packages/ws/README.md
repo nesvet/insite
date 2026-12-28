@@ -56,15 +56,16 @@ const wss = new WSServer({ port: 8080 });
 
 **Options:**
 
-| Option      | Type                          | Default          | Description                                      |
-| ----------- | ----------------------------- | ---------------- | ------------------------------------------------ |
-| `icon`      | `string`                      | `"🔌"`           | Icon for console logs                            |
-| `name`      | `string`                      | `"WS"`           | Server name                                      |
-| `ssl`       | `{ cert, key }`               | —                | TLS config (Buffer or string)                    |
-| `port`      | `number \| string`            | 80/443           | Port to listen on                                |
-| `server`    | `http.Server \| https.Server` | —                | Existing HTTP server; if omitted, one is created |
-| `quiet`     | `boolean`                     | `false`          | Suppress console output                          |
-| `WebSocket` | class                         | `WSServerClient` | Custom client class                              |
+| Option                | Type                          | Default          | Description                                                                                                                                                                                                                          |
+| --------------------- | ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `icon`                | `string`                      | `"🔌"`           | Icon for console logs                                                                                                                                                                                                                |
+| `name`                | `string`                      | `"WS"`           | Server name                                                                                                                                                                                                                          |
+| `ssl`                 | `{ cert, key }`               | —                | TLS config (Buffer or string)                                                                                                                                                                                                        |
+| `port`                | `number \| string`            | 80/443           | Port to listen on                                                                                                                                                                                                                    |
+| `server`              | `http.Server \| https.Server` | —                | Existing HTTP server; if omitted, one is created                                                                                                                                                                                     |
+| `quiet`               | `boolean`                     | `false`          | Suppress console output                                                                                                                                                                                                              |
+| `WebSocket`           | class                         | `WSServerClient` | Custom client class                                                                                                                                                                                                                  |
+| `remoteAddressHeader` | `string`                      | —                | The header in which your proxy writes the address of the client, such as `x-forwarded-for`. Its last address becomes `remoteAddress`. Without it `remoteAddress` comes from any of the known headers, which a client can send itself |
 
 Also accepts `ws` `ServerOptions` (e.g. `path`, `verifyClient`).
 
