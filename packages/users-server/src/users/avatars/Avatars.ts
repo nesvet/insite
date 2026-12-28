@@ -7,6 +7,10 @@ import type { Users } from "../Users";
 import { schema } from "./schema";
 import type { AvatarDoc, AvatarsOptions } from "./types";
 
+/** By the first bytes: `RIFF`, four of the size, `WEBP`. The type that comes with a picture is what the client calls it */
+const isWebp = ({ buffer }: Binary) =>
+	/^RIFF.{4}WEBP/s.test(Buffer.from(buffer.subarray(0, 12)).toString("latin1"));
+
 export class Avatars {
 	constructor(users: Users<any>, options: AvatarsOptions = {}) {
 		this.#users = users;
@@ -50,7 +54,7 @@ export class Avatars {
 	async save(_id: string, type: string, data: string) {
 		const binaryData = Binary.createFromBase64(data.slice(data.indexOf(",")));
 
-		if (!this.TYPES_ACCEPTED.includes(type))
+		if (!this.TYPES_ACCEPTED.includes(type) || !isWebp(binaryData))
 			throw new Err("avatar.unacceptable-format", "avatar.unacceptable-format");
 
 		if (binaryData.length() > this.MAX_SIZE)
