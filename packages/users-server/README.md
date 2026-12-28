@@ -94,7 +94,7 @@ class Users<AS extends AbilitiesSchema> extends Map<string, User<AS>>
 | `updateUser(_id, updates, byUser?)`                    | Updates user; `byUser` restricts role changes by subordination. A non-argon2 `password` is hashed in the same `$set`. Sessions are deleted only when that hash differs from the stored one |
 | `changePassword(_id, newPassword, { keepSessionId? })` | Hashes and updates password, ends every session but `keepSessionId`                                                                                                                        |
 | `verifyPassword(_id, password)`                        | Whether this is the password of the user                                                                                                                                                   |
-| `login(email, password, sessionProps)`                 | Verifies credentials, creates session                                                                                                                                                      |
+| `login(email, password, sessionProps)`                 | Verifies credentials, creates session. Throws `incorrectpassword` for a wrong password and for an unknown email alike, and `userisnotabletologin` after a right password                   |
 | `logout(session)`                                      | Deletes session                                                                                                                                                                            |
 | `deleteUser(_id)`                                      | Deletes user from collection                                                                                                                                                               |
 | `sortIds(ids)`                                         | Sorts ids by user/org display order                                                                                                                                                        |
@@ -293,10 +293,10 @@ class Session<AS extends AbilitiesSchema>
 class Avatars
 ```
 
-| Method                  | Description                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| `save(_id, type, data)` | Saves base64 webp up to 512 KiB and updates user.avatar. Another type or a larger body throws |
-| `deleteAvatar(_id)`     | Deletes avatar, clears user.avatar                                                            |
+| Method                  | Description                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `save(_id, type, data)` | Saves base64 webp up to 512 KiB and updates user.avatar. Another type, a body that is not a WebP, or a larger one throws |
+| `deleteAvatar(_id)`     | Deletes avatar, clears user.avatar                                                                                       |
 
 | Property         | Type                           | Description        |
 | ---------------- | ------------------------------ | ------------------ |

@@ -167,6 +167,7 @@ type Options<AS extends AbilitiesSchema> = {
 		extendedPublication?: OrgsExtendedPublicationOptions;
 	};
 	incomingTransport?: IncomingTransport<WSSCWithUser<AS>>;
+	loginLimit?: { perEmail?: number; perAddress?: number; windowMs?: number };
 };
 ```
 
@@ -178,6 +179,14 @@ Publication option types are defined in [insite-subscriptions-server](../subscri
 - **RolesPublicationOptions:** `projection`, `sort`, `transform`
 - **OrgsPublicationOptions:** `projection`, `sort`, `transform`
 - **OrgsExtendedPublicationOptions:** `projection`, `sort`, `triggers`, `transform`
+
+## Limit of logins
+
+Wrong passwords are counted by the address of the client in the network: 10 for one email (`perEmail`) and 50 for all emails together (`perAddress`) in 15 minutes (`windowMs`). After that `login` fails with the tag `toomanyattempts` and `retryAfter`, the seconds to wait, without a look at the password. Right passwords are not counted. An account is never closed, because a stranger could then keep its owner out.
+
+The counts are in the memory of the process. A server behind a proxy needs `remoteAddressHeader` of [insite-ws](../ws/README.md): without it a client can name another address with every try.
+
+A wrong password and an unknown email get the same answer, `incorrectpassword`. Say "Wrong email or password".
 
 ## Request Handlers
 

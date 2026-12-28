@@ -129,3 +129,21 @@ test("a new password ends every session, or every one but the given", async () =
 		[{ user: "ann", _id: { $ne: "here" } }],
 	]);
 });
+
+test("an unknown email, a wrong password and one that is not a text get the same answer", async () => {
+	add("ann", "ann@example.com", { password: await hash("correct horse") });
+	add("bob", "bob@example.com");
+
+	for (const [email, password] of [
+		["ann@example.com", "wrong horse"],
+		["nobody@example.com", "wrong horse"],
+		["bob@example.com", ""],
+		["ann@example.com", { not: "a text" }],
+		["nobody@example.com", { not: "a text" }],
+		[{ not: "a text" }, "wrong horse"],
+	] as [string, string][])
+		await expect(users.login(email, password, {})).rejects.toMatchObject({
+			message: "incorrectpassword",
+			tag: "incorrectpassword",
+		});
+});

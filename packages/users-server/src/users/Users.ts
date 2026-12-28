@@ -1,6 +1,7 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the abilities are known to the app only
 // biome-ignore-all lint/style/noNonNullAssertion: the value is there by the order of the calls: the options until `init` ends, the fields in every update
 
+import { randomUUID } from "node:crypto";
 import {
 	_ids,
 	deleteProps,
@@ -406,20 +407,16 @@ export class Users<Schema extends AbilitiesSchema> extends Map<
 		sessionProps: Partial<SessionDoc>,
 	) {
 		const user = this.byEmail.get(email);
+		const passwordHash = (user as { password?: string } | undefined)?.password;
 
-		if (!user) {
-			try {
-				unknownUserPasswordHash ??= hash("insite-unknown-user");
+		/* An unknown email takes as long as a known one and gets the same answer: neither tells who has an account */
+		unknownUserPasswordHash ??= hash(randomUUID());
 
-				await verify(await unknownUserPasswordHash, password);
-			} catch {
-				// verify may reject; the response is still usernotfound
-			}
+		const isCorrect =
+			typeof password === "string" &&
+			(await verify(passwordHash || (await unknownUserPasswordHash), password));
 
-			throw new Err("usernotfound", "usernotfound");
-		}
-
-		if (!(await verify((user as unknown as UserDoc).password, password)))
+		if (!user || !passwordHash || !isCorrect)
 			throw new Err("incorrectpassword", "incorrectpassword");
 
 		if (!user.abilities.login)

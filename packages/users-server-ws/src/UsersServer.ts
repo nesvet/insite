@@ -1,8 +1,10 @@
 // biome-ignore-all lint/style/noNonNullAssertion: `init` is a field of this class, and `collections` come with the options that have no ready `users`
 
+import type { Err } from "@nesvet/n";
 import type { AbilitiesSchema } from "insite-common";
 import { type Session, type User, Users } from "insite-users-server";
 import { setupHandlers } from "./handlers";
+import { LoginLimit } from "./LoginLimit";
 import {
 	AbilitiesPublication,
 	OrgsExtendedPublication,
@@ -23,6 +25,8 @@ export class UsersServer<Schema extends AbilitiesSchema> {
 
 	#userWsMap = new WeakMap<User<Schema>, Set<WSSCWithUser<Schema>>>();
 	#sessionsWsMap = new WeakMap<Session<Schema>, Set<WSSCWithUser<Schema>>>();
+
+	#loginLimit!: LoginLimit;
 
 	wss!: Options<Schema>["wss"];
 	users!: Users<Schema>;
@@ -49,6 +53,7 @@ export class UsersServer<Schema extends AbilitiesSchema> {
 			roles: rolesOptions = {},
 			orgs: orgsOptions = {},
 			incomingTransport,
+			loginLimit,
 		} = options;
 
 		const { publication: rolesPublicationOptions } = rolesOptions;
@@ -62,6 +67,7 @@ export class UsersServer<Schema extends AbilitiesSchema> {
 		this.users =
 			users instanceof Users ? users : await Users.init(collections!, users);
 		this.incomingTransport = incomingTransport;
+		this.#loginLimit = new LoginLimit(loginLimit);
 
 		for (const user of this.users.values()) this.#handleUserCreate(user);
 
@@ -204,11 +210,17 @@ export class UsersServer<Schema extends AbilitiesSchema> {
 		password: string,
 	) => {
 		if (!wssc.isRejected) {
-			const session = await this.users.login(
-				email,
-				password,
-				this.#makeSessionProps(wssc),
-			);
+			const takeBack = this.#loginLimit.take(wssc.remoteAddress, email);
+
+			const session = await this.users
+				.login(email, password, this.#makeSessionProps(wssc))
+				.catch((error: Partial<Err>) => {
+					if (error.tag !== "incorrectpassword") takeBack();
+
+					throw error;
+				});
+
+			takeBack();
 
 			if (session) this.setSession(wssc, session);
 		}

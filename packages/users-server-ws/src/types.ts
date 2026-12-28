@@ -7,6 +7,7 @@ import type {
 	IncomingTransport,
 	WithOptionalOnTransfer,
 } from "insite-ws-transfers/node";
+import type { LoginLimitOptions } from "./LoginLimit";
 import type {
 	OrgsExtendedPublicationOptions,
 	OrgsPublicationOptions,
@@ -40,6 +41,9 @@ export type Options<Schema extends AbilitiesSchema> = {
 		extendedPublication?: OrgsExtendedPublicationOptions;
 	};
 	incomingTransport?: IncomingTransport<WSSCWithUser<Schema>>;
+
+	/** How many wrong passwords one address of the network may try */
+	loginLimit?: LoginLimitOptions;
 };
 
 type OptionsWithoutPublicOnly = AnyProp & { public?: false };
