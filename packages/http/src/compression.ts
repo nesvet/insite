@@ -6,7 +6,8 @@ import type { Response } from "./Response";
 const brotliPreloadOptions = {
 	params: {
 		[zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
-		[zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+		/* The server waits for it at the start. 11 takes 30 times longer than 9 and saves a tenth of the size */
+		[zlib.constants.BROTLI_PARAM_QUALITY]: 9,
 	},
 };
 
