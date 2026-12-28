@@ -18,6 +18,25 @@ const nullExtension = {
 	mimeType: "application/octet-stream",
 };
 
+type PreloadedBody = Buffer | Record<"br" | "gzip", Buffer>;
+
+/** Weak: the same file goes out in more than one encoding */
+const getETag = ({ mtimeMs, size }: fs.Stats) =>
+	`W/"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
+
+function isNotModified(ifNoneMatch: string | undefined, eTag: string) {
+	if (!ifNoneMatch) return false;
+
+	return ifNoneMatch.split(",").some((value) => {
+		const candidate = value.trim();
+
+		return (
+			candidate === "*" ||
+			candidate.replace(/^W\//, "") === eTag.replace(/^W\//, "")
+		);
+	});
+}
+
 export class StaticMiddleware extends ClassMiddleware {
 	constructor({
 		src = "public",
@@ -83,7 +102,8 @@ export class StaticMiddleware extends ClassMiddleware {
 
 	#restricted = new Set();
 
-	#preloaded = new Map();
+	/** With the tag of what was read: the file may change after the start, and what is served does not */
+	#preloaded = new Map<string, { eTag: string; body: PreloadedBody }>();
 
 	#getExtensionBy(fileName: string) {
 		return (
@@ -113,16 +133,17 @@ export class StaticMiddleware extends ClassMiddleware {
 
 		try {
 			const { isText } = this.#getExtensionBy(fileName);
-			const fileData = fs.readFileSync(fileName, isText ? "utf8" : null);
-			this.#preloaded.set(
-				fileName,
-				isText
+			const eTag = getETag(fs.statSync(fileName));
+			const fileData = fs.readFileSync(fileName);
+			this.#preloaded.set(fileName, {
+				eTag,
+				body: isText
 					? {
 							br: brotliPreloadSync(fileData),
 							gzip: gzipPreloadSync(fileData),
 						}
 					: fileData,
-			);
+			});
 		} catch (error) {
 			console.warn(
 				`⚠️  inSite Static Server: Unable to preload ${fileName}`,
@@ -157,7 +178,9 @@ export class StaticMiddleware extends ClassMiddleware {
 
 		if (this.#restricted.has(fileName)) return response.notFound();
 
-		if (!fs.existsSync(fileName)) return response.notFound();
+		const stats = fs.statSync(fileName, { throwIfNoEntry: false });
+
+		if (!stats?.isFile()) return response.notFound();
 
 		const { mimeType, isText } = this.#getExtensionBy(fileName);
 		const contentEncoding = isText
@@ -166,17 +189,31 @@ export class StaticMiddleware extends ClassMiddleware {
 				: "gzip"
 			: null;
 
+		const preloaded = this.#preloaded.get(fileName);
+		const eTag = preloaded?.eTag ?? getETag(stats);
+		const cacheHeaders = {
+			/* Keep the file, but ask each time whether it is still the same: its name does not change with its content */
+			"Cache-Control": "no-cache",
+			ETag: eTag,
+			...(isText && { Vary: "Accept-Encoding" }),
+		};
+
+		if (isNotModified(request.headers["if-none-match"], eTag))
+			return response.writeHead(304, cacheHeaders).end();
+
 		response.writeHead(200, {
 			"Content-Type": mimeType + (isText ? "; charset=utf-8" : ""),
 			...(contentEncoding && { "Content-Encoding": contentEncoding }),
+			...cacheHeaders,
 		});
 
-		const preloaded = this.#preloaded.get(fileName);
+		if (preloaded) {
+			const { body } = preloaded;
 
-		if (preloaded)
 			return response.end(
-				isText && contentEncoding ? preloaded[contentEncoding] : preloaded,
+				Buffer.isBuffer(body) ? body : body[contentEncoding ?? "gzip"],
 			);
+		}
 
 		return new Promise<boolean | undefined>((resolve) => {
 			let settled = false;
