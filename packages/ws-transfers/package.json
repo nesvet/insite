@@ -1,6 +1,6 @@
 {
 	"name": "insite-ws-transfers",
-	"version": "2.11.0",
+	"version": "2.12.0",
 	"description": "File transfers over WebSockets for inSite",
 	"keywords": [
 		"insite",
@@ -38,7 +38,7 @@
 	],
 	"dependencies": {
 		"@nesvet/n": "^1.2.1",
-		"insite-ws": "^2.11.0",
+		"insite-ws": "^2.12.0",
 		"mime": "^4.1.0"
 	},
 	"engines": {

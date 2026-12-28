@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-29
+
+Packages are 2.12.0 and depend on each other through `^2.12.0`. `insite-client-react` stays at 1.1.3.
+
+### Added
+
+- `insite-http`: static files go out with `Cache-Control: no-cache` and an `ETag`. A browser keeps them, asks on every load whether they are still the same, and gets 304 without a body until they change.
+
+### Changed
+
+- `insite-http`: a server in production opens its port sooner. It compresses `index.js` at the start with Brotli at quality 9 instead of 11: 0.13 s instead of 4 s for a bundle of 3.6 MB, which gets a tenth larger.
+
+### Fixed
+
+- `insite-http`: a path that leads to a directory with a dot in its name gets 404. It used to get 200 and a broken connection.
+
 ## [2.11.0] - 2026-12-28
 
 Packages are 2.11.0 and depend on each other through `^2.11.0`. `insite-client-react` stays at 1.1.3.
@@ -192,7 +208,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.11.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.12.0...HEAD
+[2.12.0]: https://github.com/nesvet/insite/compare/2.11.0...2.12.0
 [2.11.0]: https://github.com/nesvet/insite/compare/2.10.2...2.11.0
 [2.10.2]: https://github.com/nesvet/insite/compare/2.10.1...2.10.2
 [2.10.1]: https://github.com/nesvet/insite/compare/2.10.0...2.10.1
