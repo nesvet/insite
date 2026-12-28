@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-28
+
+Packages are 2.11.0 and depend on each other through `^2.11.0`. `insite-client-react` stays at 1.1.3.
+
+### Security
+
+- `insite-users-server-ws`: `login` stops who guesses passwords: after 10 wrong ones for an email, or 50 for all emails together, from one address of the network in 15 minutes it fails with the tag `toomanyattempts` and `retryAfter` in seconds. `loginLimit` sets other numbers.
+- `insite-ws`: the option `remoteAddressHeader` names the header in which your proxy writes the address of the client. Set it on a server behind a proxy, `wss: { remoteAddressHeader: "x-forwarded-for" }`: without it a client can send an address of its choice in a header and pass the limit of logins.
+- `insite-users-server`: `users.login` answers an unknown email as it does a wrong password, with the tag `incorrectpassword`. The tag `usernotfound` told who has an account. Change the text for `incorrectpassword` to "Wrong email or password".
+- `insite-users-server`: an avatar that is not a WebP inside is refused with `avatar.unacceptable-format`. The server took the word of the client for it.
+
+### Added
+
+- `insite-users-server`: `users.verifyPassword(_id, password)` tells whether this is the password of the user, without a new session.
+- `insite-users-server`: `users.changePassword` takes `{ keepSessionId }`, the one session that goes on.
+- `insite-common`: `getRemoteAddress(request, trustedHeader)` reads that header only.
+
+### Changed
+
+- `insite-users-server`: an email finds its user in any case. `Ann@Example.com` could not log in to the account of `ann@example.com` and could be registered beside it. Of two users who already differ only in case, the first one keeps the address, and the server names both at the start.
+
+### Fixed
+
+- `insite-users-server`: `users.updateUser` refuses the email of another user with the tag `userexists`. It used to pass on the error of the database.
+- `insite-users-server`: the initials of a user without a name are the first letter of their current email. They were empty, or came from the previous email.
+
 ## [2.10.2] - 2026-12-28
 
 Packages are 2.10.2 and depend on each other through `^2.10.2`. `insite-client-react` stays at 1.1.3.
@@ -166,7 +192,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.10.2...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.11.0...HEAD
+[2.11.0]: https://github.com/nesvet/insite/compare/2.10.2...2.11.0
 [2.10.2]: https://github.com/nesvet/insite/compare/2.10.1...2.10.2
 [2.10.1]: https://github.com/nesvet/insite/compare/2.10.0...2.10.1
 [2.10.0]: https://github.com/nesvet/insite/compare/2.9.0...2.10.0
