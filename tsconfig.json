@@ -25,6 +25,7 @@
 		{ "path": "./packages/cookie" },
 		{ "path": "./packages/cookie/test" },
 		{ "path": "./packages/subscriptions-client" },
+		{ "path": "./packages/subscriptions-client/test" },
 		{ "path": "./packages/client" },
 		{ "path": "./packages/ws" },
 		{ "path": "./packages/ws/test" }

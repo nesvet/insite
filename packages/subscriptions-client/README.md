@@ -161,17 +161,17 @@ new SubscriptionGroup(definitions, options?)
 
 **Methods:**
 
-| Method                                             | Description                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------- |
-| `attach(definitions, shouldReload?, immediately?)` | Attach definitions, returns `Promise` of load               |
-| `detach(names, shouldUpdate?)`                     | Detach subscriptions by name                                |
-| `redefine(definitions)`                            | Replace definitions, reattach changed, detach removed       |
-| `subscribe()`                                      | Subscribe all items                                         |
-| `unsubscribe()`                                    | Unsubscribe all items                                       |
-| `applyOptions({ target?, debounceLimit? })`        | Update target or debounce                                   |
-| `loaded()`                                         | Returns `StatefulPromise` resolving when all items loaded   |
-| `inited()`                                         | Returns `StatefulPromise` resolving when all items inited   |
-| `unloaded()`                                       | Returns `StatefulPromise` resolving when all items unloaded |
+| Method                                             | Description                                                                         |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `attach(definitions, shouldReload?, immediately?)` | Attach definitions, returns `Promise` of load                                       |
+| `detach(names, shouldUpdate?)`                     | Detach subscriptions by name                                                        |
+| `redefine(definitions)`                            | Replace definitions, reattach changed, detach removed. `values` go in the new order |
+| `subscribe()`                                      | Subscribe all items                                                                 |
+| `unsubscribe()`                                    | Unsubscribe all items                                                               |
+| `applyOptions({ target?, debounceLimit? })`        | Update target or debounce                                                           |
+| `loaded()`                                         | Returns `StatefulPromise` resolving when all items loaded                           |
+| `inited()`                                         | Returns `StatefulPromise` resolving when all items inited                           |
+| `unloaded()`                                       | Returns `StatefulPromise` resolving when all items unloaded                         |
 
 **Events:** `load`, `init`, `unload`, `update`, `update.{name}`
 

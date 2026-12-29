@@ -94,8 +94,8 @@ export class SubscriptionGroupItem<
 		const {
 			value,
 			type = "object",
-			publicationName,
-			params,
+			publicationName = value ? undefined : definition.name,
+			params = value ? undefined : [],
 			handle,
 			onBeforeInit,
 			debounce: debounceLimit = SubscriptionGroupItem.debounceLimit,
@@ -124,8 +124,8 @@ export class SubscriptionGroupItem<
 		this.onBeforeInit = onBeforeInit;
 		if (value) this.value = value;
 		else {
-			this.publicationName = publicationName ?? this.name;
-			this.params = params ?? [];
+			this.publicationName = publicationName;
+			this.params = params;
 		}
 
 		this.#applyOptions({ debounceLimit, preventBind });

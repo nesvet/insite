@@ -67,8 +67,6 @@ function parseDefinition<T extends SubscriptionType>(
 		return parsed as Definition<T>;
 	}
 
-	definition.type ??= "object" as T;
-
 	return definition;
 }
 
@@ -182,9 +180,11 @@ export class SubscriptionGroup<
 		const itemsToDetach = new Map(this.items.map((item) => [item.name, item]));
 		const definitionsToRedefine: Definition[] = [];
 		const definitionsToAttach = [] as unknown as Definitions;
+		const names: string[] = [];
 
 		for (let definition of definitions) {
 			definition = parseDefinition(definition);
+			names.push(definition.name);
 			if (itemsToDetach.delete(definition.name))
 				definitionsToRedefine.push(definition);
 			else definitionsToAttach.push(definition);
@@ -192,9 +192,12 @@ export class SubscriptionGroup<
 
 		this.isLoaded = false;
 
+		if (this.#loadPromise.isFulfilled)
+			this.#loadPromise = new StatefulPromise();
+
 		this.detach([...itemsToDetach.keys()], false);
 
-		return Promise.all([
+		const loaded = Promise.all([
 			...definitionsToRedefine.map((definition) => {
 				const item = this.items[definition.name];
 				item.define(definition);
@@ -207,6 +210,25 @@ export class SubscriptionGroup<
 				? [this.attach(definitionsToAttach, false)]
 				: []),
 		]);
+
+		this.#sort(names);
+
+		/* What is left may be loaded already, and then nothing else comes to tell it */
+		this.#load();
+
+		return loaded;
+	}
+
+	/** Values are read by their places too, and a definition that has changed goes to the end */
+	#sort(names: string[]) {
+		const items = names.map((name) => this.items[name]);
+
+		this.items.splice(0, this.items.length, ...items);
+		this.values.splice(
+			0,
+			this.values.length,
+			...items.map(({ value }) => value),
+		);
 	}
 
 	subscribe() {
