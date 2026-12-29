@@ -1,6 +1,5 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: the types of the arguments and of the documents are known to the app only
 
-import { noop } from "@nesvet/n";
 import {
 	Subscription,
 	SubscriptionGroup,
@@ -13,17 +12,20 @@ type SubscriptionGroupValues = any[] & Record<string, any>;
 
 type Props = {
 	definitions: SubscriptionGroupUnparsedDefinition[];
-	target: SubscriptionGroupOptions["target"];
-	debounce: SubscriptionGroupOptions["debounce"];
-	valuesRef: (values: SubscriptionGroupValues) => void;
-	consistent: boolean;
-	children: (isLoaded: boolean, values: SubscriptionGroupValues) => ReactNode;
-	onUpdate: (group: SubscriptionGroup) => void;
+	target?: SubscriptionGroupOptions["target"];
+	debounce?: SubscriptionGroupOptions["debounce"];
+	valuesRef?: (values: SubscriptionGroupValues) => void;
+	/** @deprecated Does nothing: every group renders on each change of its props and of its data */
+	consistent?: boolean;
+	/** After a change of `definitions` it is called at once with `isLoaded` false */
+	children?: (isLoaded: boolean, values: SubscriptionGroupValues) => ReactNode;
+	onUpdate?: (group: SubscriptionGroup) => void;
 };
 
-type State = object | undefined;
+/** Callers write `definitions` in place, so a new array is not a new group */
+const getKey = ({ definitions }: Props) => JSON.stringify(definitions);
 
-export class SubscriptionGroupComponent extends Component<Props, State> {
+export class SubscriptionGroupComponent extends Component<Props> {
 	constructor(props: Props) {
 		super(props);
 
@@ -40,14 +42,14 @@ export class SubscriptionGroupComponent extends Component<Props, State> {
 
 	group;
 
-	state = this.props.consistent ? undefined : {};
+	/** The updates of a group are debounced: the last one may come when nobody looks */
+	#isMounted = false;
 
-	definitionsSnapshot = this.props.consistent
-		? undefined
-		: JSON.stringify(this.props.definitions);
+	/** What of the props the group is defined by. It changes only when a render is committed */
+	#key = getKey(this.props);
 
 	get isLoaded() {
-		return this.group.isLoaded;
+		return this.#key === getKey(this.props) && this.group.isLoaded;
 	}
 
 	get isInited() {
@@ -65,65 +67,45 @@ export class SubscriptionGroupComponent extends Component<Props, State> {
 
 	unsubscribe = () => this.group.unsubscribe();
 
-	shouldComponentUpdate = this.props.consistent
-		? undefined
-		: SubscriptionGroupComponent.inconsistentShouldComponentUpdate;
-
 	render() {
-		return (
-			this.props.children?.(this.group.isLoaded, this.group.values) || null
-		);
+		return this.props.children?.(this.isLoaded, this.group.values) || null;
 	}
 
 	handleUpdate() {
-		this.props.onUpdate?.(this.group);
-	}
+		if (!this.#isMounted) return;
 
-	componentDidMount() {
-		this.subscribe();
-
-		this.handleUpdate = this.props.consistent
-			? SubscriptionGroupComponent.consistentHandleUpdate
-			: SubscriptionGroupComponent.inconsistentHandleUpdate;
-	}
-
-	componentWillUnmount() {
-		this.handleUpdate = noop;
-
-		this.unsubscribe();
-	}
-
-	static inconsistentShouldComponentUpdate(
-		this: SubscriptionGroupComponent,
-		nextProps: Props,
-	) {
-		if (
-			this.props.target !== nextProps.target ||
-			this.props.debounce !== nextProps.debounce
-		)
-			this.group.applyOptions({
-				target: nextProps.target,
-				debounceLimit: nextProps.debounce,
-			});
-
-		const definitionsSnapshot = JSON.stringify(nextProps.definitions);
-
-		if (this.definitionsSnapshot === definitionsSnapshot) return true;
-
-		this.definitionsSnapshot = definitionsSnapshot;
-		void this.redefine(nextProps.definitions);
-
-		return false;
-	}
-
-	static consistentHandleUpdate(this: SubscriptionGroupComponent) {
 		this.props.onUpdate?.(this.group);
 		this.forceUpdate();
 	}
 
-	static inconsistentHandleUpdate(this: SubscriptionGroupComponent) {
-		this.props.onUpdate?.(this.group);
-		this.setState({});
+	componentDidMount() {
+		this.#isMounted = true;
+
+		this.subscribe();
+	}
+
+	componentDidUpdate(prevProps: Props) {
+		if (
+			this.props.target !== prevProps.target ||
+			this.props.debounce !== prevProps.debounce
+		)
+			this.group.applyOptions({
+				target: this.props.target,
+				debounceLimit: this.props.debounce,
+			});
+
+		const key = getKey(this.props);
+
+		if (this.#key !== key) {
+			this.#key = key;
+			void this.redefine(this.props.definitions);
+		}
+	}
+
+	componentWillUnmount() {
+		this.#isMounted = false;
+
+		this.unsubscribe();
 	}
 
 	static bindTo = Subscription.bindTo;

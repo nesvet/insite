@@ -1,4 +1,3 @@
-import { noop } from "@nesvet/n";
 import {
 	getSubscriptionSymbol,
 	renewSymbol,
@@ -25,13 +24,16 @@ type Props = {
 	publication: string;
 	params: unknown[];
 	Item?: SubscriptionMap["Item"];
-	valueRef: (value: Value) => void;
+	valueRef?: (value: Value) => void;
+	/** @deprecated Does nothing: every subscription renders on each change of its props and of its data */
 	consistent?: boolean;
+	/**
+	 * After a change of `publication` or `params` it is called at once with `isActive` false, and `value` holds the
+	 * former data until the new come. Data without `isActive` are such, or left from a connection that broke
+	 */
 	children?: (isActive: boolean, value: Value) => ReactNode;
 	onUpdate?: (value: Value) => void;
 };
-
-type State = object | undefined;
 
 function isValueSubscriptionMap(
 	props: Props,
@@ -40,28 +42,34 @@ function isValueSubscriptionMap(
 	return props.map === true;
 }
 
-export class SubscriptionComponent extends Component<Props, State> {
+/** Callers write `params` in place, so a new array is not a new subscription */
+const getKey = ({ publication, params }: Props) =>
+	JSON.stringify([publication, params]);
+
+export class SubscriptionComponent extends Component<Props> {
 	constructor(props: Props) {
 		super(props);
+
+		const handleUpdate = () => this.handleUpdate();
 
 		const target = props.map
 			? new SubscriptionMap.WithSubscription(
 					props.publication,
 					props.params,
-					() => this.handleUpdate(),
+					handleUpdate,
 					false,
 				)
 			: props.array
 				? new SubscriptionArray.WithSubscription(
 						props.publication,
 						props.params,
-						() => this.handleUpdate(),
+						handleUpdate,
 						false,
 					)
 				: new SubscriptionObject.WithSubscription(
 						props.publication,
 						props.params,
-						() => this.handleUpdate(),
+						handleUpdate,
 						false,
 					);
 
@@ -73,16 +81,16 @@ export class SubscriptionComponent extends Component<Props, State> {
 		props.valueRef?.(this.value);
 	}
 
-	state = this.props.consistent ? undefined : {};
-
 	value;
 
-	publicationSnapshot = this.props.consistent
-		? undefined
-		: JSON.stringify(this.props.params) + this.props.publication;
+	/** What of the props the subscription is for. It changes only when a render is committed */
+	#key = getKey(this.props);
 
 	get isActive() {
-		return this.value[getSubscriptionSymbol]()?.isActive ?? false;
+		return (
+			this.#key === getKey(this.props) &&
+			(this.value[getSubscriptionSymbol]()?.isActive ?? false)
+		);
 	}
 
 	renew(publicationName: string, params: unknown[]) {
@@ -97,55 +105,30 @@ export class SubscriptionComponent extends Component<Props, State> {
 		return this.value[unsubscribeSymbol]();
 	}
 
-	shouldComponentUpdate = this.props.consistent
-		? undefined
-		: SubscriptionComponent.inconsistentShouldComponentUpdate;
-
 	render() {
 		return this.props.children?.(this.isActive, this.value) || null;
 	}
 
 	handleUpdate() {
 		this.props.onUpdate?.(this.value);
+		this.forceUpdate();
 	}
 
 	componentDidMount() {
 		this.subscribe();
+	}
 
-		this.handleUpdate = this.props.consistent
-			? SubscriptionComponent.consistentHandleUpdate
-			: SubscriptionComponent.inconsistentHandleUpdate;
+	componentDidUpdate() {
+		const key = getKey(this.props);
+
+		if (this.#key !== key) {
+			this.#key = key;
+			this.renew(this.props.publication, this.props.params);
+		}
 	}
 
 	componentWillUnmount() {
-		this.handleUpdate = noop;
-
 		this.unsubscribe();
-	}
-
-	static inconsistentShouldComponentUpdate(
-		this: SubscriptionComponent,
-		nextProps: Props,
-	) {
-		const publicationSnapshot =
-			JSON.stringify(nextProps.params) + nextProps.publication;
-
-		if (this.publicationSnapshot === publicationSnapshot) return true;
-
-		this.publicationSnapshot = publicationSnapshot;
-		this.renew(nextProps.publication, nextProps.params);
-
-		return false;
-	}
-
-	static consistentHandleUpdate(this: SubscriptionComponent) {
-		this.props.onUpdate?.(this.value);
-		this.forceUpdate();
-	}
-
-	static inconsistentHandleUpdate(this: SubscriptionComponent) {
-		this.props.onUpdate?.(this.value);
-		this.setState({});
 	}
 
 	static defaultProps = {

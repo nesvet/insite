@@ -9,6 +9,7 @@
 		{ "path": "./packages/users-server-ws" },
 		{ "path": "./packages/users-server-ws/test" },
 		{ "path": "./packages/subscriptions-react" },
+		{ "path": "./packages/subscriptions-react/test" },
 		{ "path": "./packages/subscriptions-server" },
 		{ "path": "./packages/subscriptions-server/test" },
 		{ "path": "./packages/server" },

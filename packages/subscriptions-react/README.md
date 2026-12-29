@@ -38,10 +38,20 @@ Subscription.bindTo(ws);
 
 **SubscriptionGroup** — Multiple subscriptions with shared lifecycle. Uses definition-based configuration from [insite-subscriptions-client](../subscriptions-client/README.md). Subscribes on mount, unsubscribes on unmount. Renders via `children(isLoaded, values)`.
 
-Both components support two update modes:
+Both render again on every change of their props and of their data.
 
-- **consistent** — uses `forceUpdate()` when data changes; no `shouldComponentUpdate` override
-- **inconsistent** (default for Subscription) — uses `setState({})` when data changes; `shouldComponentUpdate` returns `false` when only `publication`/`params` or `definitions` change, and renews/redefines instead of full re-render
+### When `params` change
+
+A subscription with another `publication` or other `params`, compared by value, is renewed. The render prop is called at once with `isActive` false and with the former data still in `value`, so a screen can say that it waits and keep what it shows:
+
+| `isActive` | `value`         | What it is                                                                  |
+| ---------- | --------------- | --------------------------------------------------------------------------- |
+| `false`    | empty           | The first data are on their way                                             |
+| `false`    | the former data | The data for the new `params` are on their way, or the connection is broken |
+| `true`     | empty           | The server answered with `null`                                             |
+| `true`     | the data        | The data for these `params`                                                 |
+
+A group with other `definitions` is redefined, and its render prop is called at once with `isLoaded` false. Only the definitions that have changed are asked for again, and their former data are gone.
 
 ## Public API
 
@@ -60,26 +70,26 @@ Both components expose static `bindTo`, which delegates to `Subscription.bindTo`
 
 Class component that wraps `SubscriptionObject.WithSubscription`, `SubscriptionArray.WithSubscription`, or `SubscriptionMap.WithSubscription` depending on props.
 
-| Prop          | Type                                             | Default | Description                                         |
-| ------------- | ------------------------------------------------ | ------- | --------------------------------------------------- |
-| `publication` | `string`                                         | —       | Publication name to subscribe to                    |
-| `params`      | `unknown[]`                                      | `[]`    | Arguments passed to the publication                 |
-| `map`         | `boolean`                                        | —       | Use `SubscriptionMap` when `true`                   |
-| `array`       | `boolean`                                        | —       | Use `SubscriptionArray` when `true`                 |
-| `Item`        | `SubscriptionMap["Item"]`                        | —       | Custom item class for map (map only)                |
-| `valueRef`    | `(value: Value) => void`                         | —       | Called with the subscription value in constructor   |
-| `consistent`  | `boolean`                                        | —       | Use `forceUpdate` instead of `setState` when `true` |
-| `children`    | `(isActive: boolean, value: Value) => ReactNode` | —       | Render prop                                         |
-| `onUpdate`    | `(value: Value) => void`                         | —       | Called when data updates                            |
+| Prop          | Type                                             | Default | Description                                       |
+| ------------- | ------------------------------------------------ | ------- | ------------------------------------------------- |
+| `publication` | `string`                                         | —       | Publication name to subscribe to                  |
+| `params`      | `unknown[]`                                      | `[]`    | Arguments passed to the publication               |
+| `map`         | `boolean`                                        | —       | Use `SubscriptionMap` when `true`                 |
+| `array`       | `boolean`                                        | —       | Use `SubscriptionArray` when `true`               |
+| `Item`        | `SubscriptionMap["Item"]`                        | —       | Custom item class for map (map only)              |
+| `valueRef`    | `(value: Value) => void`                         | —       | Called with the subscription value in constructor |
+| `consistent`  | `boolean`                                        | —       | Deprecated, does nothing                          |
+| `children`    | `(isActive: boolean, value: Value) => ReactNode` | —       | Render prop                                       |
+| `onUpdate`    | `(value: Value) => void`                         | —       | Called when data updates                          |
 
 **Value type:** `SubscriptionObjectWithSubscription | SubscriptionArrayWithSubscription | SubscriptionMapWithSubscription` (from [insite-subscriptions-client](../subscriptions-client/README.md))
 
 **Instance properties (via ref):**
 
-| Property   | Type      | Description                                                   |
-| ---------- | --------- | ------------------------------------------------------------- |
-| `value`    | `Value`   | The underlying subscription container                         |
-| `isActive` | `boolean` | `true` when data is loaded, `false` when connection is closed |
+| Property   | Type      | Description                                      |
+| ---------- | --------- | ------------------------------------------------ |
+| `value`    | `Value`   | The underlying subscription container            |
+| `isActive` | `boolean` | `true` when the data for these `params` are here |
 
 **Instance methods (via ref):**
 
@@ -101,7 +111,7 @@ Class component that wraps `SubscriptionGroup` from [insite-subscriptions-client
 | `target`      | `object`                                                            | Object to bind subscription values to (`target[name] = value`) |
 | `debounce`    | `number`                                                            | Debounce ms for update events                                  |
 | `valuesRef`   | `(values: SubscriptionGroupValues) => void`                         | Called with `group.values` in constructor                      |
-| `consistent`  | `boolean`                                                           | Use `forceUpdate` instead of `setState` when `true`            |
+| `consistent`  | `boolean`                                                           | Deprecated, does nothing                                       |
 | `children`    | `(isLoaded: boolean, values: SubscriptionGroupValues) => ReactNode` | Render prop                                                    |
 | `onUpdate`    | `(group: SubscriptionGroup) => void`                                | Called when any subscription in the group updates              |
 
@@ -109,12 +119,12 @@ Class component that wraps `SubscriptionGroup` from [insite-subscriptions-client
 
 **Instance properties (via ref):**
 
-| Property   | Type                      | Description                               |
-| ---------- | ------------------------- | ----------------------------------------- |
-| `group`    | `SubscriptionGroup`       | The underlying group instance             |
-| `values`   | `SubscriptionGroupValues` | Current values by definition name         |
-| `isLoaded` | `boolean`                 | `true` when all subscriptions have loaded |
-| `isInited` | `boolean`                 | `true` when all subscriptions have inited |
+| Property   | Type                      | Description                                                      |
+| ---------- | ------------------------- | ---------------------------------------------------------------- |
+| `group`    | `SubscriptionGroup`       | The underlying group instance                                    |
+| `values`   | `SubscriptionGroupValues` | Current values by definition name                                |
+| `isLoaded` | `boolean`                 | `true` when all subscriptions of these `definitions` have loaded |
+| `isInited` | `boolean`                 | `true` when all subscriptions have inited                        |
 
 **Instance methods (via ref):**
 
@@ -160,6 +170,22 @@ import { Subscription } from "insite-subscriptions-react";
 </Subscription>;
 ```
 
+**Subscription that keeps its data while other come:**
+
+```tsx
+<Subscription publication="report" params={[date]}>
+	{(isActive, report) =>
+		report.rows ? (
+			<Table rows={report.rows} isStale={!isActive} />
+		) : isActive ? (
+			<NoReport />
+		) : (
+			<Loading />
+		)
+	}
+</Subscription>;
+```
+
 **Subscription (array) with valueRef:**
 
 ```tsx
@@ -188,14 +214,7 @@ const definitions = [
 	{ name: "profile", type: "object", publicationName: "profile", params: [] },
 ];
 
-<SubscriptionGroup
-	definitions={definitions}
-	target={target}
-	debounce={8}
-	consistent={false}
-	valuesRef={() => {}}
-	onUpdate={() => {}}
->
+<SubscriptionGroup definitions={definitions} target={target} debounce={8}>
 	{(isLoaded, values) =>
 		isLoaded && (
 			<div>

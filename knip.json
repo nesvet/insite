@@ -7,9 +7,6 @@
 		"packages/ws/src/server/types.ts": ["types"]
 	},
 	"workspaces": {
-		".": {
-			"ignoreDependencies": ["react"]
-		},
 		"packages/client-react": {
 			"ignoreDependencies": [
 				"@material-ui/core",
