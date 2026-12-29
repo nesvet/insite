@@ -1,6 +1,6 @@
 {
 	"name": "insite-server",
-	"version": "2.12.0",
+	"version": "2.13.0",
 	"description": "Main inSite server entry point",
 	"keywords": [
 		"insite",
@@ -31,16 +31,16 @@
 	],
 	"dependencies": {
 		"@nesvet/n": "^1.2.1",
-		"insite-common": "^2.12.0",
-		"insite-config": "^2.12.0",
-		"insite-cookie": "^2.12.0",
-		"insite-db": "^2.12.0",
-		"insite-http": "^2.12.0",
-		"insite-subscriptions-server": "^2.12.0",
-		"insite-users-server": "^2.12.0",
-		"insite-users-server-ws": "^2.12.0",
-		"insite-ws": "^2.12.0",
-		"insite-ws-transfers": "^2.12.0"
+		"insite-common": "^2.13.0",
+		"insite-config": "^2.13.0",
+		"insite-cookie": "^2.13.0",
+		"insite-db": "^2.13.0",
+		"insite-http": "^2.13.0",
+		"insite-subscriptions-server": "^2.13.0",
+		"insite-users-server": "^2.13.0",
+		"insite-users-server-ws": "^2.13.0",
+		"insite-ws": "^2.13.0",
+		"insite-ws-transfers": "^2.13.0"
 	},
 	"engines": {
 		"bun": ">=1.4.4",

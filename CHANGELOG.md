@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-29
+
+Packages are 2.13.0 and depend on each other through `^2.13.0`. `insite-client-react` stays at 1.1.3.
+
+### Changed
+
+- `insite-subscriptions-react`: `Subscription` calls its render prop at once when `publication` or `params` change, with `isActive` false and the former data in `value`. It used to render nothing until the answer came, so the screen showed the former data under the new `params` with no sign of it, except in `StrictMode`. A screen that shows a loader while `isActive` is false now shows it on each change of `params`: to keep the former data there, look at `value` too. `SubscriptionGroup` does the same with `isLoaded` when `definitions` change.
+- `insite-subscriptions-react`: `consistent` is deprecated and does nothing. Both components render on every change of their props and of their data.
+- `insite-subscriptions-react`: React 19 is among the peer dependencies.
+
+### Fixed
+
+- `insite-subscriptions-react`: a `Subscription` or a `SubscriptionGroup` with `consistent` follows its `params` and `definitions`. It used to stay with the first ones.
+- `insite-subscriptions-react`: the types ask only for the props that are needed. `valueRef` of `Subscription` and all the props of `SubscriptionGroup` but `definitions` are optional.
+- `insite-subscriptions-client`: `redefine` of a group asks again only for the definitions that have changed. Those without `publicationName` or `params` were always asked for again.
+- `insite-subscriptions-client`: after `redefine` the `values` and `items` of a group go in the order of the new definitions. A changed one used to move to the end, and who read the values by their places got the wrong ones.
+- `insite-subscriptions-client`: a group is loaded again when `redefine` only takes definitions away. It used to wait forever.
+- `insite-subscriptions-client`: a group does not write into the definitions it is given.
+
 ## [2.12.0] - 2026-12-29
 
 Packages are 2.12.0 and depend on each other through `^2.12.0`. `insite-client-react` stays at 1.1.3.
@@ -208,7 +227,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.12.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.13.0...HEAD
+[2.13.0]: https://github.com/nesvet/insite/compare/2.12.0...2.13.0
 [2.12.0]: https://github.com/nesvet/insite/compare/2.11.0...2.12.0
 [2.11.0]: https://github.com/nesvet/insite/compare/2.10.2...2.11.0
 [2.10.2]: https://github.com/nesvet/insite/compare/2.10.1...2.10.2
