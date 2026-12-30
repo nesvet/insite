@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-31
+
+Packages are 2.14.0 and depend on each other through `^2.14.0`. `insite-client-react` stays at 1.1.3.
+
 ### Added
 
 - `insite-http`: `getPage` of `TemplateMiddleware`, and so of `http.template` of `insite-server`, gives a page a title and a head of its own by the request. The template was written once for all addresses, so every link had the same preview.
@@ -255,7 +259,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.13.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.14.0...HEAD
+[2.14.0]: https://github.com/nesvet/insite/compare/2.13.0...2.14.0
 [2.13.0]: https://github.com/nesvet/insite/compare/2.12.0...2.13.0
 [2.12.0]: https://github.com/nesvet/insite/compare/2.11.0...2.12.0
 [2.11.0]: https://github.com/nesvet/insite/compare/2.10.2...2.11.0
