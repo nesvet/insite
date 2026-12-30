@@ -101,7 +101,7 @@ export class Request<P = RequestParams> extends IncomingMessage {
 	/** Pathname part of the URL string */
 	path!: string;
 
-	/** Query string part of the URL string */
+	/** Query string part of the URL string. Empty when there is none */
 	querystring!: string;
 
 	#ip?: string;
@@ -113,13 +113,19 @@ export class Request<P = RequestParams> extends IncomingMessage {
 		return this.#ip;
 	}
 
-	[matchSymbol]?: RegExpExecArray;
+	#match?: RegExpExecArray;
+
+	/** How the path matched the handler that has the request now */
+	set [matchSymbol](match: RegExpExecArray) {
+		this.#match = match;
+		this.#params = undefined;
+	}
 
 	#params?: P;
 
-	/** Params parsed from the URL string */
+	/** Params parsed from the URL string. After `next()` they are those of the next handler */
 	get params() {
-		this.#params ??= extractUrlParams(this) as P;
+		this.#params ??= extractUrlParams(this.#match) as P;
 
 		return this.#params;
 	}
@@ -128,7 +134,7 @@ export class Request<P = RequestParams> extends IncomingMessage {
 
 	/** Params parsed from the query string part of the URL string */
 	get query() {
-		this.#query ??= extractQueryParams(this);
+		this.#query ??= extractQueryParams(this.querystring);
 
 		return this.#query;
 	}
@@ -137,7 +143,7 @@ export class Request<P = RequestParams> extends IncomingMessage {
 
 	/** Authorization: Bearer token */
 	get bearer() {
-		this.#bearer ??= extractBearerToken(this);
+		this.#bearer ??= extractBearerToken(this.headers.authorization);
 
 		return this.#bearer;
 	}

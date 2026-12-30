@@ -118,7 +118,11 @@ export class HTTPServer {
 	};
 
 	async #handleRequest(request: Request, response: Response) {
-		[request.path, request.querystring] = request.url.split("?", 2);
+		const { url } = request;
+		const queryIndex = url.indexOf("?");
+
+		request.path = queryIndex === -1 ? url : url.slice(0, queryIndex);
+		request.querystring = queryIndex === -1 ? "" : url.slice(queryIndex + 1);
 
 		response[serverSymbol] = this;
 		response[requestSymbol] = request;

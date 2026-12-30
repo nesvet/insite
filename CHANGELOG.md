@@ -11,11 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `insite-http`: `getPage` of `TemplateMiddleware`, and so of `http.template` of `insite-server`, gives a page a title and a head of its own by the request. The template was written once for all addresses, so every link had the same preview.
 
+### Changed
+
+- `insite-http`: `request.params` are decoded. If your handler calls `decodeURIComponent` on them, take it away. A value that is not encoded properly stays as it came.
+- `insite-http`: `request.params` after `next()` are those of the next handler. It used to get those of the first one that had looked at them. A handler that needs its own after `await next()` takes them before.
+- `insite-http`: `request.querystring` of an address without one is an empty string, as its type says. It was `undefined`.
+
 ### Fixed
 
 - `insite-http`: a page of `TemplateMiddleware` and a static file go out compressed only to a client that asks for it in `Accept-Encoding`. Any other got gzip, so `curl` and simple robots read garbage. `q=0` is respected, and the page has `Vary: Accept-Encoding`, so a cache between keeps the two apart.
 - `insite-http`: `headers` given to `response.give()`, `response.error()` and the option `errors` reach the client with a text and with JSON. Only a stream had them, so 429 went out without its `Retry-After`.
 - `insite-http`: `errors.default` works. The types asked for it, and the server ignored it. They ask for no more than what you change now.
+- `insite-http`: `request.query` keeps a value with `=` or `?` in it whole, takes `+` for a space and decodes the names.
+- `insite-http`: `request.bearer` finds the token after `bearer` in any case.
 
 ## [2.13.0] - 2026-12-29
 

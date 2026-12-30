@@ -1,5 +1,3 @@
-import type { Request } from "./Request";
-import { matchSymbol } from "./symbols";
 import type { RequestParams, RequestQueryParams } from "./types";
 
 const pathRegExp = /\/(?:(\*)|:([^/?]+)(\?(.*))?)/g;
@@ -29,46 +27,35 @@ export function pathToRegExp(path: string) {
 
 const wildcardKeyRegExp = /^__/;
 
-export function extractUrlParams(request: Request<unknown>): RequestParams {
-	const match = request[matchSymbol];
-
-	if (match) {
-		delete request[matchSymbol];
-
-		const params = [undefined, ...match.slice(1)] as RequestParams;
-
-		if (match.groups)
-			for (const [key, value] of Object.entries(match.groups))
-				params[key.replace(wildcardKeyRegExp, "")] = value;
-
-		return params;
+/** A value that is not encoded properly stays as it came */
+function decode(value: string | undefined) {
+	try {
+		return value && decodeURIComponent(value);
+	} catch {
+		return value;
 	}
-
-	return [] as unknown as RequestParams;
 }
 
-export function extractQueryParams({
-	querystring,
-}: Request<unknown>): RequestQueryParams {
-	return (
-		querystring?.split("&").reduce((queryParams, pair) => {
-			const [key, value] = pair.split("=");
+export function extractUrlParams(match: RegExpExecArray | undefined) {
+	const params = [undefined, ...(match?.slice(1).map(decode) ?? [])];
 
-			try {
-				queryParams[key] = decodeURIComponent(value || "");
-			} catch {
-				queryParams[key] = "";
-			}
-
-			return queryParams;
-		}, {} as RequestQueryParams) ?? {}
-	);
+	return Object.assign(
+		params,
+		Object.fromEntries(
+			Object.entries(match?.groups ?? {}).map(([key, value]) => [
+				key.replace(wildcardKeyRegExp, ""),
+				decode(value),
+			]),
+		),
+	) as RequestParams;
 }
 
-export function extractBearerToken({
-	headers: { authorization },
-}: Request<unknown>) {
-	if (authorization?.indexOf("Bearer ") === 0) return authorization.slice(7);
+export function extractQueryParams(querystring: string): RequestQueryParams {
+	return Object.fromEntries(new URLSearchParams(querystring));
+}
 
-	return null;
+const bearerRegExp = /^Bearer +(.+)$/i;
+
+export function extractBearerToken(authorization: string | undefined) {
+	return bearerRegExp.exec(authorization ?? "")?.[1] ?? null;
 }

@@ -104,15 +104,15 @@ class ClassMiddleware {
 
 ### Request
 
-| Property      | Type                     | Description                                                    |
-| ------------- | ------------------------ | -------------------------------------------------------------- |
-| `path`        | `string`                 | Pathname                                                       |
-| `querystring` | `string`                 | Query string                                                   |
-| `ip`          | `string`                 | Client IPv4                                                    |
-| `params`      | `Record<string, string>` | URL params                                                     |
-| `query`       | `Record<string, string>` | Parsed query                                                   |
-| `bearer`      | `string \| null`         | Authorization Bearer token                                     |
-| `body`        | `RequestBody`            | stream(), text(), bytes(), arrayBuffer(), json(), urlEncoded() |
+| Property      | Type                     | Description                                                                                          |
+| ------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `path`        | `string`                 | Pathname                                                                                             |
+| `querystring` | `string`                 | Query string as it came, empty when there is none                                                    |
+| `ip`          | `string`                 | Client IPv4                                                                                          |
+| `params`      | `Record<string, string>` | Decoded params of the path, by name and by number. After `next()` they are those of the next handler |
+| `query`       | `Record<string, string>` | Decoded query. Of several values with one name it is the last                                        |
+| `bearer`      | `string \| null`         | Authorization Bearer token                                                                           |
+| `body`        | `RequestBody`            | stream(), text(), bytes(), arrayBuffer(), json(), urlEncoded()                                       |
 
 ### Response
 
