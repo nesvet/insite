@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `insite-http`: a page of `TemplateMiddleware` and a static file go out compressed only to a client that asks for it in `Accept-Encoding`. Any other got gzip, so `curl` and simple robots read garbage. `q=0` is respected, and the page has `Vary: Accept-Encoding`, so a cache between keeps the two apart.
+- `insite-http`: `headers` given to `response.give()`, `response.error()` and the option `errors` reach the client with a text and with JSON. Only a stream had them, so 429 went out without its `Retry-After`.
+- `insite-http`: `errors.default` works. The types asked for it, and the server ignored it. They ask for no more than what you change now.
 
 ## [2.13.0] - 2026-12-29
 

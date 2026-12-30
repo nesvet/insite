@@ -54,15 +54,15 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 
 ### HTTPServer
 
-| Option      | Type                                           | Default  | Description                |
-| ----------- | ---------------------------------------------- | -------- | -------------------------- |
-| `icon`      | `string`                                       | `"🕸️ "`  | Icon for console logs      |
-| `name`      | `string`                                       | `"HTTP"` | Server name                |
-| `port`      | `number \| string`                             | 80/443   | Port                       |
-| `ssl`       | `{ cert, key }`                                | —        | SSL cert and key           |
-| `listeners` | `Partial<Record<Method \| "ALL", Listener[]>>` | —        | Pre-registered listeners   |
-| `errors`    | `Record<"default" \| number, ErrorParams>`     | —        | Custom error handlers      |
-| `server`    | `http.Server \| https.Server \| ServerOptions` | —        | Existing server or options |
+| Option      | Type                                                         | Default  | Description                                       |
+| ----------- | ------------------------------------------------------------ | -------- | ------------------------------------------------- |
+| `icon`      | `string`                                                     | `"🕸️ "`  | Icon for console logs                             |
+| `name`      | `string`                                                     | `"HTTP"` | Server name                                       |
+| `port`      | `number \| string`                                           | 80/443   | Port                                              |
+| `ssl`       | `{ cert, key }`                                              | —        | SSL cert and key                                  |
+| `listeners` | `Partial<Record<Method \| "ALL", Listener[]>>`               | —        | Pre-registered listeners                          |
+| `errors`    | `Partial<Record<"default" \| number, Partial<ErrorParams>>>` | —        | What takes the place of the usual error responses |
+| `server`    | `http.Server \| https.Server \| ServerOptions`               | —        | Existing server or options                        |
 
 **Properties:** server, protocol, isS
 
@@ -78,7 +78,19 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 - **A handler throws or rejects.** The error goes to `console.error` and the client gets 500. The headers the handler had set are dropped. If the headers were already sent, the connection closes, so the client does not take a part of the body for the whole.
 - **A stream given to `response.stream()` fails.** The error goes to `console.error` and the connection closes. If the client leaves first, the stream is destroyed.
 
-`errors` replaces the body or the handler of 404, 500, and other error responses. Such a handler answers with the status of the error unless it gives another.
+`errors` replaces the body, the headers or the handler of 404, 500, and other error responses. Such a handler answers with the status of the error unless it gives another. `default` is for all of them, as far as a status has nothing of its own:
+
+```ts
+new HTTPServer({
+	errors: {
+		404: { body: "Nothing here" },
+		default: {
+			handler: (request, response, { statusCode, body }) =>
+				response.json({ error: body }, statusCode),
+		},
+	},
+});
+```
 
 ### ClassMiddleware
 
@@ -106,7 +118,7 @@ class ClassMiddleware {
 
 **Headers:** status(code), set(header, value), header
 
-**Body:** text, json, urlEncoded, stream, give. Each ends the response with the status given as its last argument, else with the one set before by `status(code)` or `statusCode`, else with 200.
+**Body:** text, json, urlEncoded, stream, give. Each ends the response with the status given as its last argument, else with the one set before by `status(code)` or `statusCode`, else with 200. `stream` and `give` take headers before the status, and these win over the usual `Content-Type`.
 
 **Errors:** error, badRequest, unauthorized, forbidden, notFound, requestTimeout, gone, internalServerError, serviceUnavailable
 

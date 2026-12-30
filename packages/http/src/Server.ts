@@ -12,6 +12,7 @@ import { matches, Request } from "./Request";
 import { Response } from "./Response";
 import { requestSymbol, serverSymbol } from "./symbols";
 import {
+	type ErrorKey,
 	type ErrorParams,
 	type GenericMiddleware,
 	type Handler,
@@ -73,13 +74,11 @@ export class HTTPServer {
 					this.addRequestListener(method, regExp, handler, priority);
 
 		if (errors)
-			for (const statusCodeString of Object.keys(errors)) {
-				const statusCode = Number.parseInt(statusCodeString, 10);
-				if (statusCode)
-					if (this.#errors[statusCode])
-						Object.assign(this.#errors[statusCode], errors[statusCode]);
-					else this.#errors[statusCode] = errors[statusCode];
-			}
+			for (const [key, params] of Object.entries(errors) as [
+				ErrorKey,
+				Partial<ErrorParams> | undefined,
+			][])
+				this.#errors[key] = { ...this.#errors[key], ...params } as ErrorParams;
 
 		if (middlewares)
 			for (const middleware of middlewares)
@@ -177,7 +176,9 @@ export class HTTPServer {
 		);
 	}
 
-	#errors: Partial<Record<number, ErrorParams>> & { default: ErrorParams } = {
+	#errors: Partial<Record<number, Partial<ErrorParams>>> & {
+		default: ErrorParams;
+	} = {
 		401: {
 			statusCode: 401,
 			body: "Unauthorized",

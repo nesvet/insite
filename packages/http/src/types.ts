@@ -44,7 +44,10 @@ export type Options = {
 	};
 	port?: number | string;
 	listeners?: Partial<Record<Method | "ALL", Listener[]>>;
-	errors?: Record<"default" | number, ErrorParams>;
+
+	/** What takes the place of the usual answers, by the status. `default` is for every status, as far as it has nothing of its own */
+	errors?: Partial<Record<ErrorKey, Partial<ErrorParams>>>;
+
 	server?:
 		| http.Server
 		| http.ServerOptions
@@ -112,6 +115,8 @@ export type UrlEncodedResponseBody = ConstructorParameters<
 
 export type ResponseBody =
 	JSONResponseBody | Readable | UrlEncodedResponseBody | string;
+
+export type ErrorKey = "default" | number;
 
 export type ErrorParams = {
 	statusCode: number;

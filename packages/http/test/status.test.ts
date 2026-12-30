@@ -140,14 +140,9 @@ test("error() wins over a status set before", async () => {
 });
 
 test("an error handler of the app answers with the status of the error", async () => {
-	const errors = {
-		404: {
-			statusCode: 404,
-			body: "",
-			handler: ((_, response) =>
-				response.text("Nothing here")) satisfies RequestHandler,
-		},
-	} as unknown as Options["errors"];
+	const errors: Options["errors"] = {
+		404: { handler: (_, response) => response.text("Nothing here") },
+	};
 
 	expect(
 		await answerOf((_, response) => void response.notFound(), { errors }),
@@ -155,14 +150,9 @@ test("an error handler of the app answers with the status of the error", async (
 });
 
 test("a handler that fails after it set a status answers 500", async () => {
-	const errors = {
-		500: {
-			statusCode: 500,
-			body: "",
-			handler: ((_, response) =>
-				response.text("Sorry")) satisfies RequestHandler,
-		},
-	} as unknown as Options["errors"];
+	const errors: Options["errors"] = {
+		500: { handler: (_, response) => response.text("Sorry") },
+	};
 
 	const fail: RequestHandler = (_, response) => {
 		response.status(202);

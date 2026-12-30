@@ -173,13 +173,8 @@ test("a custom handler of the error 500 answers, and one that fails itself close
 		{ "/fail": fail },
 		{
 			errors: {
-				500: {
-					statusCode: 500,
-					body: "",
-					handler: ((_, response) =>
-						response.text("Sorry", 500)) satisfies RequestHandler,
-				},
-			} as unknown as Options["errors"],
+				500: { handler: (_, response) => response.text("Sorry", 500) },
+			},
 		},
 	);
 	const response = await custom("/fail");
@@ -193,13 +188,11 @@ test("a custom handler of the error 500 answers, and one that fails itself close
 		{
 			errors: {
 				500: {
-					statusCode: 500,
-					body: "",
 					handler: () => {
 						throw handlerFailure;
 					},
 				},
-			} as unknown as Options["errors"],
+			},
 		},
 	);
 	const rejection = await broken("/fail").catch((error: Error) => error);

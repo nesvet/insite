@@ -14,6 +14,8 @@ import type {
 	UrlEncodedResponseBody,
 } from "./types";
 
+const stringify = (value: JSONResponseBody) => JSON.stringify(value) ?? "{}";
+
 export class Response extends ServerResponse<Request> {
 	[serverSymbol]!: HTTPServer;
 	[requestSymbol]!: Request;
@@ -41,32 +43,36 @@ export class Response extends ServerResponse<Request> {
 
 	header = this.set;
 
+	/** `headers` win over those of the body, in any case of their names */
+	#send(
+		body: string,
+		mimeType: string,
+		statusCode: number,
+		headers?: ResponseHeaders,
+	) {
+		return this.setHeader("Content-Type", `${mimeType}; charset=utf-8`)
+			.setHeader("Content-Length", Buffer.byteLength(body))
+			.writeHead(statusCode, headers)
+			.end(body);
+	}
+
 	/** End response with a plain text */
 	text(body: string, statusCode = this.statusCode) {
-		return this.writeHead(statusCode, {
-			"Content-Type": "text/plain; charset=utf-8",
-			"Content-Length": Buffer.byteLength(body),
-		}).end(body);
+		return this.#send(body, "text/plain", statusCode);
 	}
 
 	/** End response with a JSON string */
 	json(value: JSONResponseBody, statusCode = this.statusCode) {
-		const body = JSON.stringify(value) ?? "{}";
-
-		return this.writeHead(statusCode, {
-			"Content-Type": "application/json; charset=utf-8",
-			"Content-Length": Buffer.byteLength(body),
-		}).end(body);
+		return this.#send(stringify(value), "application/json", statusCode);
 	}
 
 	/** End response with an URL-encoded string */
 	urlEncoded(params: UrlEncodedResponseBody, statusCode = this.statusCode) {
-		const body = new URLSearchParams(params).toString();
-
-		return this.writeHead(statusCode, {
-			"Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
-			"Content-Length": Buffer.byteLength(body),
-		}).end(body);
+		return this.#send(
+			new URLSearchParams(params).toString(),
+			"application/x-www-form-urlencoded",
+			statusCode,
+		);
 	}
 
 	/** End response with a stream. If the stream fails, the connection closes: the headers are already sent */
@@ -111,11 +117,11 @@ export class Response extends ServerResponse<Request> {
 				? [undefined, headersOrStatusCode]
 				: [headersOrStatusCode, statusCodeAfterHeaders];
 
+		if (body instanceof Readable) return this.stream(body, headers, statusCode);
+
 		return typeof body === "string"
-			? this.text(body, statusCode)
-			: body instanceof Readable
-				? this.stream(body, headers, statusCode)
-				: this.json(body, statusCode);
+			? this.#send(body, "text/plain", statusCode, headers)
+			: this.#send(stringify(body), "application/json", statusCode, headers);
 	}
 
 	// TODO:
