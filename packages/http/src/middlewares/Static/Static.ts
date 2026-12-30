@@ -207,6 +207,8 @@ export class StaticMiddleware extends ClassMiddleware {
 			...cacheHeaders,
 		});
 
+		if (request.method === "HEAD") return response.end();
+
 		if (preloaded) {
 			const { body } = preloaded;
 

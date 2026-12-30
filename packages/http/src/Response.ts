@@ -94,9 +94,19 @@ export class Response extends ServerResponse<Request> {
 
 		this.writeHead(statusCode, headers);
 
+		const logFailure = (error: Error) =>
+			this[serverSymbol]._logFailure(this[requestSymbol], error);
+
+		/* Nobody gets the body, so nobody waits for it */
+		if (this[requestSymbol].method === "HEAD") {
+			stream.on("error", logFailure).destroy();
+
+			return this.end();
+		}
+
 		return pipeline(stream, this, (error) => {
 			if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE")
-				this[serverSymbol]._logFailure(this[requestSymbol], error);
+				logFailure(error);
 		});
 	}
 

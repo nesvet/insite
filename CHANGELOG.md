@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `insite-http`: `getPage` of `TemplateMiddleware`, and so of `http.template` of `insite-server`, gives a page a title and a head of its own by the request. The template was written once for all addresses, so every link had the same preview.
+- `insite-http`: a server answers `HEAD` as it does `GET`, without the body. It used to answer 404 for every page and file, so those who check whether a site is up took it for broken.
 - `insite-http`: `bodyLimit`, the most bytes `request.body` reads, 1 MiB by default. A larger body gets 413. There was no limit, and one request could take all the memory. Set a larger one if your clients send more; `request.body.stream()` has none.
 - `insite-http`: `RequestError`, an error in what the client sent. A handler that lets it through answers with its `statusCode`, and the log gets nothing.
 

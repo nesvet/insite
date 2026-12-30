@@ -137,11 +137,14 @@ export class HTTPServer {
 
 		let isUnhandled = true;
 
+		/* HEAD is GET without the body, and Node.js leaves the body out by itself */
+		const method = request.method === "HEAD" ? "GET" : request.method;
+
 		if (
 			!("status" in request) &&
-			isRequestMethodAccepted(request.method, this.#listeners)
+			isRequestMethodAccepted(method, this.#listeners)
 		) {
-			const stack = this.#listeners[request.method];
+			const stack = this.#listeners[method];
 			let i = 0;
 
 			const next = async () => {
