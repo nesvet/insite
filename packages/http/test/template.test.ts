@@ -200,3 +200,15 @@ test("an error of `getPage` is an error of a handler: 500 and the log", async ()
 		[failure],
 	);
 });
+
+test("the globals of the options stay as the app wrote them", async () => {
+	const { INSITE_CLIENT_SHOP } = process.env;
+
+	expect(INSITE_CLIENT_SHOP).toBeUndefined();
+
+	const globals = Object.freeze({ currency: "GEL" });
+	const template = new TemplateMiddleware({ globals });
+
+	expect(template).toBeInstanceOf(TemplateMiddleware);
+	expect(globals).toEqual({ currency: "GEL" });
+});

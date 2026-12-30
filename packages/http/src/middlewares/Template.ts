@@ -146,7 +146,7 @@ export class TemplateMiddleware extends ClassMiddleware {
 			GET: [[path, this.#handler]],
 		};
 
-		Object.assign(globals, envGlobals);
+		const allGlobals = { ...globals, ...envGlobals };
 		const staticRoot = escapeAttribute(INSITE_STATIC_ROOT);
 		const cssFiles = Array.isArray(css) ? css : [css];
 
@@ -158,7 +158,7 @@ export class TemplateMiddleware extends ClassMiddleware {
 			'<meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width" />';
 		const end =
 			`${cssFiles.map((fileName) => `<link rel="stylesheet" href="${staticRoot}/${escapeAttribute(fileName)}" />`).join("")}` +
-			`${isEmpty(globals) ? "" : `<script>globalThis.__insite=${JSON.stringify(globals).replaceAll("<", String.raw`\u003c`)};</script>`}` +
+			`${isEmpty(allGlobals) ? "" : `<script>globalThis.__insite=${JSON.stringify(allGlobals).replaceAll("<", String.raw`\u003c`)};</script>`}` +
 			`<script type="text/javascript" src="${staticRoot}/index.js" defer></script>` +
 			"</head>" +
 			"<body>" +

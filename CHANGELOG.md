@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `insite-http`: `request.bearer` finds the token after `bearer` in any case.
 - `insite-http`: a static file with a zero byte in its name, or with too long a name, gets 404. It got 500 and a line in the log for each request.
 - `insite-http`: the signs in `root` of `StaticMiddleware` stand for themselves. `/v1.0` also matched `/v1x0`.
+- `insite-http`: `TemplateMiddleware` does not write into the `globals` it is given.
 
 ## [2.13.0] - 2026-12-29
 
