@@ -2,8 +2,11 @@
 
 import { IncomingMessage } from "node:http";
 import querystring from "node:querystring";
+import { finished } from "node:stream";
 import { getRemoteAddress } from "insite-common/backend";
-import { matchSymbol } from "./symbols";
+import { RequestError } from "./RequestError";
+import type { HTTPServer } from "./Server";
+import { matchSymbol, serverSymbol } from "./symbols";
 import type { RequestParams, RequestQueryParams } from "./types";
 import {
 	extractBearerToken,
@@ -30,40 +33,54 @@ export class RequestBody {
 
 	#request;
 
-	/** Request body as a ReadableStream */
+	/** Request body as a ReadableStream. `bodyLimit` of the server is not for it */
 	stream() {
 		return this.#request;
 	}
 
-	#text?: string;
-
-	/** Request body as a string */
-	text() {
-		return new Promise<string>((resolve, reject) => {
-			if (this.#text) resolve(this.#text);
-			else {
-				let text = "";
-
-				this.#request.on("data", (chunk) => {
-					text += chunk;
-				});
-				this.#request.on("end", () => {
-					this.#text = text;
-					resolve(text);
-				});
-
-				this.#request.on("error", reject);
-			}
-		});
-	}
-
-	#bytes?: Uint8Array<ArrayBufferLike>;
+	#bytes?: Promise<Uint8Array<ArrayBuffer>>;
 
 	/** Request body as an Uint8Array */
-	async bytes() {
-		this.#bytes ??= new TextEncoder().encode(await this.text());
+	bytes() {
+		this.#bytes ??= this.#read();
 
 		return this.#bytes;
+	}
+
+	#read() {
+		const request = this.#request;
+		const { bodyLimit } = request[serverSymbol];
+
+		return new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => {
+			if (request.readableDidRead)
+				throw new TypeError("The body has already been read as a stream");
+
+			const chunks: Uint8Array[] = [];
+			let size = 0;
+
+			/* The rest of a body that is too large still comes and is dropped: a client that is cut off does not see the answer */
+			const collect = (chunk: Uint8Array) => {
+				size += chunk.length;
+
+				if (size <= bodyLimit) chunks.push(chunk);
+				else {
+					request.off("data", collect);
+					chunks.length = 0;
+					reject(
+						new RequestError(413, `The body is larger than ${bodyLimit} bytes`),
+					);
+				}
+			};
+
+			request.on("data", collect);
+
+			finished(request, (error) => {
+				if (error) reject(error);
+				else if (size <= bodyLimit)
+					/* A copy: a small Buffer lies in memory it shares with others, and `arrayBuffer()` would give it all */
+					resolve(new Uint8Array(Buffer.concat(chunks)));
+			});
+		});
 	}
 
 	/** Request body as an ArrayBuffer */
@@ -71,11 +88,26 @@ export class RequestBody {
 		return (await this.bytes()).buffer;
 	}
 
+	#text?: string;
+
+	/** Request body as a string */
+	async text() {
+		this.#text ??= new TextDecoder().decode(await this.bytes());
+
+		return this.#text;
+	}
+
 	#json?: any;
 
 	/** Request body as a parsed JSON object */
 	async json() {
-		this.#json ??= JSON.parse((await this.text()) || "null");
+		const text = await this.text();
+
+		try {
+			this.#json ??= JSON.parse(text || "null");
+		} catch (error) {
+			throw new RequestError(400, "The body is not JSON", { cause: error });
+		}
 
 		return this.#json;
 	}
@@ -84,7 +116,7 @@ export class RequestBody {
 
 	/** Request body as a parsed URL-encoded object */
 	async urlEncoded() {
-		this.#urlEncoded = querystring.parse(await this.text());
+		this.#urlEncoded ??= querystring.parse(await this.text());
 
 		return this.#urlEncoded;
 	}
@@ -97,6 +129,8 @@ export class RequestBody {
 
 export class Request<P = RequestParams> extends IncomingMessage {
 	declare url: string;
+
+	[serverSymbol]!: HTTPServer;
 
 	/** Pathname part of the URL string */
 	path!: string;

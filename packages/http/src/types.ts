@@ -48,6 +48,12 @@ export type Options = {
 	/** What takes the place of the usual answers, by the status. `default` is for every status, as far as it has nothing of its own */
 	errors?: Partial<Record<ErrorKey, Partial<ErrorParams>>>;
 
+	/**
+	 * The most bytes `request.body` reads. A larger body gets 413. `Infinity` lifts the limit
+	 * @default 1048576
+	 */
+	bodyLimit?: number;
+
 	server?:
 		| http.Server
 		| http.ServerOptions

@@ -9,6 +9,7 @@ import {
 } from "insite-common/backend";
 import { ClassMiddleware } from "./Middleware";
 import { matches, Request } from "./Request";
+import { RequestError } from "./RequestError";
 import { Response } from "./Response";
 import { requestSymbol, serverSymbol } from "./symbols";
 import {
@@ -40,12 +41,14 @@ export class HTTPServer {
 			ssl,
 			listeners,
 			errors,
+			bodyLimit = 1024 * 1024,
 			server,
 		}: Options,
 		middlewares: (GenericMiddleware | false | null | undefined)[] = [],
 	) {
 		this.icon = icon;
 		this.name = name;
+		this.bodyLimit = bodyLimit;
 
 		if (isServerServer(server)) {
 			this.server = server;
@@ -89,6 +92,10 @@ export class HTTPServer {
 
 	icon;
 	name;
+
+	/** The most bytes `request.body` reads */
+	readonly bodyLimit;
+
 	get protocol() {
 		return `http${this.isS ? "s" : ""}`;
 	}
@@ -124,6 +131,7 @@ export class HTTPServer {
 		request.path = queryIndex === -1 ? url : url.slice(0, queryIndex);
 		request.querystring = queryIndex === -1 ? "" : url.slice(queryIndex + 1);
 
+		request[serverSymbol] = this;
 		response[serverSymbol] = this;
 		response[requestSymbol] = request;
 
@@ -155,16 +163,21 @@ export class HTTPServer {
 		if (isUnhandled && !response.headersSent) await response.notFound();
 	}
 
-	/** Answers for a handler that failed. The client learns only that it did, the error itself goes to the log */
+	/**
+	 * Answers for a handler that failed. The client learns only that it did, the error itself goes to the log.
+	 * An error in what the client sent is not one of the server: it has a status of its own and stays out of the log
+	 */
 	async #handleFailure(request: Request, response: Response, error: unknown) {
-		this._logFailure(request, error);
+		const statusCode = error instanceof RequestError ? error.statusCode : 500;
+
+		if (statusCode >= 500) this._logFailure(request, error);
 
 		if (!response.headersSent)
 			try {
 				for (const name of response.getHeaderNames())
 					response.removeHeader(name);
 
-				await response.internalServerError();
+				await response.error(statusCode);
 			} catch (errorHandlerError) {
 				this._logFailure(request, errorHandlerError);
 
@@ -202,6 +215,10 @@ export class HTTPServer {
 		410: {
 			statusCode: 410,
 			body: "Gone",
+		},
+		413: {
+			statusCode: 413,
+			body: "Content Too Large",
 		},
 		500: {
 			statusCode: 500,

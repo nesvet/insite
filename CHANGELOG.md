@@ -10,16 +10,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `insite-http`: `getPage` of `TemplateMiddleware`, and so of `http.template` of `insite-server`, gives a page a title and a head of its own by the request. The template was written once for all addresses, so every link had the same preview.
+- `insite-http`: `bodyLimit`, the most bytes `request.body` reads, 1 MiB by default. A larger body gets 413. There was no limit, and one request could take all the memory. Set a larger one if your clients send more; `request.body.stream()` has none.
+- `insite-http`: `RequestError`, an error in what the client sent. A handler that lets it through answers with its `statusCode`, and the log gets nothing.
 
 ### Changed
 
 - `insite-http`: `request.params` are decoded. If your handler calls `decodeURIComponent` on them, take it away. A value that is not encoded properly stays as it came.
 - `insite-http`: `request.params` after `next()` are those of the next handler. It used to get those of the first one that had looked at them. A handler that needs its own after `await next()` takes them before.
+- `insite-http`: `request.body.json()` of something that is not JSON rejects with `RequestError`, and the client gets 400 instead of 500. The `SyntaxError` is its `cause`.
 - `insite-http`: `request.querystring` of an address without one is an empty string, as its type says. It was `undefined`.
 
 ### Fixed
 
 - `insite-http`: a page of `TemplateMiddleware` and a static file go out compressed only to a client that asks for it in `Accept-Encoding`. Any other got gzip, so `curl` and simple robots read garbage. `q=0` is respected, and the page has `Vary: Accept-Encoding`, so a cache between keeps the two apart.
+- `insite-http`: `request.body` gives what the client sent. A letter that came in two packets turned into `��`, and `bytes()` and `arrayBuffer()` damaged everything but text.
+- `insite-http`: `request.body` can be read again when it is empty. The second read waited forever, and so did a read after `stream()`, which now rejects.
 - `insite-http`: `headers` given to `response.give()`, `response.error()` and the option `errors` reach the client with a text and with JSON. Only a stream had them, so 429 went out without its `Retry-After`.
 - `insite-http`: `errors.default` works. The types asked for it, and the server ignored it. They ask for no more than what you change now.
 - `insite-http`: `request.query` keeps a value with `=` or `?` in it whole, takes `+` for a space and decodes the names.

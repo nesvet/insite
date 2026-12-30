@@ -40,31 +40,33 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 
 ### Exports
 
-| Export                                                                                                                                                                                                                              | Type     | Description                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
-| `HTTPServer`                                                                                                                                                                                                                        | class    | HTTP/HTTPS server                                                    |
-| `StaticServer`                                                                                                                                                                                                                      | class    | HTTPServer with StaticMiddleware pre-configured                      |
-| `ClassMiddleware`                                                                                                                                                                                                                   | class    | Base for custom middlewares                                          |
-| `StaticMiddleware`                                                                                                                                                                                                                  | class    | Serves static files                                                  |
-| `TemplateMiddleware`                                                                                                                                                                                                                | class    | HTML shell for SPAs                                                  |
-| `isServerServer`                                                                                                                                                                                                                    | function | Whether the `server` option is a Node.js server, not options for one |
-| `Request`                                                                                                                                                                                                                           | class    | Extends IncomingMessage                                              |
-| `Response`                                                                                                                                                                                                                          | class    | Extends ServerResponse                                               |
-| `Handler`, `Next`, `Method`, `Priority`, `RegExpOrString`, `RequestParams`, `RequestQueryParams`, `Middleware`, `TupleMiddleware`, `GenericMiddleware`, `Options`, `ErrorParams`, `ErrorHandler`, `ResponseBody`, `ResponseHeaders` | types    | —                                                                    |
+| Export                                                                                                                                                                                                   | Type     | Description                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `HTTPServer`                                                                                                                                                                                             | class    | HTTP/HTTPS server                                                      |
+| `StaticServer`                                                                                                                                                                                           | class    | HTTPServer with StaticMiddleware pre-configured                        |
+| `ClassMiddleware`                                                                                                                                                                                        | class    | Base for custom middlewares                                            |
+| `StaticMiddleware`                                                                                                                                                                                       | class    | Serves static files                                                    |
+| `TemplateMiddleware`                                                                                                                                                                                     | class    | HTML shell for SPAs                                                    |
+| `isServerServer`                                                                                                                                                                                         | function | Whether the `server` option is a Node.js server, not options for one   |
+| `RequestError`                                                                                                                                                                                           | class    | What the client sent cannot be used. `statusCode` is the answer for it |
+| `Request`                                                                                                                                                                                                | type     | Extends IncomingMessage                                                |
+| `Response`                                                                                                                                                                                               | type     | Extends ServerResponse                                                 |
+| `RequestHandler`, `Next`, `RequestParams`, `RequestQueryParams`, `Middleware`, `TupleMiddleware`, `GenericMiddleware`, `Options`, `StaticMiddlewareOptions`, `TemplateMiddlewareOptions`, `TemplatePage` | types    | —                                                                      |
 
 ### HTTPServer
 
-| Option      | Type                                                         | Default  | Description                                       |
-| ----------- | ------------------------------------------------------------ | -------- | ------------------------------------------------- |
-| `icon`      | `string`                                                     | `"🕸️ "`  | Icon for console logs                             |
-| `name`      | `string`                                                     | `"HTTP"` | Server name                                       |
-| `port`      | `number \| string`                                           | 80/443   | Port                                              |
-| `ssl`       | `{ cert, key }`                                              | —        | SSL cert and key                                  |
-| `listeners` | `Partial<Record<Method \| "ALL", Listener[]>>`               | —        | Pre-registered listeners                          |
-| `errors`    | `Partial<Record<"default" \| number, Partial<ErrorParams>>>` | —        | What takes the place of the usual error responses |
-| `server`    | `http.Server \| https.Server \| ServerOptions`               | —        | Existing server or options                        |
+| Option      | Type                                                         | Default  | Description                                                     |
+| ----------- | ------------------------------------------------------------ | -------- | --------------------------------------------------------------- |
+| `icon`      | `string`                                                     | `"🕸️ "`  | Icon for console logs                                           |
+| `name`      | `string`                                                     | `"HTTP"` | Server name                                                     |
+| `port`      | `number \| string`                                           | 80/443   | Port                                                            |
+| `ssl`       | `{ cert, key }`                                              | —        | SSL cert and key                                                |
+| `listeners` | `Partial<Record<Method \| "ALL", Listener[]>>`               | —        | Pre-registered listeners                                        |
+| `errors`    | `Partial<Record<"default" \| number, Partial<ErrorParams>>>` | —        | What takes the place of the usual error responses               |
+| `bodyLimit` | `number`                                                     | 1 MiB    | The most bytes `request.body` reads. `Infinity` lifts the limit |
+| `server`    | `http.Server \| https.Server \| ServerOptions`               | —        | Existing server or options                                      |
 
-**Properties:** server, protocol, isS
+**Properties:** server, protocol, isS, bodyLimit
 
 **Methods:** addRequestListener, addMiddleware, get, post, put, patch, delete, _throw
 
@@ -76,6 +78,7 @@ Path patterns: `:param` for named segments, `*` for wildcards. Examples: `/users
 
 - **Nobody answers.** If no handler matches, or every matching one calls `next()`, the client gets 404. A handler that does not call `next()` has to answer, and may do so after it returns.
 - **A handler throws or rejects.** The error goes to `console.error` and the client gets 500. The headers the handler had set are dropped. If the headers were already sent, the connection closes, so the client does not take a part of the body for the whole.
+- **The error is a `RequestError`.** It is the fault of the client, so the client gets its `statusCode` and the log gets nothing. Reading of the body throws one: 413 over `bodyLimit`, 400 when `json()` gets something else.
 - **A stream given to `response.stream()` fails.** The error goes to `console.error` and the connection closes. If the client leaves first, the stream is destroyed.
 
 `errors` replaces the body, the headers or the handler of 404, 500, and other error responses. Such a handler answers with the status of the error unless it gives another. `default` is for all of them, as far as a status has nothing of its own:
@@ -113,6 +116,8 @@ class ClassMiddleware {
 | `query`       | `Record<string, string>` | Decoded query. Of several values with one name it is the last                                        |
 | `bearer`      | `string \| null`         | Authorization Bearer token                                                                           |
 | `body`        | `RequestBody`            | stream(), text(), bytes(), arrayBuffer(), json(), urlEncoded()                                       |
+
+The body is read once and may be asked for many times, in any form. `stream()` is the request itself: `bodyLimit` is not for it, and after it the other methods reject.
 
 ### Response
 

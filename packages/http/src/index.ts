@@ -1,6 +1,7 @@
 export * from "./Middleware";
 export * from "./middlewares";
 export type { Request } from "./Request";
+export * from "./RequestError";
 export type { Response } from "./Response";
 export * from "./Server";
 export * from "./StaticServer";
