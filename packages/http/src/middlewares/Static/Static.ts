@@ -41,6 +41,9 @@ function getStats(fileName: string) {
 const getETag = ({ mtimeMs, size }: fs.Stats) =>
 	`W/"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
 
+const escapeRegExp = (source: string) =>
+	source.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
+
 function isNotModified(ifNoneMatch: string | undefined, eTag: string) {
 	if (!ifNoneMatch) return false;
 
@@ -77,7 +80,7 @@ export class StaticMiddleware extends ClassMiddleware {
 		}
 
 		this.#src = src;
-		this.#rootRegExp = new RegExp(`^${path.join("/", root, "/")}`);
+		this.#root = path.join("/", root, "/");
 
 		if (extensions)
 			for (const extension of extensions)
@@ -100,7 +103,7 @@ export class StaticMiddleware extends ClassMiddleware {
 				[
 					_path ??
 						new RegExp(
-							String.raw`^${path.join("/", root, "/")}(\w[^\/]*/)*[^\/]+\.[^\/]`,
+							String.raw`^${escapeRegExp(this.#root)}(\w[^\/]*/)*[^\/]+\.[^\/]`,
 						),
 					this.#handler,
 				],
@@ -111,7 +114,7 @@ export class StaticMiddleware extends ClassMiddleware {
 	priority = -900;
 
 	#src;
-	#rootRegExp;
+	#root;
 
 	#extensions = new Map<string, Extension[1]>();
 
@@ -174,10 +177,13 @@ export class StaticMiddleware extends ClassMiddleware {
 		let relativeKey: string;
 
 		try {
-			relativeKey = decodeURI(request.path).replace(this.#rootRegExp, "");
+			relativeKey = decodeURI(request.path);
 		} catch {
 			return response.notFound();
 		}
+
+		if (relativeKey.startsWith(this.#root))
+			relativeKey = relativeKey.slice(this.#root.length);
 
 		const resolvedFileName = this.#resolved.get(relativeKey);
 		let fileName: string;

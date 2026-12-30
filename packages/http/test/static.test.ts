@@ -220,3 +220,25 @@ test("a name no file can have: 404 and nothing for the log", async () => {
 		consoleError.mockRestore();
 	}
 });
+
+test("the signs in `root` stand for themselves", async () => {
+	await writeFile(join(directory, "rooted.js"), content);
+
+	const staticServer = new StaticServer(
+		{ src: directory, root: "/c++.v1", preloaded: null },
+		{ port: 0 },
+	);
+	const { server } = staticServer;
+
+	servers.push(staticServer);
+
+	if (!server.listening)
+		await new Promise((resolve) => void server.once("listening", resolve));
+
+	const { port } = server.address() as AddressInfo;
+	const getStatus = async (path: string) =>
+		(await fetch(`http://127.0.0.1:${port}${path}`)).status;
+
+	expect(await getStatus("/c++.v1/rooted.js")).toBe(200);
+	expect(await getStatus("/cc-v1/rooted.js")).toBe(404);
+});
