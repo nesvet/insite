@@ -64,6 +64,14 @@ test("the kinds of files are found", () => {
 	expect(defaultExtensions.map(([extension]) => extension)).toContain("js");
 });
 
+test.each(defaultExtensions)(
+	".%s goes out with the type the rest of the world gives it",
+	(extension, { mimeType }) => {
+		/* Bun has a table of its own */
+		expect(Bun.file(`file.${extension}`).type.split(";")[0]).toBe(mimeType);
+	},
+);
+
 for (const isPreloaded of [true, false])
 	for (const [extension, { mimeType }] of defaultExtensions)
 		for (const encoding of ["br", "gzip"])
@@ -174,4 +182,19 @@ test("a directory and a file that is not there: 404 without a tag", async () => 
 		expect(response.status).toBe(404);
 		expect(response.headers.get("etag")).toBeNull();
 	}
+});
+
+test("the type of a file does not depend on the case of its name, and an unknown one is just bytes", async () => {
+	await writeFile(join(directory, "PHOTO.PNG"), content);
+	await writeFile(join(directory, "index.js.map"), content);
+	await writeFile(join(directory, "archive.tea"), content);
+
+	const request = await serve(null);
+
+	for (const [name, type] of [
+		["PHOTO.PNG", "image/png"],
+		["index.js.map", "application/json; charset=utf-8"],
+		["archive.tea", "application/octet-stream"],
+	] as const)
+		expect((await request(name)).headers.get("content-type")).toBe(type);
 });

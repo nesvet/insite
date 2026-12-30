@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `insite-http`: a server answers `HEAD` as it does `GET`, without the body. It used to answer 404 for every page and file, so those who check whether a site is up took it for broken.
 - `insite-http`: `bodyLimit`, the most bytes `request.body` reads, 1 MiB by default. A larger body gets 413. There was no limit, and one request could take all the memory. Set a larger one if your clients send more; `request.body.stream()` has none.
 - `insite-http`: `RequestError`, an error in what the client sent. A handler that lets it through answers with its `statusCode`, and the log gets nothing.
+- `insite-http`: static files with `mjs`, `html`, `txt`, `json`, `map`, `webmanifest`, `xml`, `gif`, `webp`, `avif`, `woff`, `woff2`, `ttf`, `otf`, `mp3`, `mp4`, `webm`, `pdf` and `wasm` go out with their type, in any case of the extension. They were `application/octet-stream`, and a browser offered to save a page instead of showing it.
 
 ### Changed
 

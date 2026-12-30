@@ -16,7 +16,7 @@ import type { Extension, Options } from "./types";
 
 const { INSITE_STATIC_ROOT = "" } = process.env;
 
-const nullExtension = {
+const nullExtension: Extension[1] = {
 	mimeType: "application/octet-stream",
 };
 
@@ -99,7 +99,7 @@ export class StaticMiddleware extends ClassMiddleware {
 	#src;
 	#rootRegExp;
 
-	#extensions = new Map();
+	#extensions = new Map<string, Extension[1]>();
 
 	#resolved = new Map<string, string>();
 
@@ -110,9 +110,8 @@ export class StaticMiddleware extends ClassMiddleware {
 
 	#getExtensionBy(fileName: string) {
 		return (
-			this.#extensions.get(
-				fileName.slice(Math.max(0, fileName.lastIndexOf(".") + 1)),
-			) ?? nullExtension
+			this.#extensions.get(path.extname(fileName).slice(1).toLowerCase()) ??
+			nullExtension
 		);
 	}
 
