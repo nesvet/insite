@@ -120,7 +120,32 @@ Files go out with `Cache-Control: no-cache` and an `ETag` made of the size and t
 
 ### TemplateMiddleware
 
-Options: path, globals, title, css, rootId, lang (default `en`), head
+Options: path, globals, title, css, rootId, lang (default `en`), head, getPage
+
+`getPage` gives a page a title and a head of its own by the request, for the tab and for those who read the page without running it, such as a messenger that makes the preview of a link:
+
+```ts
+new TemplateMiddleware({
+	title: "Shop",
+	head: { meta: [{ property: "og:title", content: "Shop" }] },
+	async getPage({ path }) {
+		const product = await findProduct(path);
+
+		return (
+			product && {
+				title: `${product.name} · Shop`,
+				head: { meta: [{ property: "og:title", content: product.name }] },
+			}
+		);
+	},
+});
+```
+
+- It is called for every request the template answers, not for a file or for what another handler has answered, and may be async.
+- What it leaves out is taken from the options, and so is the whole page when it returns `null` or `undefined`.
+- A `meta` takes the place of the one in the options with the same `name` or `property`. `links` are added.
+- The texts are escaped.
+- An error in it is an error of a handler: the client gets 500. Catch what the page can do without.
 
 ## SSL / HTTPS
 
