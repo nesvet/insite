@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `insite-http`: `errors.default` works. The types asked for it, and the server ignored it. They ask for no more than what you change now.
 - `insite-http`: `request.query` keeps a value with `=` or `?` in it whole, takes `+` for a space and decodes the names.
 - `insite-http`: `request.bearer` finds the token after `bearer` in any case.
+- `insite-http`: a static file with a zero byte in its name, or with too long a name, gets 404. It got 500 and a line in the log for each request.
 
 ## [2.13.0] - 2026-12-29
 

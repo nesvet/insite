@@ -23,6 +23,20 @@ const nullExtension: Extension[1] = {
 /** Only a text is kept compressed too */
 type PreloadedBody = Partial<Record<Encoding, Buffer>> & { plain: Buffer };
 
+/** What the file system says of the file. Nothing when there is none, or when no file can have such a name */
+function getStats(fileName: string) {
+	try {
+		return fs.statSync(fileName, { throwIfNoEntry: false });
+	} catch (error) {
+		const { code = "" } = error as NodeJS.ErrnoException;
+
+		if (["ERR_INVALID_ARG_VALUE", "ENAMETOOLONG"].includes(code))
+			return undefined;
+
+		throw error;
+	}
+}
+
 /** Weak: the same file goes out in more than one encoding */
 const getETag = ({ mtimeMs, size }: fs.Stats) =>
 	`W/"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
@@ -181,7 +195,7 @@ export class StaticMiddleware extends ClassMiddleware {
 
 		if (this.#restricted.has(fileName)) return response.notFound();
 
-		const stats = fs.statSync(fileName, { throwIfNoEntry: false });
+		const stats = getStats(fileName);
 
 		if (!stats?.isFile()) return response.notFound();
 

@@ -198,3 +198,25 @@ test("the type of a file does not depend on the case of its name, and an unknown
 	] as const)
 		expect((await request(name)).headers.get("content-type")).toBe(type);
 });
+
+test("a name no file can have: 404 and nothing for the log", async () => {
+	const consoleError = spyOn(console, "error").mockImplementation(
+		() => undefined,
+	);
+
+	try {
+		const request = await serve(null);
+
+		for (const name of [
+			"a%00.js",
+			`${"a".repeat(300)}.js`,
+			`${"a/".repeat(5000)}a.js`,
+			"%FF.js",
+		])
+			expect((await request(name)).status).toBe(404);
+
+		expect(consoleError).not.toHaveBeenCalled();
+	} finally {
+		consoleError.mockRestore();
+	}
+});
