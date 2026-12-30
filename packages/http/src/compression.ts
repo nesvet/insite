@@ -26,6 +26,25 @@ const gzipRuntimeOptions = {
 	level: 3,
 };
 
+/* The better one first */
+const encodings = ["br", "gzip"] as const;
+
+export type Encoding = (typeof encodings)[number];
+
+/** What the client can read, by its `Accept-Encoding`. `null` when it asks for neither: then the text goes out as it is */
+export function chooseEncoding({ headers }: Request): Encoding | null {
+	const accepted = new Set(
+		(headers["accept-encoding"] ?? "")
+			.toLowerCase()
+			.split(",")
+			.map((item) => item.split(";").map((part) => part.trim()))
+			.filter(([, quality = ""]) => !/^q=0(?:\.0*)?$/.test(quality))
+			.map(([name]) => name),
+	);
+
+	return encodings.find((encoding) => accepted.has(encoding)) ?? null;
+}
+
 export function brotliPreloadSync(data: InputType) {
 	return zlib.brotliCompressSync(data, brotliPreloadOptions);
 }
@@ -34,7 +53,7 @@ export function gzipPreloadSync(data: InputType) {
 	return zlib.gzipSync(data, gzipPreloadOptions);
 }
 
-export function getCompressionStreamByEncoding(contentEncoding: "br" | "gzip") {
+export function getCompressionStreamByEncoding(contentEncoding: Encoding) {
 	return contentEncoding === "br"
 		? zlib.createBrotliCompress(brotliRuntimeOptions)
 		: zlib.createGzip(gzipRuntimeOptions);
@@ -44,17 +63,21 @@ export function handleRequestCompressed(
 	request: Request,
 	response: Response,
 	headers: OutgoingHttpHeaders,
-	data: InputType,
+	data: string,
 ) {
-	const isBrotliAccepted = /\bbr\b/.test(
-		request.headers["accept-encoding"] as string,
-	);
-	headers["Content-Encoding"] = isBrotliAccepted ? "br" : "gzip";
+	const encoding = chooseEncoding(request);
+
 	response
-		.writeHead(200, headers)
+		.writeHead(200, {
+			...headers,
+			...(encoding && { "Content-Encoding": encoding }),
+			Vary: "Accept-Encoding",
+		})
 		.end(
-			isBrotliAccepted
+			encoding === "br"
 				? zlib.brotliCompressSync(data, brotliRuntimeOptions)
-				: zlib.gzipSync(data, gzipRuntimeOptions),
+				: encoding === "gzip"
+					? zlib.gzipSync(data, gzipRuntimeOptions)
+					: data,
 		);
 }

@@ -116,6 +116,8 @@ Options: src, root, path, extensions, resolved, restricted, preloaded. A path th
 
 Files go out with `Cache-Control: no-cache` and an `ETag` made of the size and the time of the last change. A browser keeps the file, asks on every load whether it is still the same, and gets 304 without a body until it changes.
 
+A script, a style or another text goes out with Brotli or gzip when `Accept-Encoding` asks for one of them, and as it is otherwise. So does the page of `TemplateMiddleware`.
+
 `preloaded` files are read and compressed once, at the start, so a change on disk is served only after a restart. By default these are `index.js` and `favicon.ico` in production and none in development.
 
 ### TemplateMiddleware

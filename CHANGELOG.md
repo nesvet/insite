@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `insite-http`: `getPage` of `TemplateMiddleware`, and so of `http.template` of `insite-server`, gives a page a title and a head of its own by the request. The template was written once for all addresses, so every link had the same preview.
 
+### Fixed
+
+- `insite-http`: a page of `TemplateMiddleware` and a static file go out compressed only to a client that asks for it in `Accept-Encoding`. Any other got gzip, so `curl` and simple robots read garbage. `q=0` is respected, and the page has `Vary: Accept-Encoding`, so a cache between keeps the two apart.
+
 ## [2.13.0] - 2026-12-29
 
 Packages are 2.13.0 and depend on each other through `^2.13.0`. `insite-client-react` stays at 1.1.3.

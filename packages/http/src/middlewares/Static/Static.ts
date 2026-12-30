@@ -3,6 +3,8 @@ import path from "node:path";
 import type { Readable } from "node:stream";
 import {
 	brotliPreloadSync,
+	chooseEncoding,
+	type Encoding,
 	getCompressionStreamByEncoding,
 	gzipPreloadSync,
 } from "../../compression";
@@ -18,7 +20,8 @@ const nullExtension = {
 	mimeType: "application/octet-stream",
 };
 
-type PreloadedBody = Buffer | Record<"br" | "gzip", Buffer>;
+/** Only a text is kept compressed too */
+type PreloadedBody = Partial<Record<Encoding, Buffer>> & { plain: Buffer };
 
 /** Weak: the same file goes out in more than one encoding */
 const getETag = ({ mtimeMs, size }: fs.Stats) =>
@@ -114,7 +117,7 @@ export class StaticMiddleware extends ClassMiddleware {
 	}
 
 	#addExtension(name: string, extension: Extension[1]) {
-		this.#extensions.set(name, { ...extension, name });
+		this.#extensions.set(name.toLowerCase(), extension);
 	}
 
 	#resolve(url: string, fileName: string) {
@@ -141,8 +144,9 @@ export class StaticMiddleware extends ClassMiddleware {
 					? {
 							br: brotliPreloadSync(fileData),
 							gzip: gzipPreloadSync(fileData),
+							plain: fileData,
 						}
-					: fileData,
+					: { plain: fileData },
 			});
 		} catch (error) {
 			console.warn(
@@ -183,11 +187,7 @@ export class StaticMiddleware extends ClassMiddleware {
 		if (!stats?.isFile()) return response.notFound();
 
 		const { mimeType, isText } = this.#getExtensionBy(fileName);
-		const contentEncoding = isText
-			? /\bbr\b/.test(request.headers["accept-encoding"] as string)
-				? "br"
-				: "gzip"
-			: null;
+		const contentEncoding = isText ? chooseEncoding(request) : null;
 
 		const preloaded = this.#preloaded.get(fileName);
 		const eTag = preloaded?.eTag ?? getETag(stats);
@@ -210,9 +210,7 @@ export class StaticMiddleware extends ClassMiddleware {
 		if (preloaded) {
 			const { body } = preloaded;
 
-			return response.end(
-				Buffer.isBuffer(body) ? body : body[contentEncoding ?? "gzip"],
-			);
+			return response.end(body[contentEncoding ?? "plain"]);
 		}
 
 		return new Promise<boolean | undefined>((resolve) => {
