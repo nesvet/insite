@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { HTTPServer, type Options, type RequestHandler } from "../src";
+import { openServer } from "./serve";
 
 /* The status a response leaves with */
 
@@ -31,7 +32,7 @@ afterEach(() => {
 
 /** Starts a server with the handler and returns the status and the body it answers with */
 async function answerOf(handler: RequestHandler, options: Options = {}) {
-	const httpServer = new HTTPServer({ port: 0, ...options }, [
+	const httpServer = new HTTPServer({ server: openServer(), ...options }, [
 		{ "/": handler },
 	]);
 

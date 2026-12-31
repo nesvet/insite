@@ -7,7 +7,7 @@ import {
 	RequestError,
 	type RequestHandler,
 } from "../src";
-import { getLogged, listen, useServers } from "./serve";
+import { getLogged, listen, openServer, useServers } from "./serve";
 
 /* A handler gets the body as the client sent it, up to the limit */
 
@@ -16,7 +16,10 @@ useServers();
 const serve = (
 	handlers: Record<string, RequestHandler>,
 	options: Options = {},
-) => listen(new HTTPServer({ port: 0, ...options }, [{ POST: handlers }]));
+) =>
+	listen(
+		new HTTPServer({ server: openServer(), ...options }, [{ POST: handlers }]),
+	);
 
 /** The request with the body in the parts given, each in a packet of its own */
 function post(path: string, ...parts: Uint8Array[]) {

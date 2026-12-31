@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 import { HTTPServer, type Options, type RequestHandler } from "../src";
+import { openServer } from "./serve";
 
 /* Every request gets an answer or a closed connection, and a handler that fails does not end the process */
 
@@ -55,7 +56,9 @@ async function serve(
 	handlers: Record<string, RequestHandler>,
 	options: Options = {},
 ) {
-	const httpServer = new HTTPServer({ port: 0, ...options }, [handlers]);
+	const httpServer = new HTTPServer({ server: openServer(), ...options }, [
+		handlers,
+	]);
 
 	servers.push(httpServer);
 

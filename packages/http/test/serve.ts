@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, spyOn } from "bun:test";
+import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { connect } from "node:net";
 import { buffer } from "node:stream/consumers";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { HTTPServer } from "../src";
+import { HTTPServer } from "../src";
 
 const servers: HTTPServer[] = [];
 
@@ -31,6 +32,13 @@ export function useServers() {
 		}
 	});
 }
+
+/**
+ * A server for the option `server`, on a free port of `127.0.0.1`. With `port: 0` it would be open on all addresses, and
+ * macOS gives for them also a port that another program holds on `127.0.0.1`: that program would answer the test
+ */
+export const openServer = () =>
+	createServer(HTTPServer.makeProps({})).listen(0, "127.0.0.1");
 
 /** The errors the server has put into the log */
 export const getLogged = () =>

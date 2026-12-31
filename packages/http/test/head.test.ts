@@ -11,7 +11,7 @@ import {
 	StaticMiddleware,
 	TemplateMiddleware,
 } from "../src";
-import { getLogged, listen, useServers } from "./serve";
+import { getLogged, listen, openServer, useServers } from "./serve";
 
 /* HEAD tells what GET would answer, without the body: robots and those who check that a site is up ask so */
 
@@ -47,7 +47,7 @@ const handlers: Record<string, RequestHandler> = {
 
 const serve = () =>
 	listen(
-		new HTTPServer({ port: 0 }, [
+		new HTTPServer({ server: openServer() }, [
 			handlers,
 			{ "/only-post": { POST: (_, response) => response.text("tea") } },
 			new StaticMiddleware({ src: directory, preloaded: ["preloaded.js"] }),
@@ -131,7 +131,7 @@ test("a stream without an end is closed at once, and one that cannot be opened d
 		},
 	});
 	const { request } = await listen(
-		new HTTPServer({ port: 0 }, [
+		new HTTPServer({ server: openServer() }, [
 			{
 				"/endless": (_, response) => response.stream(endless),
 				"/broken": (_, response) =>

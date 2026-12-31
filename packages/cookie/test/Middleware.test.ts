@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
+import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { HTTPServer } from "insite-http";
 import { CookieMiddleware } from "../src/server";
@@ -20,7 +21,10 @@ function requestCookie(query: string) {
 
 beforeAll(async () => {
 	consoleInfo = spyOn(console, "info").mockImplementation(ignore);
-	httpServer = new HTTPServer({ port: 0 }, [new CookieMiddleware()]);
+	/* On all addresses macOS also gives a port that another program holds on `127.0.0.1` */
+	const server = createServer(HTTPServer.makeProps({})).listen(0, "127.0.0.1");
+
+	httpServer = new HTTPServer({ server }, [new CookieMiddleware()]);
 	await new Promise(
 		(resolve) => void httpServer.server.once("listening", resolve),
 	);

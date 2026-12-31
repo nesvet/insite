@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Readable } from "node:stream";
 import { HTTPServer, type Options, type RequestHandler } from "../src";
 import type { ResponseHeaders } from "../src/types";
-import { getLogged, listen, useServers } from "./serve";
+import { getLogged, listen, openServer, useServers } from "./serve";
 
 /* The headers given with an answer reach the client, whatever the body is */
 
@@ -10,7 +10,7 @@ useServers();
 
 async function answerOf(handler: RequestHandler, options: Options = {}) {
 	const { request } = await listen(
-		new HTTPServer({ port: 0, ...options }, [{ "/": handler }]),
+		new HTTPServer({ server: openServer(), ...options }, [{ "/": handler }]),
 	);
 	const response = await request("/");
 

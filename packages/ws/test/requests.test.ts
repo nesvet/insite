@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Err } from "@nesvet/n";
@@ -51,7 +52,9 @@ afterEach(async () => {
 
 /** A server and a client connected to it. `wssc` is the server's side of the latest connection */
 async function connect(options: { reconnectAfter?: number | null } = {}) {
-	const wss = new WSServer({ port: 0 });
+	/* On all addresses macOS also gives a port that another program holds on `127.0.0.1` */
+	const server = createServer().listen(0, "127.0.0.1");
+	const wss = new WSServer({ server });
 
 	cleanups.push(() => {
 		for (const wssc of wss.clients) wssc.terminate();
@@ -491,4 +494,15 @@ test("arguments that are not serializable fail the request and leave nothing beh
 	expect(await outcome(ws.sendRequest("echo", "next"))).toEqual({
 		result: "next",
 	});
+});
+
+test.each([0, "0"])("a server opens the port %p by itself", async (port) => {
+	const { server } = new WSServer({ port });
+
+	cleanups.push(() => void server.close());
+
+	if (!server.listening)
+		await new Promise((resolve) => void server.once("listening", resolve));
+
+	expect((server.address() as AddressInfo).port).toBeGreaterThan(0);
 });

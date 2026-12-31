@@ -1,6 +1,7 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: a stand-in for a server that the test does not need whole
 
 import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
+import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import { WS } from "insite-ws/client";
@@ -52,7 +53,9 @@ const logged = () =>
 
 /** A server that listens to transfers of the kind `file`, and a client. `received` holds what the server has sent about them */
 async function connect(listener: Listener) {
-	const wss = new WSServer({ port: 0, quiet: true });
+	/* On all addresses macOS also gives a port that another program holds on `127.0.0.1` */
+	const server = createServer().listen(0, "127.0.0.1");
+	const wss = new WSServer({ server, quiet: true });
 
 	cleanups.push(() => {
 		for (const wssc of wss.clients) wssc.terminate();

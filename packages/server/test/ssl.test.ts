@@ -2,6 +2,7 @@ import { beforeEach, expect, spyOn, test } from "bun:test";
 import { once } from "node:events";
 import { connect } from "node:tls";
 import { type AbilitiesSchema, InSite, type Options } from "../src";
+import { findFreePort } from "./findFreePort";
 
 /* A certificate that is given and not used is the worst outcome: the server works, and nobody learns that it does not encrypt */
 
@@ -30,19 +31,6 @@ function makeCertificate(name: string) {
 const ofInstance = makeCertificate("instance");
 const ofWSS = makeCertificate("wss");
 const ofHTTP = makeCertificate("http");
-
-/** A port for the options, which do not take 0 */
-function findFreePort() {
-	const server = Bun.listen({
-		hostname: "127.0.0.1",
-		port: 0,
-		socket: { data: () => undefined },
-	});
-	const { port } = server;
-	server.stop(true);
-
-	return port;
-}
 
 const CASES: [
 	name: string,
@@ -119,7 +107,7 @@ beforeEach(() => {
 
 for (const [name, makeOptions, certificate] of CASES)
 	test(name, async () => {
-		const port = findFreePort();
+		const port = await findFreePort();
 		const { wss, http } = await new InSite(makeOptions(port)).whenReady();
 
 		try {

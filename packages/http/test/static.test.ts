@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { StaticServer } from "../src";
 import { defaultExtensions } from "../src/middlewares/Static/extensions";
+import { openServer } from "./serve";
 
 /* A browser keeps a static file and asks whether it is still the same, so a new release is seen at once */
 
@@ -35,7 +36,7 @@ afterAll(async () => {
 async function serve(preloaded: string[] | null) {
 	const staticServer = new StaticServer(
 		{ src: directory, preloaded },
-		{ port: 0 },
+		{ server: openServer() },
 	);
 
 	const { server } = staticServer;
@@ -226,7 +227,7 @@ test("the signs in `root` stand for themselves", async () => {
 
 	const staticServer = new StaticServer(
 		{ src: directory, root: "/c++.v1", preloaded: null },
-		{ port: 0 },
+		{ server: openServer() },
 	);
 	const { server } = staticServer;
 

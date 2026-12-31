@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import { StaticServer, TemplateMiddleware } from "../src";
+import { openServer } from "./serve";
 
 /* Each client gets what it can read. `fetch` always asks for compression and undoes it, so the requests go without it */
 
@@ -29,7 +30,7 @@ beforeAll(async () => {
 
 	staticServer = new StaticServer(
 		{ src: directory, preloaded: ["preloaded.js"] },
-		{ port: 0 },
+		{ server: openServer() },
 		[new TemplateMiddleware({ title: "Магазин" })],
 	);
 

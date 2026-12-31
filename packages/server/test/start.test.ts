@@ -1,7 +1,7 @@
 import { beforeEach, expect, spyOn, test } from "bun:test";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { type AddressInfo, connect } from "node:net";
+import { connect } from "node:net";
 import {
 	type Collections,
 	MongoClient,
@@ -14,6 +14,7 @@ import {
 	type Options,
 	type WSServer,
 } from "../src";
+import { findFreePort } from "./findFreePort";
 
 /* A client comes back the moment the port opens. Let in before the sessions are read, it is anonymous until the page is reloaded. Let in before the publications of the app are registered, it gets no data */
 
@@ -67,16 +68,6 @@ function makeDatabase() {
 		onConnect: async (collections: Collections) =>
 			void Object.assign(collections, { ensure }),
 	};
-}
-
-async function findFreePort() {
-	const server = createServer().listen(0);
-	await once(server, "listening");
-	const { port } = server.address() as AddressInfo;
-	server.close();
-	await once(server, "close");
-
-	return port;
 }
 
 async function isOpen(port: number) {

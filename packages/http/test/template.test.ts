@@ -5,6 +5,7 @@ import {
 	TemplateMiddleware,
 	type TemplateMiddlewareOptions,
 } from "../src";
+import { openServer } from "./serve";
 
 /* The page the browser starts from: one for all addresses, but for what `getPage` says of an address */
 
@@ -42,7 +43,7 @@ afterEach(() => {
 
 /** Starts a server with the template and returns a function that reads a page as a messenger does, without running it */
 async function serve(getPage?: TemplateMiddlewareOptions["getPage"]) {
-	const httpServer = new HTTPServer({ port: 0 }, [
+	const httpServer = new HTTPServer({ server: openServer() }, [
 		{ "/known": (_, response) => response.text("known") },
 		new TemplateMiddleware({ ...options, getPage }),
 	]);

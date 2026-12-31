@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { HTTPServer, type RequestHandler } from "../src";
-import { listen, useServers } from "./serve";
+import { listen, openServer, useServers } from "./serve";
 
 /* What a handler learns from the address and the headers is what the client wrote there */
 
@@ -23,7 +23,7 @@ test.each([
 	["?__proto__=1", JSON.parse('{ "__proto__": "1" }')],
 ])("the query of `%s`", async (address, query) => {
 	const { request } = await listen(
-		new HTTPServer({ port: 0 }, [
+		new HTTPServer({ server: openServer() }, [
 			{ "/": (incoming, response) => response.json(incoming.query) },
 		]),
 	);
@@ -33,7 +33,7 @@ test.each([
 
 test("the path and the query string are the two parts of the address as they came", async () => {
 	const { send } = await listen(
-		new HTTPServer({ port: 0 }, [
+		new HTTPServer({ server: openServer() }, [
 			{
 				"/*": ({ path, querystring }, response) =>
 					response.json([path, querystring]),
@@ -65,7 +65,7 @@ test.each([
 	const answer: RequestHandler = (incoming, response) =>
 		response.json({ ...incoming.params });
 	const { send } = await listen(
-		new HTTPServer({ port: 0 }, [
+		new HTTPServer({ server: openServer() }, [
 			{
 				"/named/:name": answer,
 				"/wild/*": answer,
@@ -92,7 +92,7 @@ test.each([
 test("each handler gets the params of its own path", async () => {
 	const seen: unknown[] = [];
 	const { request } = await listen(
-		new HTTPServer({ port: 0 })
+		new HTTPServer({ server: openServer() })
 			.get(
 				"/shop/*",
 				({ params }, _response, next) => {
@@ -127,7 +127,7 @@ test.each([
 	[undefined, null],
 ])("the bearer token of `%s`", async (authorization, bearer) => {
 	const { request } = await listen(
-		new HTTPServer({ port: 0 }, [
+		new HTTPServer({ server: openServer() }, [
 			{ "/": (incoming, response) => response.json(incoming.bearer) },
 		]),
 	);
