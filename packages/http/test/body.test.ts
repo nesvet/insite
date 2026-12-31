@@ -203,6 +203,25 @@ for (const [name, read] of Object.entries(readers))
 		expect(getLogged()).toEqual([]);
 	});
 
+test("a body over the limit is refused after all of it has come, or a client busy sending would not see the answer", async () => {
+	const isWhole: boolean[] = [];
+	const { send } = await serve(
+		{
+			"/": async (incoming) => {
+				try {
+					await incoming.body.bytes();
+				} finally {
+					isWhole.push(incoming.complete);
+				}
+			},
+		},
+		{ bodyLimit: 10 },
+	);
+
+	expect(getStatus(await send(...chunked("/", 11)))).toBe(413);
+	expect(isWhole).toEqual([true]);
+});
+
 test("a body as large as the limit is read", async () => {
 	const { send } = await serve(
 		{ "/": async ({ body }, response) => response.text(await body.text()) },

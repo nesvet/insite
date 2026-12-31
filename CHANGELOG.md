@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `insite-http`: a client that sends a body over `bodyLimit` with `Connection: close` sees the answer 413. It was sent before the rest of the body came, the connection closed after it, and the client often got `EPIPE` or `ECONNRESET` instead. The handler learns of such a body when all of it has come.
 - `insite-http`, `insite-ws` and `insite-server`: in Bun before 1.5 a server with a certificate knows that it encrypts. Without a port it opened 80 instead of 443, and `isS` and `protocol` said `http` and `ws`.
 
 ## [2.14.0] - 2026-12-31

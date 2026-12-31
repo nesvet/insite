@@ -58,27 +58,24 @@ export class RequestBody {
 			const chunks: Uint8Array[] = [];
 			let size = 0;
 
-			/* The rest of a body that is too large still comes and is dropped: a client that is cut off does not see the answer */
-			const collect = (chunk: Uint8Array) => {
+			request.on("data", (chunk: Uint8Array) => {
 				size += chunk.length;
 
 				if (size <= bodyLimit) chunks.push(chunk);
-				else {
-					request.off("data", collect);
-					chunks.length = 0;
+				else chunks.length = 0;
+			});
+
+			/* A body that is too large comes to its end too, and is dropped. After an earlier answer the server may close the connection, and a client that still sends gets an error of the connection instead of the answer */
+			finished(request, (error) => {
+				if (error) reject(error);
+				else if (size > bodyLimit)
 					reject(
 						new RequestError(413, `The body is larger than ${bodyLimit} bytes`),
 					);
-				}
-			};
-
-			request.on("data", collect);
-
-			finished(request, (error) => {
-				if (error) reject(error);
-				else if (size <= bodyLimit)
+				else {
 					/* A copy: a small Buffer lies in memory it shares with others, and `arrayBuffer()` would give it all */
 					resolve(new Uint8Array(Buffer.concat(chunks)));
+				}
 			});
 		});
 	}
