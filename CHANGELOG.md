@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.1] - 2026-12-31
+
+Packages are 2.14.1 and depend on each other through `^2.14.1`. `insite-client-react` stays at 1.1.3.
+
 ### Fixed
 
 - `insite-http`: a client that sends a body over `bodyLimit` with `Connection: close` sees the answer 413. It was sent before the rest of the body came, the connection closed after it, and the client often got `EPIPE` or `ECONNRESET` instead. The handler learns of such a body when all of it has come.
@@ -264,7 +268,8 @@ Only `insite-http` is released. The other packages stay at 2.8.0 and take it thr
 
 - All packages consolidated from separate repos into one TypeScript/Bun monorepo.
 
-[Unreleased]: https://github.com/nesvet/insite/compare/2.14.0...HEAD
+[Unreleased]: https://github.com/nesvet/insite/compare/2.14.1...HEAD
+[2.14.1]: https://github.com/nesvet/insite/compare/2.14.0...2.14.1
 [2.14.0]: https://github.com/nesvet/insite/compare/2.13.0...2.14.0
 [2.13.0]: https://github.com/nesvet/insite/compare/2.12.0...2.13.0
 [2.12.0]: https://github.com/nesvet/insite/compare/2.11.0...2.12.0

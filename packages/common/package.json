@@ -1,6 +1,6 @@
 {
 	"name": "insite-common",
-	"version": "2.14.0",
+	"version": "2.14.1",
 	"description": "Shared types, utilities, and schemas for inSite stack",
 	"keywords": [
 		"insite",
