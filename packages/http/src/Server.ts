@@ -4,6 +4,7 @@ import type http from "node:http";
 import type https from "node:https";
 import {
 	createServer,
+	isSecureServer,
 	resolveSSL,
 	showServerListeningMessage,
 } from "insite-common/backend";
@@ -105,7 +106,7 @@ export class HTTPServer {
 
 	/** Does the server use SSL */
 	get isS() {
-		return "setSecureContext" in this.server;
+		return isSecureServer(this.server);
 	}
 
 	#listeners: Record<Method, Listener[]> = {

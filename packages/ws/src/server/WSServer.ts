@@ -5,6 +5,7 @@ import type https from "node:https";
 import {
 	createServer,
 	getRemoteAddress,
+	isSecureServer,
 	resolveSSL,
 	showServerListeningMessage,
 } from "insite-common/backend";
@@ -127,7 +128,7 @@ export class WSServer<
 	server;
 
 	get isS() {
-		return "setSecureContext" in this.server;
+		return isSecureServer(this.server);
 	}
 
 	[isQuietSymbol]: boolean;

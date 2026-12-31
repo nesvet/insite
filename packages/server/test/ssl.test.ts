@@ -127,3 +127,39 @@ test("servers without a port encrypt with the certificate of the instance", asyn
 
 	expect([wss.isS, http.isS]).toEqual([true, true]);
 });
+
+test.each([
+	["with a certificate", { ssl: ofInstance }, 443],
+	["without a certificate", {}, 80],
+] as const)(
+	"servers %s and without a port open the usual one",
+	async (_, options, usualPort) => {
+		const inSite = await InSite.init({
+			...options,
+			wss: {},
+			http: true,
+			listen: false,
+		});
+		const servers = [inSite.wss.server, inSite.http.server];
+		const ports: unknown[] = [];
+
+		/* The port itself may be taken, or not be allowed to be opened */
+		for (const server of servers) {
+			const listen = server.listen.bind(server);
+
+			spyOn(server, "listen").mockImplementation((port: unknown) => {
+				ports.push(port);
+
+				return listen(0, "127.0.0.1");
+			});
+		}
+
+		await inSite.listen();
+
+		try {
+			expect(ports).toEqual([usualPort, usualPort]);
+		} finally {
+			for (const server of servers) server.close();
+		}
+	},
+);

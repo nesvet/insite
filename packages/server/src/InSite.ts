@@ -4,7 +4,11 @@ import { once } from "node:events";
 import type http from "node:http";
 import type https from "node:https";
 import { StatefulPromise } from "@nesvet/n";
-import { type AbilitiesSchema, createServer } from "insite-common/backend";
+import {
+	type AbilitiesSchema,
+	createServer,
+	isSecureServer,
+} from "insite-common/backend";
 import { init as initConfig } from "insite-config";
 import { CookieMiddleware, CookieSetter } from "insite-cookie/server";
 import {
@@ -65,7 +69,7 @@ export class InSite<
 	) {
 		const server = createServer(options);
 
-		this.#ports.set(server, port ?? ("setSecureContext" in server ? 443 : 80));
+		this.#ports.set(server, port ?? (isSecureServer(server) ? 443 : 80));
 
 		return server;
 	}

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer, resolveSSL } from "../src/backend";
+import { createServer, isSecureServer, resolveSSL } from "../src/backend";
 
 /* Whoever gives a certificate expects encryption: it is either used or an error, never silence */
 
@@ -130,11 +130,11 @@ test("a server is not encrypted only when nobody asked", () => {
 	setEnvironment({ cert: "", key: "" });
 
 	expect(resolveSSL()).toBeUndefined();
-	expect("setSecureContext" in createServer({})).toBe(false);
+	expect(isSecureServer(createServer({}))).toBe(false);
 });
 
 test("`createServer` encrypts also without a certificate of its own, when `SNICallback` picks one", () => {
-	expect(
-		"setSecureContext" in createServer({ SNICallback: () => undefined }),
-	).toBe(true);
+	expect(isSecureServer(createServer({ SNICallback: () => undefined }))).toBe(
+		true,
+	);
 });

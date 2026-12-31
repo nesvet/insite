@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `insite-http`, `insite-ws` and `insite-server`: in Bun before 1.5 a server with a certificate knows that it encrypts. Without a port it opened 80 instead of 443, and `isS` and `protocol` said `http` and `ws`.
+
 ## [2.14.0] - 2026-12-31
 
 Packages are 2.14.0 and depend on each other through `^2.14.0`. `insite-client-react` stays at 1.1.3.
