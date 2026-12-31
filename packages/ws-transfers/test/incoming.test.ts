@@ -51,6 +51,11 @@ afterEach(async () => {
 const logged = () =>
 	consoleError.mock.calls.map((args: unknown[]) => args.at(-1));
 
+/** Waits until it is so, for a second at most. What was not so is told by the `expect` after it */
+async function until(isSo: () => boolean) {
+	for (let i = 0; i < 200 && !isSo(); i++) await sleep(5);
+}
+
 /** A server that listens to transfers of the kind `file`, and a client. `received` holds what the server has sent about them */
 async function connect(listener: Listener) {
 	/* On all addresses macOS also gives a port that another program holds on `127.0.0.1` */
@@ -156,7 +161,7 @@ for (const [name, begin, message] of [
 		ws.sendMessage(headers.request, "file", "1", props);
 		ws.sendMessage(headers.chunk, "1", "abc");
 		ws.sendMessage(headers.sent, "1");
-		await sleep(50);
+		await until(() => received.length > 0 && onError.mock.calls.length > 0);
 		ws.sendMessage(headers.chunk, "1", "abc");
 		ws.sendMessage(headers.sent, "1");
 		await sleep(20);
@@ -180,10 +185,15 @@ for (const stage of ["chunk", "end"] as const)
 			});
 
 			ws.sendMessage(headers.request, "file", "1", props);
-			await sleep(20);
+			await until(() => received.length > 0);
 			ws.sendMessage(headers.chunk, "1", "abc");
 			ws.sendMessage(headers.sent, "1");
-			await sleep(20);
+			await until(
+				() =>
+					received.at(-1)?.[0] === headers.error &&
+					onError.mock.calls.length > 0 &&
+					logged().length > 0,
+			);
 
 			expect(received.filter(([kind]) => kind !== headers.progress)).toEqual([
 				[headers.confirm, "1", null],
@@ -195,13 +205,14 @@ for (const stage of ["chunk", "end"] as const)
 
 test("a transfer ends once, however many times the client says so", async () => {
 	const end = mock(() => sleep(20));
-	const { ws } = await connect({ end });
+	const { ws, received } = await connect({ end });
 
 	ws.sendMessage(headers.request, "file", "1", props);
-	await sleep(20);
+	await until(() => received.length > 0);
 	ws.sendMessage(headers.chunk, "1", "abc");
 	ws.sendMessage(headers.sent, "1");
 	ws.sendMessage(headers.sent, "1");
+	await until(() => end.mock.calls.length > 0);
 	await sleep(50);
 
 	expect(end).toHaveBeenCalledTimes(1);
@@ -214,7 +225,7 @@ test("a listener of errors that fails does not end the process", async () => {
 	});
 
 	ws.sendMessage(headers.request, "file", "1", props);
-	await sleep(20);
+	await until(() => received.length > 0 && logged().length > 0);
 
 	expect(received).toEqual([
 		[headers.error, "1", "Transfer was rejected by receiver"],
@@ -244,7 +255,7 @@ for (const message of [
 		expect(begin).not.toHaveBeenCalled();
 
 		ws.sendMessage(headers.request, "file", "2", props);
-		await sleep(20);
+		await until(() => received.at(-1)?.[1] === "2");
 
 		expect(received.at(-1)).toEqual([headers.confirm, "2", null]);
 	});
@@ -254,10 +265,10 @@ test("a chunk that is not a string ends the transfer", async () => {
 	const { ws, received } = await connect({ end });
 
 	ws.sendMessage(headers.request, "file", "1", props);
-	await sleep(20);
+	await until(() => received.length > 0);
 	ws.sendMessage(headers.chunk, "1", { length: 3 });
 	ws.sendMessage(headers.sent, "1");
-	await sleep(20);
+	await until(() => received.length > 1);
 
 	expect(received).toEqual([
 		[headers.confirm, "1", null],

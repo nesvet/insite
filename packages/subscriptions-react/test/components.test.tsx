@@ -26,7 +26,13 @@ const actAsync = async (action: () => unknown) => {
 	await act(async () => void (await action()));
 };
 
-const wait = (ms: number) => actAsync(() => Bun.sleep(ms));
+/** A group tells of its data a little later than they come. Waits for the text for a second at most */
+async function expectToSee(text: string) {
+	for (let i = 0; i < 100 && seen() !== text; i++)
+		await actAsync(() => Bun.sleep(10));
+
+	expect(seen()).toBe(text);
+}
 
 beforeEach(() => {
 	const listeners = new Map<string, (...args: unknown[]) => void>();
@@ -188,8 +194,7 @@ test("a group asks only for what has changed, tells of it at once and keeps the 
 	);
 	await answer(asked[0], { views: 10 });
 	await answer(asked[1], { views: 100 });
-	await wait(30);
-	expect(seen()).toBe("10 and 100");
+	await expectToSee("10 and 100");
 
 	asked.length = 0;
 	await show(
@@ -201,18 +206,15 @@ test("a group asks only for what has changed, tells of it at once and keeps the 
 	expect(asked.map(({ publication }) => publication)).toEqual(["report"]);
 
 	await answer(asked[0], { views: 20 });
-	await wait(30);
-	expect(seen()).toBe("20 and 100");
+	await expectToSee("20 and 100");
 });
 
 test("a group that lost a definition shows the rest without an answer", async () => {
 	await show(<Group definitions={[{ name: "report" }, { name: "all" }]} />);
 	await answer(asked[0], { views: 10 });
 	await answer(asked[1], { views: 100 });
-	await wait(30);
+	await expectToSee("10 and 100");
 	await show(<Group definitions={[{ name: "all" }]} />);
-	await wait(30);
-
-	expect(seen()).toBe("100");
+	await expectToSee("100");
 	expect(asked).toHaveLength(2);
 });
